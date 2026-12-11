@@ -42,6 +42,8 @@ def cell(text):
 
 t1 = t2 = 0
 for mp in sorted(Path(maps_dir).glob("*.md")):
+    if mp.name == "restriction-screen.md":  # the screen dispositions, not a clause map
+        continue
     groups = OrderedDict()
     for line in mp.read_text(encoding="utf-8").split("\n"):
         if not line.startswith("| ") or line.startswith("| Rule ID") or line.startswith("| ---"):

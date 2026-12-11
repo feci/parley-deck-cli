@@ -45,6 +45,8 @@ def check(lines, n, quote, covered):
 
 total_bad = 0
 for mp in sorted(Path(maps_dir).glob("*.md")):
+    if mp.name == "restriction-screen.md":  # the screen dispositions, not a clause map
+        continue
     text = mp.read_text(encoding="utf-8")
     m = re.search(r"`[0-9a-f]{7,40}:([^`]+)`", text)
     path = m.group(1)
