@@ -1,6 +1,6 @@
 # Rule map for skills/parley-tracker/templates/subtask.md
 
-B identifies `47f0215:skills/parley-tracker/templates/subtask.md`. C identifies the cycle 2 working file at Git blob `bfe9386bd6d70365613766923b17a61f7c212bb8`.
+B identifies `47f0215:skills/parley-tracker/templates/subtask.md`. C identifies the cycle 3 working file at Git blob `dd1dab86f1287d3c2cfacfbda50e1a4795e7d4ff`.
 
 ## Restriction audit
 
@@ -60,7 +60,7 @@ Cycle 2 decisions appear in the [restriction screen](restriction-screen.md).
 | tracker-subtask-036 | B:L40 <code>Interfaces / contracts: reuse the validate module's single-file check as the gate.</code> | S024. Reuse the validate module's single-file check. | C:L35 <code>Reuse the validate module's single-file check.</code> | preserved |
 | tracker-subtask-037 | B:L41 <code>Implementation notes: on pass, write status: in-progress + assignee; on fail, exit non-zero and write nothing.</code> | S025. On success, write &#96;status: in-progress&#96; and the assignee. | C:L35 <code>On success, write &#96;status: in-progress&#96; and the assignee.</code> | preserved |
 | tracker-subtask-038 | B:L41 <code>on fail, exit non-zero and write nothing.</code> | S025. On failure, exit non-zero without a write. | C:L35 <code>On failure, exit non-zero without a write.</code> | preserved |
-| tracker-subtask-039 | B:L42 <code>NFR (state explicitly where it applies; do not imply): runs as one command, no network.</code> | S026. The command must run offline in one invocation. | C:L37 <code>The command must run offline in one invocation.</code> | merged-unchanged |
+| tracker-subtask-039 | B:L42 <code>NFR (state explicitly where it applies; do not imply): runs as one command, no network.</code> | S026. The command uses one invocation and no network access. | C:L37 <code>The command uses one invocation and no network access.</code> | merged-unchanged |
 | tracker-subtask-040 | B:L43 <code>Out of scope: tracker projection, locking servers, claim expiry.</code> | S027. Tracker projection, locking servers, and claim expiry are outside scope. | C:L37 <code>Tracker projection, locking servers, and claim expiry are outside scope.</code> | preserved |
 | tracker-subtask-041 | B:L42 <code>NFR (state explicitly where it applies</code> | S026. State each applicable NFR explicitly. | C:L37 <code>State each applicable NFR explicitly.</code> | merged-unchanged |
 | tracker-subtask-042 | B:L45 <code>## &#91;A] Agent directives</code> | &#91;A] Agent directives | C:L39 <code>## &#91;A] Agent directives</code> | preserved |
@@ -74,7 +74,7 @@ Cycle 2 decisions appear in the [restriction screen](restriction-screen.md).
 | tracker-subtask-050 | B:L52 <code>- skills/parley-tracker/templates/<br>Do not (negative scope — keep at least one explicit constraint):</code> | S034, S035. Keep at least one explicit prohibition. | C:L45 <code>Keep at least one explicit prohibition.</code> | split |
 | tracker-subtask-051 | B:L54 <code>- change a public API / interface without raising an Open question</code> | S036. Raise an Open question before changing a public API or interface. | C:L47 <code>- Raise an Open question before changing a public API or interface.</code> | preserved |
 | tracker-subtask-052 | B:L55 <code>- change a stored schema without raising an Open question</code> | S037. Raise an Open question before changing a stored schema. | C:L48 <code>- Raise an Open question before changing a stored schema.</code> | preserved |
-| tracker-subtask-053 | B:L56 <code>- broaden the &#96;files&#96; scope beyond this subtask without recording it in IMPLEMENTATION.md</code> | S038. Record an expansion of the &#96;files&#96; scope in &#96;IMPLEMENTATION.md&#96; before work outside this subtask. | C:L49 <code>- Record an expansion of the &#96;files&#96; scope in &#96;IMPLEMENTATION.md&#96; before work outside this subtask.</code> | preserved |
+| tracker-subtask-053 | B:L56 <code>- broaden the &#96;files&#96; scope beyond this subtask without recording it in IMPLEMENTATION.md</code> | S038. If you expand the &#96;files&#96; scope beyond this subtask, record the change in &#96;IMPLEMENTATION.md&#96;. | C:L49 <code>- If you expand the &#96;files&#96; scope beyond this subtask, record the change in &#96;IMPLEMENTATION.md&#96;.</code> | preserved |
 | tracker-subtask-054 | B:L57 <code>- weaken validation or security behaviour</code> | S039. Do not weaken validation or security behaviour. | C:L50 <code>- Do not weaken validation or security behaviour.</code> | split |
 | tracker-subtask-055 | B:L58 <code>Assumption policy: if a required behaviour is undefined, stop and ask — never invent it.</code> | S040. If a required behaviour is undefined, stop. Ask for the missing requirement. | C:L50 <code>If a required behaviour is undefined, stop. Ask for the missing requirement.</code> | split |
 | tracker-subtask-056 | B:L60 <code>## Acceptance criteria</code> | Acceptance criteria | C:L52 <code>## Acceptance criteria</code> | preserved |

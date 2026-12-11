@@ -1,4 +1,4 @@
-# Restriction screen for fix-up cycle 2
+# Restriction screen for fix-up cycles 2 and 3
 
 B identifies the base commit `47f0215`. C identifies the working file at the Git blob in each section. Line numbers start at 1.
 Each saved entry has one row. The last section lists new entries from the second run. A change of tier creates a new entry.
@@ -8,13 +8,13 @@ The class identifies the words that triggered the screen. The disposition applie
 
 ## skills/parley-bidding/SKILL.md
 
-Candidate blob `fa2d547ed7cf338f01b673de0ba385ef1f6dd774`. [Clause map](bidding.md)
+Candidate blob `8954dcfd6a5c6ddc5e19610def5d36b903fd6664`. [Clause map](bidding.md)
 
 | Tier | Group ID | Class | Base lines | Disposition | Candidate lines and exact text | Note |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | bidding-009 | NEG | B:L12 | kept | C:L12 <code>Observe these limits throughout the bid.</code><br>C:L14 <code>- Never request, inspect, store, or transmit passwords, cookies, tokens, MFA codes, browser storage, or private keys.</code><br>C:L15 <code>- Establish which platform accepts submissions. A discovery site alone does not establish that fact.</code><br>C:L16 <code>- Distinguish upload from submission. A click alone proves neither.</code><br>C:L17 <code>- Identify content by raw bytes when available. A filename alone is insufficient.</code><br>C:L18 <code>- Never use model inference, supplier evidence, or group-company evidence to make an unsupported bidder commitment.</code><br>C:L19 <code>- Leave legal authority, tax treatment, price adequacy, risk acceptance, and the final bid decision to a human.</code><br>C:L20 <code>- Reconcile an ambiguous final action through read-only checks before any retry.</code><br>C:L21 <code>- Obtain action-specific approval before account creation, acceptance of terms, payment, messages, uploads, submission, withdrawal, amendment, or resubmission.</code><br>C:L22 <code>- Claim Parley review only when non-facilitator participant artifacts exist.</code> | The lead-in governs all nine limits. Each bullet states the restriction or its prerequisite. |
+| T1 | bidding-009 | NEG | B:L12 | kept | C:L12 <code>Observe these limits throughout the bid.</code><br>C:L14 <code>- Never request, inspect, store, or transmit passwords, cookies, tokens, MFA codes, browser storage, or private keys.</code><br>C:L15 <code>- Establish which platform accepts submissions. A discovery site alone does not establish that fact.</code><br>C:L16 <code>- Distinguish upload from submission. Never treat a browser click as proof.</code><br>C:L17 <code>- When raw bytes are available, never identify content by filename alone.</code><br>C:L18 <code>- Never use model inference, supplier evidence, or group-company evidence to make an unsupported bidder commitment.</code><br>C:L19 <code>- Leave legal authority, tax treatment, price adequacy, risk acceptance, and the final bid decision to a human.</code><br>C:L20 <code>- Reconcile an ambiguous final action through read-only checks before any retry.</code><br>C:L21 <code>- Obtain action-specific approval before account creation, acceptance of terms, payment, messages, uploads, submission, withdrawal, amendment, or resubmission.</code><br>C:L22 <code>- Claim Parley review only when non-facilitator participant artifacts exist.</code> | The lead-in governs all nine limits. Each bullet states the restriction or its prerequisite. |
 | T1 | bidding-020 | NEG | B:L21 | kept | C:L21 <code>- Obtain action-specific approval before account creation, acceptance of terms, payment, messages, uploads, submission, withdrawal, amendment, or resubmission.</code> |  |
-| T1 | bidding-085..bidding-087 | NEG | B:L65 | kept | C:L77 <code>- &#96;E5&#96; covers upload and staging. Bind approval to the frozen files and manifest. Explain that submission requires a separate action.</code><br>C:L16 <code>- Distinguish upload from submission. A click alone proves neither.</code> |  |
+| T1 | bidding-085..bidding-087 | NEG | B:L65 | kept | C:L77 <code>- &#96;E5&#96; covers upload and staging. Bind approval to the frozen files and manifest. Explain that submission requires a separate action.</code><br>C:L16 <code>- Distinguish upload from submission. Never treat a browser click as proof.</code> |  |
 
 ## skills/parley-deck/SKILL.md
 
@@ -26,7 +26,7 @@ Candidate blob `b813d83b4c568fd03239c16b8afb226e1e77c525`. [Clause map](deck.md)
 
 ## skills/parley-design-check/SKILL.md
 
-Candidate blob `5c38b0cf26f8c72b6603ad866c90fb1dd40f69bf`. [Clause map](design-check.md)
+Candidate blob `48003391da64001497bfe1884f83246c222b24d1`. [Clause map](design-check.md)
 
 | Tier | Group ID | Class | Base lines | Disposition | Candidate lines and exact text | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ Candidate blob `5c38b0cf26f8c72b6603ad866c90fb1dd40f69bf`. [Clause map](design-c
 | T2 | design-check-139 | NEG | B:L152–154 | repaired | C:L107 <code>A Markdown file with &#96;spec: PDS/1.0&#96; and invalid frontmatter fails &#96;pds-check:l1-frontmatter-parses&#96; (PDS §2 rule 5). This failure never enters &#96;not-inspected&#96;, with or without a level claim, even when adjacent artifacts claim a level.</code> |  |
 | T2 | design-check-141..design-check-142 | NEG | B:L156–157 | kept | C:L107 <code>A spec declaration without a kind stays under &#96;not-inspected&#96;. PDS.md and RULES.md use this form to define the spec.</code> |  |
 | T1 | design-check-141..design-check-142 | ALL | B:L156–157 | kept | C:L107 <code>A spec declaration without a kind stays under &#96;not-inspected&#96;.</code> |  |
-| T2 | design-check-153 | NEG | B:L173 | kept | C:L117 <code>- A test verifies that the checker has no bundled registry. All checks use the ratified rules.</code> |  |
+| T2 | design-check-153 | NEG | B:L173 | kept | C:L117 <code>- A test verifies that the checker has no bundled registry. A bundled copy could enforce rules that nobody ratified.</code> |  |
 | T2 | design-check-155..design-check-156 | NEG | B:L175–177 | kept | C:L118 <code>- Without a registry, the checker refuses rule checks, reports the reason on stderr, and exits 3. It still runs independent structural and token checks. An absent explicit &#96;--registry&#96; causes refusal without fallback.</code> |  |
 | T2 | design-check-157..design-check-158 | NEG | B:L177–178 | kept | C:L118 <code>An absent explicit &#96;--registry&#96; causes refusal without fallback.</code> |  |
 | T1 | design-check-159..design-check-160 | NEG | B:L179–181 | rationale | C:L119 <code>- Each report includes &#96;implements: PDS/1.0&#96;, the registry version, and its digest. The digest contains the first twelve hex characters of SHA-256 over the registry file.</code> | The report must include the digest. The flagged words explain how that digest exposes a later registry edit. |
@@ -83,15 +83,15 @@ Candidate blob `5c38b0cf26f8c72b6603ad866c90fb1dd40f69bf`. [Clause map](design-c
 | T1 | design-check-233 | NEG | B:L244–246 | kept | C:L147 <code>&#124; Waiver independence &#124; Both IDs must occur in the artifact roster. Without a roster, the finding stays open. &#124;</code><br>C:L159 <code>- &#42;&#42;Waiver independence.&#42;&#42; Section 8 rule 2 checks roster membership and distinct identities for grantor and countersigner. The ledger records the judgment about independent motivation. The parser cannot establish it.</code> |  |
 | T1 | design-check-233 | ALL | B:L244–246 | kept | C:L147 <code>&#124; Waiver independence &#124; Both IDs must occur in the artifact roster. Without a roster, the finding stays open. &#124;</code><br>C:L159 <code>- &#42;&#42;Waiver independence.&#42;&#42; Section 8 rule 2 checks roster membership and distinct identities for grantor and countersigner. The ledger records the judgment about independent motivation. The parser cannot establish it.</code> | The word “each” occurs in “each other”. The IDs must differ. |
 | T1 | design-check-242..design-check-243 | NEG | B:L257–258 | repaired | C:L174 <code>These checker conventions use existing format extensions. These conventions do not change the doctrine.</code> |  |
-| T2 | design-check-246 | NEG | B:L262–263 | kept | C:L176 <code>- Declare text pairings under &#96;$extensions&#91;"org.parley.pds"].pairings&#96;. Each &#96;{text, on, kind}&#96; entry uses &#96;text&#96;, &#96;large-text&#96;, or &#96;non-text&#96; for &#96;kind&#96;. Without pairings, the contrast floor is &#96;UNJUDGEABLE&#96;.</code> |  |
-| T1 | design-check-260 | NEG | B:L275–276 | repaired | C:L181 <code>Only the registry defines the ban list.</code> |  |
+| T2 | design-check-246 | NEG | B:L262–263 | kept | C:L176 <code>- In the token document, declare text pairings under &#96;$extensions&#91;"org.parley.pds"].pairings&#96;. Each &#96;{text, on, kind}&#96; entry uses &#96;text&#96;, &#96;large-text&#96;, or &#96;non-text&#96; for &#96;kind&#96;. Without pairings, the contrast floor is &#96;UNJUDGEABLE&#96;.</code> |  |
+| T1 | design-check-260 | NEG | B:L275–276 | repaired | C:L181 <code>Do not configure the ban list here. The checker derives it from the registry as &#96;RULES.md&#96; does.</code> |  |
 | T1 | design-check-261..design-check-262 | ONLY | B:L277–280 | kept | C:L144 <code>&#124; G1 sharing &#124; Use recorded &#96;g1-signatures&#96; and this run's ban-list findings before waivers. &#124;</code><br>C:L183 <code>The checker also recomputes sharing from its ban-list findings against direction artifacts. A recorded signature that omits an observed ID fails G1.</code> |  |
 | T2 | design-check-266 | NEG | B:L284–286 | kept | C:L184 <code>Without participant-bearing artifacts, independence is unknown and the finding stays open (PDS §8 rule 2).</code> |  |
 | T1 | design-check-267 | NEG | B:L286–287 | kept | C:L184 <code>Distinct IDs alone are insufficient.</code> |  |
 | T2 | design-check-268..design-check-269 | NEG | B:L287–289 | repaired | C:L184 <code>Every rejection produces a &#96;waiver rejected:&#96; line with both IDs. Supply the run's design artifacts with the source to support a waiver.</code> |  |
 | T1 | design-check-276..design-check-277 | ONLY | B:L297–300 | kept | C:L189 <code>For a detector finding, the scope must resolve to the affected file. For a VERDICT's &#96;waived&#96; answer, it must resolve to the winner's DIRECTION or its named token file. Both checks use the same path test.</code> |  |
 | T1 | design-check-278 | NEG | B:L300–301 | kept | C:L189 <code>For a detector finding, the scope must resolve to the affected file. For a VERDICT's &#96;waived&#96; answer, it must resolve to the winner's DIRECTION or its named token file. Both checks use the same path test.</code> |  |
-| T1 | design-check-279..design-check-382 | BOUND | B:L301–308 | repaired | C:L191 <code>Require exactly one rule ID. Reject wildcard IDs, scopes wider than a path, expired entries, and entries without a grantor. Reject a waiver if the checker cannot establish countersignature independence. Every rejected waiver leaves its finding open in the ledger.</code><br>C:L193 <code>A grantor cannot countersign. Section 1 identifies an author by the round filename. An author of the waived work cannot countersign.</code><br>C:L195 <code>Reject the waiver if a signer appears only in an artifact that signer wrote. Reject the waiver if the run has no participant roster to check both IDs.</code> |  |
+| T1 | design-check-279..design-check-382 | BOUND | B:L301–308 | repaired | C:L191 <code>Reject an entry that names more than one rule through a wildcard. Reject scopes wider than a path, expired entries, and entries without a grantor. Reject a waiver if the checker cannot establish countersignature independence. Every rejected waiver leaves its finding open in the ledger.</code><br>C:L193 <code>A grantor cannot countersign. Section 1 identifies an author by the round filename. An author of the waived work cannot countersign.</code><br>C:L195 <code>Reject the waiver if a signer appears only in an artifact that signer wrote. Reject the waiver if the run has no participant roster to check both IDs.</code> |  |
 | T2 | design-check-286 | NEG | B:L308–310 | kept | C:L195 <code>The checker rejects waivers scoped to the ratified system for a &#96;system-blind&#96; rule.</code> |  |
 | T2 | design-check-289..design-check-290 | NEG | B:L316–318 | kept | C:L199 <code>Missing evidence gives &#96;unverified&#96;. In that case, the level reports &#96;not verified&#96; and the run exits non-zero.</code> |  |
 | T2 | design-check-317..design-check-324 | NEG | B:L324 | kept | C:L208 <code>&#124; L3 &#124; Meet L2. Supply a DTCG document with a type for every token and &#96;colorSpace&#96; for every colour. Values must compute. Aliases must resolve without cycles and point strictly down declared tiers (PDS §3 G3). Check registry &#96;system&#96; rules against real source. The checks must be clean. &#124;</code> |  |
@@ -107,7 +107,7 @@ Candidate blob `5c38b0cf26f8c72b6603ad866c90fb1dd40f69bf`. [Clause map](design-c
 
 ## skills/parley-design/SKILL.md
 
-Candidate blob `3d3cf8023656b9dad4c36d4ac406cb5ef20b5c82`. [Clause map](design.md)
+Candidate blob `b1533cc6d2e6f9ba908450cd63c3884b712f0cb1`. [Clause map](design.md)
 
 | Tier | Group ID | Class | Base lines | Disposition | Candidate lines and exact text | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -124,7 +124,7 @@ Candidate blob `3d3cf8023656b9dad4c36d4ac406cb5ef20b5c82`. [Clause map](design.m
 | T2 | design-048..design-049 | NEG | B:L49–50 | kept | C:L45 <code>&#42;&#42;The honesty rule.&#42;&#42; Never invent a metric, benchmark, testimonial, customer logo, rating, award, or person. Label missing evidence ("no benchmark measured yet"). Fabrication violates &#96;quality&#96;.</code> |  |
 | T1 | design-053 | NEG | B:L54–55 | rationale | C:L47 <code>&#42;&#42;Interaction-state completeness.&#42;&#42; Declare rest, focus, pressed, and disabled for each interactive element. Add hover for pointer targets. Declare loading, empty, and error states for each element that waits. Reviewers need each state before shipment.</code> | The base explains why reviewers need a design for each interaction state before shipment. |
 | T1 | design-111 | ONLY | B:L104–105 | kept | C:L90 <code>All rules apply without the checker. Read the registry and write the same three-part findings by hand. The checker automates a subset and produces comparable reports.</code> |  |
-| T2 | design-112..design-113 | NEG | B:L105–106 | repaired | C:L90 <code>It reports &#96;UNJUDGEABLE&#96; for undecidable rules and never passes them. It refuses rule checks without the registry.</code><br>C:L84 <code>Use &#96;references/RULES.md&#96; as the sole registry. Each &#96;pds-rule&#96; YAML fence has a rationale, counterexample, and remedy in that file. No tool, including the checker, carries a generated copy.</code> |  |
+| T2 | design-112..design-113 | NEG | B:L105–106 | repaired | C:L90 <code>It reports &#96;UNJUDGEABLE&#96; for undecidable rules and never passes them. It refuses rule checks without the registry.</code><br>C:L84 <code>Use &#96;references/RULES.md&#96; as the sole registry. Each rule has one &#96;pds-rule&#96; YAML fence, with its rationale, counterexample, and remedy there. No generated copy exists, even in the checker.</code> |  |
 
 ## skills/parley-tracker/templates/epic.md
 
@@ -140,7 +140,7 @@ Candidate blob `17ef10a96b479bf963a84317d5f978f1e1d985f5`. [Clause map](tracker-
 
 ## skills/parley-tracker/templates/story.md
 
-Candidate blob `a5502a2f45b21f7500b19257ca87eff1dd7cc669`. [Clause map](tracker-story.md)
+Candidate blob `4571ec612b5ead09bf6286d488f9a354ab93c9e1`. [Clause map](tracker-story.md)
 
 | Tier | Group ID | Class | Base lines | Disposition | Candidate lines and exact text | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -154,13 +154,13 @@ Candidate blob `a5502a2f45b21f7500b19257ca87eff1dd7cc669`. [Clause map](tracker-
 
 ## skills/parley-tracker/templates/subtask.md
 
-Candidate blob `bfe9386bd6d70365613766923b17a61f7c212bb8`. [Clause map](tracker-subtask.md)
+Candidate blob `dd1dab86f1287d3c2cfacfbda50e1a4795e7d4ff`. [Clause map](tracker-subtask.md)
 
 | Tier | Group ID | Class | Base lines | Disposition | Candidate lines and exact text | Note |
 | --- | --- | --- | --- | --- | --- | --- |
 | T1 | tracker-subtask-019..tracker-subtask-021 | NEG | B:L23–25 | kept | C:L23 <code>A subtask has a disjoint technical scope. Its parent story supplies the end-to-end business value.</code><br>C:L32 <code>n/a (this subtask enables parent story S-001 and has no standalone business value)</code> |  |
 | T2 | tracker-subtask-028..tracker-subtask-030 | NEG | B:L31–33 | fixed-F6 | C:L27 <code>The claim command must run the readiness scan before it writes a claim.</code><br>C:L28 <code>The change adds one command and preserves the templates and schema.</code><br>C:L29 <code>The command must claim a passing ticket and exit non-zero for a failing ticket.</code><br>C:L35 <code>Implement the claim command for the parent story. Reuse the validate module's single-file check. On success, write &#96;status: in-progress&#96; and the assignee. On failure, exit non-zero without a write.</code> | [FINAL.md L199](../FINAL.md#4-fixes-for-findings-f1-to-f7-and-audit-observations). The agreed summary specifies the exit code. The technical section prohibits a write on failure. |
-| T1 | tracker-subtask-039..tracker-subtask-041 | NEG | B:L42 | kept | C:L37 <code>State each applicable NFR explicitly. The command must run offline in one invocation.</code> |  |
+| T1 | tracker-subtask-039..tracker-subtask-041 | NEG | B:L42 | kept | C:L37 <code>State each applicable NFR explicitly. The command uses one invocation and no network access.</code> |  |
 | T1 | tracker-subtask-046 | NEG | B:L48 | repaired | C:L40 <code>The list of likely allowed files is not exhaustive.</code> |  |
 | T1 | tracker-subtask-047 | NEG | B:L49–50 | kept | C:L42 <code>- &#96;skills/parley-tracker/bin/claim.js&#96;</code><br>C:L44 <code>Do not modify &#96;skills/parley-tracker/bin/validate.js&#96;.</code><br>C:L45 <code>Do not modify &#96;skills/parley-tracker/templates/&#96;. Keep at least one explicit prohibition.</code> | The allowed file precedes the two prohibitions. |
 | T1 | tracker-subtask-051 | NEG | B:L54 | kept | C:L47 <code>- Raise an Open question before changing a public API or interface.</code> |  |
@@ -168,7 +168,7 @@ Candidate blob `bfe9386bd6d70365613766923b17a61f7c212bb8`. [Clause map](tracker-
 
 ## skills/parley-tracker/SKILL.md
 
-Candidate blob `e1144aa79558982c0719f04b3b3edac97994eb6c`. [Clause map](tracker.md)
+Candidate blob `c4fe2dc5c3a0ccc4710ce68a5faba562721ec5ba`. [Clause map](tracker.md)
 
 | Tier | Group ID | Class | Base lines | Disposition | Candidate lines and exact text | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -196,9 +196,9 @@ Candidate blob `e1144aa79558982c0719f04b3b3edac97994eb6c`. [Clause map](tracker.
 | T1 | tracker-186 | NEG | B:L247–249 | kept | C:L186 <code>- &#96;bin/claim.js&#96; runs the gap-scan before it sets &#96;status: in-progress&#96;. On failure it prints &#96;BLOCKED:&#96;, exits non-zero, and leaves the file intact.</code> |  |
 | T1 | tracker-188 | NEG | B:L249–250 | rationale | C:L186 <code>- &#96;bin/claim.js&#96; runs the gap-scan before it sets &#96;status: in-progress&#96;. On failure it prints &#96;BLOCKED:&#96;, exits non-zero, and leaves the file intact.</code> | The base explains why a template cannot enforce readiness. The claim command enforces the rule. |
 | T1 | tracker-188 | ONLY | B:L249–250 | rationale | C:L186 <code>- &#96;bin/claim.js&#96; runs the gap-scan before it sets &#96;status: in-progress&#96;. On failure it prints &#96;BLOCKED:&#96;, exits non-zero, and leaves the file intact.</code> | The word “alone” describes the limit of a template as a safeguard. |
-| T1 | tracker-191..tracker-192 | ONLY | B:L252–255 | kept | C:L187 <code>- For backlog readiness, run &#96;validate --strict --dir &lt;tickets-dir&gt;&#96; or &#96;--strict &lt;glob&gt;&#96; with the sibling tickets. This checks each parent against an existing file. Single-file &#96;validate &lt;ticket.md&gt;&#96; checks only the syntax of a non-empty parent reference other than &#96;n/a&#96;.</code> |  |
+| T1 | tracker-191..tracker-192 | ONLY | B:L252–255 | kept | C:L187 <code>- For a whole-tree scan, run &#96;validate --strict --dir &lt;tickets-dir&gt;&#96; or &#96;--strict &lt;glob&gt;&#96; with the sibling tickets. Use &#96;--strict --dir&#96; for backlog readiness. This checks each parent against an existing file. Single-file &#96;validate &lt;ticket.md&gt;&#96; checks only the syntax of a non-empty parent reference other than &#96;n/a&#96;.</code> |  |
 | T2 | tracker-218 | ALL | B:L291–292 | repaired | C:L209 <code>All three templates include the checklist for their ACs. Copy the checklist. Fill &#96;&lt;cmd&gt;&#96; and &#96;&lt;commit-sha&gt;&#96; as each AC passes. Mark each box only when the work lands. Never mark it in advance.</code> |  |
-| T1 | tracker-235..tracker-236 | NEG | B:L301–303 | repaired | C:L222 <code>Each delivers one independently valuable end-to-end behaviour. A subtask divides one story into technical work that is practical to implement and review. Only its parent story delivers independent end-to-end value.</code> |  |
+| T1 | tracker-235..tracker-236 | NEG | B:L301–303 | repaired | C:L222 <code>Each delivers one observable, independently valuable end-to-end behaviour. A subtask divides one story into technical work that is practical to implement and review. Only its parent story delivers independent end-to-end value.</code> |  |
 | T1 | tracker-240 | NEG | B:L304–306 | kept | C:L222 <code>Give each subtask a disjoint &#96;files&#96; set to prevent conflicts during parallel work.</code> |  |
 | T1 | tracker-242 | NEG | B:L312 | repaired | C:L223 <code>- The readiness check rejects "improve", "support", "handle", or "integrate" alone without an observable criterion. It also rejects tickets with missing &#96;&#91;A]&#96; directives, missing NFR commands, or blank required slots. Rewrite tickets that fail either check. Never mark them &#96;ready&#96; before the rewrite.</code> |  |
 | T2 | tracker-243..tracker-244 | NEG | B:L309–312 | repaired | C:L223 <code>- The readiness check rejects "improve", "support", "handle", or "integrate" alone without an observable criterion. It also rejects tickets with missing &#96;&#91;A]&#96; directives, missing NFR commands, or blank required slots. Rewrite tickets that fail either check. Never mark them &#96;ready&#96; before the rewrite.</code> | The repair restores the quoted verbs. Both rejection conditions apply before a ticket can be ready. |
@@ -206,7 +206,7 @@ Candidate blob `e1144aa79558982c0719f04b3b3edac97994eb6c`. [Clause map](tracker.
 | T1 | tracker-256 | NEG | B:L328 | repaired | C:L234 <code>&#96;FINAL.md&#96; is authoritative for design. Tickets are authoritative for work state. These responsibilities do not overlap.</code> |  |
 | T1 | tracker-287 | NEG | B:L376–378 | kept | C:L280 <code>If the tracker lacks &#96;files&#96;, &#96;apis&#96;, or &#96;worktree&#96;, append those values to its description or omit them from the mirror. Preserve every value in the canonical file.</code> |  |
 | T1 | tracker-288..tracker-289 | NEG | B:L378–379 | kept | C:L280 <code>If the tracker lacks &#96;files&#96;, &#96;apis&#96;, or &#96;worktree&#96;, append those values to its description or omit them from the mirror. Preserve every value in the canonical file.</code> |  |
-| T1 | tracker-297 | NEG | B:L389–390 | kept | C:L288 <code>- A projection plugin may add native fields such as sprint or cycle to the mirror. Keep those fields outside the canonical schema.</code><br>C:L122 <code>- Use only schema fields in the canonical file. Put tracker-specific fields in an optional projection plugin.</code> |  |
+| T1 | tracker-297 | NEG | B:L389–390 | kept | C:L288 <code>- A projection plugin may add native fields such as sprint or cycle to the mirror. Keep tracker-specific fields in the mirror and outside the canonical file.</code><br>C:L122 <code>- Use only schema fields in the canonical file. Put tracker-specific fields in an optional projection plugin.</code> |  |
 | T1 | tracker-300..tracker-301 | NEG | B:L395–396 | fixed-F3 | C:L292 <code>This add-on defines tracker mirrors. A core protocol change requires a separate §7 idea.</code> | [FINAL.md L196](../FINAL.md#4-fixes-for-findings-f1-to-f7-and-audit-observations). The add-on defines the mirror. A separate idea governs a core change. |
 | T1 | tracker-300..tracker-301 | ONLY | B:L395–396 | fixed-F3 | C:L292 <code>This add-on defines tracker mirrors. A core protocol change requires a separate §7 idea.</code> | [FINAL.md L196](../FINAL.md#4-fixes-for-findings-f1-to-f7-and-audit-observations). The agreed passage replaces the proposed core note. |
 | T1 | tracker-305..tracker-306 | ALL | B:L402–404 | kept | C:L296 <code>This skill defines the three-audience template, schema, hybrid ACs, readiness scan, and Definition of Done. It also defines the design and tracker mappings and the connector boundary.</code><br>C:L232 <code>## FINAL.md → tracker mapping</code><br>C:L255 <code>## Generic field schema → tracker mapping (with graceful degradation)</code> |  |
@@ -215,11 +215,11 @@ Candidate blob `e1144aa79558982c0719f04b3b3edac97994eb6c`. [Clause map](tracker.
 
 ## skills/parley-worktrees/SKILL.md
 
-Candidate blob `bac3e73420134208e5e4a9d941ed02d89b7a8bb3`. [Clause map](worktrees.md)
+Candidate blob `889878db05c218c1b1d650c6826b834ce87cd07b`. [Clause map](worktrees.md)
 
 | Tier | Group ID | Class | Base lines | Disposition | Candidate lines and exact text | Note |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | worktrees-002..worktrees-003 | NEG | B:L3–6 | rationale | C:L4 <code>Allocate, name, isolate, merge, and clean up git worktrees so multiple Parley Deck</code><br>C:L5 <code>sessions or parallel Phase-5 implementers can work over one repository without</code><br>C:L6 <code>collisions. Use when two or more agents/sessions touch the same repo concurrently,</code> | The description states the purpose of isolated worktrees for concurrent sessions. |
+| T1 | worktrees-002..worktrees-003 | NEG | B:L3–6 | kept | C:L5 <code>  sessions or parallel Phase-5 implementers can work over one repository without</code><br>C:L6 <code>  collisions. Use when two or more agents/sessions touch the same repo concurrently,</code> | Base and candidate lines 5 and 6 retain the same words across the line break. |
 | T1 | worktrees-013..worktrees-014 | NEG | B:L17–20 | rationale | C:L16 <code>Use this add-on with &#96;parley-deck&#96; to allocate, name, isolate, merge, and remove Git worktrees. It supports concurrent Parley sessions and Phase 5 implementers in one repository.</code><br>C:L18 <code>Give each implementer a branch, worktree, and file boundary. This isolates untracked runtime files and exposes concurrent edits as ordinary merge conflicts. Test integrated changes before they reach the default branch.</code> | The base explains how concurrent sessions can avoid interference. |
 | T1 | worktrees-013..worktrees-014 | ALL | B:L17–20 | rationale | C:L16 <code>Use this add-on with &#96;parley-deck&#96; to allocate, name, isolate, merge, and remove Git worktrees. It supports concurrent Parley sessions and Phase 5 implementers in one repository.</code><br>C:L18 <code>Give each implementer a branch, worktree, and file boundary. This isolates untracked runtime files and exposes concurrent edits as ordinary merge conflicts. Test integrated changes before they reach the default branch.</code> | The phrase “each other” describes interference between sessions. |
 | T1 | worktrees-015..worktrees-018 | NEG | B:L22–26 | kept | C:L18 <code>Give each implementer a branch, worktree, and file boundary. This isolates untracked runtime files and exposes concurrent edits as ordinary merge conflicts. Test integrated changes before they reach the default branch.</code><br>C:L67 <code>- Give each agent a unique branch. Git permits only one checkout of a branch at a time.</code> |  |
@@ -241,7 +241,7 @@ Candidate blob `bac3e73420134208e5e4a9d941ed02d89b7a8bb3`. [Clause map](worktree
 | T2 | worktrees-231 | NEG | B:L322–323 | kept | C:L272 <code>Skip worktrees for a single owned protocol file without code or a trivial sequential edit to one file. Skip them if the base is unclean.</code> |  |
 | T2 | worktrees-234 | NEG | B:L325–327 | kept | C:L274 <code>Before concurrent work starts on intersecting claims, refuse or warn and require an explicit recorded override. Split the boundaries or serialize the overlapping edits through the integration owner (§6).</code> |  |
 | T1 | worktrees-236 | NEG | B:L330–331 | kept | C:L276 <code>Design rounds can use ordinary branches for single owned artifacts. Strongly prefer worktrees for concurrent Phase 5 implementation.</code> |  |
-| T1 | worktrees-271..worktrees-272 | ALL | B:L376–379 | repaired | C:L315 <code>With &#96;parley-tracker&#96;, record &#96;worktree: { path, branch, base }&#96; on every subtask ticket. The &#96;status&#96;, &#96;assignee&#96;, and &#96;worktree&#96; edit records the equivalent claim in the ticket.</code> |  |
+| T1 | worktrees-271..worktrees-272 | ALL | B:L376–379 | repaired | C:L315 <code>With &#96;parley-tracker&#96;, each subtask ticket carries a &#96;worktree: { path, branch, base }&#96; field. The &#96;status&#96;, &#96;assignee&#96;, and &#96;worktree&#96; edit records the equivalent claim in the ticket.</code> |  |
 | T1 | worktrees-279 | NEG | B:L387 | repaired | C:L321 <code>&gt; Separate worktrees with disjoint file sets have no file merge conflicts. Intersecting sets cannot guarantee a conflict-free merge.</code><br>C:L326 <code>- Before provisioning a concurrent worktree, compare its file set with every claimed boundary. For any intersection, refuse or warn and require an explicit recorded override (§4).</code><br>C:L327 <code>- Split the file sets again or serialize the overlap on one branch through the integration owner.</code> |  |
 | T1 | worktrees-284 | ALL | B:L396–398 | kept | C:L326 <code>- Before provisioning a concurrent worktree, compare its file set with every claimed boundary. For any intersection, refuse or warn and require an explicit recorded override (§4).</code><br>C:L327 <code>- Split the file sets again or serialize the overlap on one branch through the integration owner.</code> |  |
 | T2 | worktrees-288..worktrees-290 | NEG | B:L403–405 | kept | C:L330 <code>Sparse-checkout and submodule scopes limit visibility. They cannot establish disjointness or change the canonical scope. Check ownership in the manifest.</code> |  |
@@ -266,9 +266,28 @@ The second run changed the tier of the entries below.
 
 ### skills/parley-design-check/SKILL.md
 
-Candidate blob `5c38b0cf26f8c72b6603ad866c90fb1dd40f69bf`. [Clause map](design-check.md)
+Candidate blob `48003391da64001497bfe1884f83246c222b24d1`. [Clause map](design-check.md)
 
 | Tier | Group ID | Class | Base lines | Disposition | Candidate lines and exact text | Note |
 | --- | --- | --- | --- | --- | --- | --- |
 | T2 | design-check-125..design-check-128 | NEG | B:L137–140 | repaired | C:L99 <code>The scanner marks a file unreadable for any open comment, string, or URL at end of input. An unmatched closing brace, an unclosed block, or unbalanced declaration parentheses also make the file unreadable. So do an unsupported escape or discarded text inside a rule.</code> | The repair names an unclosed block and an unmatched closing brace. |
 | T2 | design-check-129..design-check-130 | NEG | B:L138–139 | kept | C:L99 <code>The scanner marks a file unreadable for any open comment, string, or URL at end of input. An unmatched closing brace, an unclosed block, or unbalanced declaration parentheses also make the file unreadable. So do an unsupported escape or discarded text inside a rule.</code> | The repair elsewhere in this sentence changed the count. Both escape and parenthesis conditions still apply. |
+
+## Cycle 3 results
+
+All 193 earlier dispositions remain in this record. The current screen has the following totals.
+
+```text
+TOTAL tier-1 groups: 117; tier-2 groups: 51
+```
+
+[Screen before cycle 3](../tools/restriction-screen-975e6b9.txt)
+
+### skills/parley-tracker/templates/subtask.md
+
+Candidate blob `dd1dab86f1287d3c2cfacfbda50e1a4795e7d4ff`. [Clause map](tracker-subtask.md)
+
+| Tier | Group ID | Class | Base lines | Disposition | Candidate lines and exact text | Note |
+| --- | --- | --- | --- | --- | --- | --- |
+| T2 | tracker-subtask-039..tracker-subtask-041 | NEG | B:L42 | repaired | C:L37 <code>State each applicable NFR explicitly. The command uses one invocation and no network access. Tracker projection, locking servers, and claim expiry are outside scope.</code> | The example states its NFR and excludes network access. |
+| T1 | tracker-subtask-053 | NEG | B:L56 | repaired | C:L49 <code>- If you expand the &#96;files&#96; scope beyond this subtask, record the change in &#96;IMPLEMENTATION.md&#96;.</code> | A scope expansion requires a record in the named file. |
