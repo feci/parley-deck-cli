@@ -1,6 +1,6 @@
 ---
 idea: addon-skills-ste100-alignment
-status: fix-up-cycle-2
+status: fix-up-cycle-3
 review-status: ready for re-review
 implementer: codex-1
 started: 2026-12-11
@@ -3136,3 +3136,643 @@ parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/tracker-subtask.md
 parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/tracker.md
 parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/worktrees.md
 ```
+
+## Fix-up cycle 3
+
+status: complete
+completed: 2026-12-11
+head-commit: pending
+reviewed-commit: 975e6b9ee6b11350c67ffbf907db9d9e187879f8
+base-commit: 47f021549cc0f9ccbda0a9918c574361b3376d8a
+review-status: ready for re-review
+
+### Fixes applied
+
+| Agreed item | Result | Commit reference |
+| --- | --- | --- |
+| Finding 1 | Restored the tracker field description at worktrees C315. | Pending skill commit |
+| Finding 2 | Restored the template as the source of the workspace register at bidding C88. | Pending skill commit |
+| Finding 3 | Restored the local ban-list rule and its derivation at design-check C181. | Pending skill commit |
+| Finding 4 | Restored the wildcard condition at design-check C191. Rows 280 and 382 retain the countersignature and ledger consequences. | Pending skill commit |
+| AC-8 | Compared all 720 inventoried rows. Recorded each repair, refreshed seven maps, and checked all 11 maps. | Pending skill and deck commits |
+
+The signed cycle 3 consensus assigns the independent round 04 comparison to hermes-1.
+The facilitator records the commits. Skill tree `a0fc466c32d0b6e12cb37251d470808499cc00fb` identifies this candidate.
+
+### AC-8 inventory before repair
+
+Protocol context: `full`. Source and packet SHA-256: `92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15`. Fallback reason: `""`.
+
+The inventory uses deck maps at `457e3e3`, base files at `47f0215`, and candidate files at `975e6b9`.
+I matched each saved screen group by map and base line. Group endpoints can enclose other rows.
+I applied no minimum quote length.
+
+The columns partition all rows. “Same quote” ignores line breaks and runs of white space.
+“Same source” means both cited source lines occur verbatim in both files.
+“Changed” counts the remaining paired rows. “Added” and “Removed” identify rows with only one locator.
+
+| Clause map | All | Screen | Added | Removed | Same quote | Same source | Changed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [bid-book](rule-maps/bid-book.md) | 71 | 0 | 0 | 0 | 54 | 1 | 16 |
+| [bidding](rule-maps/bidding.md) | 193 | 5 | 25 | 0 | 49 | 6 | 108 |
+| [deck](rule-maps/deck.md) | 244 | 4 | 7 | 0 | 179 | 45 | 9 |
+| [design-check](rule-maps/design-check.md) | 379 | 116 | 20 | 0 | 67 | 9 | 167 |
+| [design](rule-maps/design.md) | 113 | 25 | 20 | 0 | 22 | 10 | 36 |
+| [qualification-brief](rule-maps/qualification-brief.md) | 30 | 0 | 0 | 0 | 13 | 7 | 10 |
+| [tracker-epic](rule-maps/tracker-epic.md) | 78 | 9 | 0 | 0 | 42 | 0 | 27 |
+| [tracker-story](rule-maps/tracker-story.md) | 88 | 10 | 0 | 0 | 39 | 0 | 39 |
+| [tracker-subtask](rule-maps/tracker-subtask.md) | 79 | 11 | 0 | 0 | 38 | 0 | 30 |
+| [tracker](rule-maps/tracker.md) | 322 | 47 | 20 | 0 | 100 | 0 | 155 |
+| [worktrees](rule-maps/worktrees.md) | 387 | 55 | 18 | 1 | 181 | 9 | 123 |
+| Total | 1984 | 282 | 110 | 1 | 784 | 87 | 720 |
+
+The 720 changed rows include all 36 sample IDs from round 03. Of these 720 rows, 654 have base quotes of at least 35 characters.
+The other 66 have shorter base quotes. Use the same IDs in round 04.
+The full inventory supersedes the earlier estimate of 619 rows and includes its 36 published sample IDs.
+
+#### skills/parley-bidding/assets/templates/bid-book.md
+
+`bid-book-006`, `bid-book-007`, `bid-book-008`, `bid-book-009`, `bid-book-010`, `bid-book-029`, `bid-book-033`, `bid-book-035`,
+`bid-book-036`, `bid-book-043`, `bid-book-044`, `bid-book-045`, `bid-book-053`, `bid-book-065`, `bid-book-067`, `bid-book-069`.
+
+#### skills/parley-bidding/SKILL.md
+
+`bidding-002`, `bidding-006`, `bidding-007`, `bidding-008`, `bidding-010`, `bidding-011`, `bidding-012`, `bidding-013`,
+`bidding-014`, `bidding-015`, `bidding-016`, `bidding-017`, `bidding-018`, `bidding-019`, `bidding-021`, `bidding-037`,
+`bidding-038`, `bidding-039`, `bidding-040`, `bidding-041`, `bidding-043`, `bidding-050`, `bidding-051`, `bidding-052`,
+`bidding-053`, `bidding-054`, `bidding-055`, `bidding-058`, `bidding-065`, `bidding-066`, `bidding-068`, `bidding-069`,
+`bidding-070`, `bidding-071`, `bidding-072`, `bidding-073`, `bidding-074`, `bidding-075`, `bidding-076`, `bidding-077`,
+`bidding-078`, `bidding-079`, `bidding-080`, `bidding-081`, `bidding-082`, `bidding-083`, `bidding-084`, `bidding-088`,
+`bidding-089`, `bidding-090`, `bidding-091`, `bidding-092`, `bidding-093`, `bidding-094`, `bidding-095`, `bidding-100`,
+`bidding-101`, `bidding-102`, `bidding-103`, `bidding-104`, `bidding-106`, `bidding-107`, `bidding-108`, `bidding-109`,
+`bidding-110`, `bidding-111`, `bidding-112`, `bidding-114`, `bidding-115`, `bidding-116`, `bidding-117`, `bidding-118`,
+`bidding-119`, `bidding-121`, `bidding-122`, `bidding-123`, `bidding-132`, `bidding-133`, `bidding-134`, `bidding-135`,
+`bidding-136`, `bidding-137`, `bidding-138`, `bidding-139`, `bidding-140`, `bidding-143`, `bidding-144`, `bidding-145`,
+`bidding-146`, `bidding-147`, `bidding-148`, `bidding-149`, `bidding-150`, `bidding-151`, `bidding-152`, `bidding-153`,
+`bidding-154`, `bidding-155`, `bidding-156`, `bidding-157`, `bidding-158`, `bidding-159`, `bidding-160`, `bidding-161`,
+`bidding-181`, `bidding-182`, `bidding-184`, `bidding-193`.
+
+#### skills/parley-deck/SKILL.md
+
+`deck-002`, `deck-004`, `deck-005`, `deck-006`, `deck-007`, `deck-008`, `deck-009`, `deck-010`,
+`deck-011`.
+
+#### skills/parley-design-check/SKILL.md
+
+`design-check-004`, `design-check-005`, `design-check-006`, `design-check-011`, `design-check-012`, `design-check-026`, `design-check-027`, `design-check-028`,
+`design-check-029`, `design-check-030`, `design-check-031`, `design-check-032`, `design-check-033`, `design-check-044`, `design-check-045`, `design-check-046`,
+`design-check-047`, `design-check-086`, `design-check-090`, `design-check-091`, `design-check-092`, `design-check-093`, `design-check-094`, `design-check-100`,
+`design-check-101`, `design-check-102`, `design-check-103`, `design-check-104`, `design-check-110`, `design-check-111`, `design-check-112`, `design-check-113`,
+`design-check-114`, `design-check-115`, `design-check-116`, `design-check-120`, `design-check-121`, `design-check-122`, `design-check-123`, `design-check-131`,
+`design-check-135`, `design-check-138`, `design-check-139`, `design-check-140`, `design-check-143`, `design-check-144`, `design-check-145`, `design-check-146`,
+`design-check-147`, `design-check-148`, `design-check-150`, `design-check-151`, `design-check-152`, `design-check-154`, `design-check-161`, `design-check-162`,
+`design-check-169`, `design-check-170`, `design-check-171`, `design-check-172`, `design-check-173`, `design-check-176`, `design-check-177`, `design-check-178`,
+`design-check-189`, `design-check-190`, `design-check-191`, `design-check-192`, `design-check-193`, `design-check-194`, `design-check-195`, `design-check-196`,
+`design-check-197`, `design-check-198`, `design-check-199`, `design-check-200`, `design-check-201`, `design-check-202`, `design-check-212`, `design-check-213`,
+`design-check-214`, `design-check-222`, `design-check-223`, `design-check-226`, `design-check-230`, `design-check-231`, `design-check-232`, `design-check-234`,
+`design-check-235`, `design-check-236`, `design-check-237`, `design-check-238`, `design-check-239`, `design-check-240`, `design-check-242`, `design-check-243`,
+`design-check-244`, `design-check-245`, `design-check-247`, `design-check-248`, `design-check-249`, `design-check-250`, `design-check-251`, `design-check-252`,
+`design-check-253`, `design-check-254`, `design-check-255`, `design-check-256`, `design-check-257`, `design-check-258`, `design-check-259`, `design-check-260`,
+`design-check-263`, `design-check-264`, `design-check-265`, `design-check-270`, `design-check-271`, `design-check-273`, `design-check-274`, `design-check-275`,
+`design-check-282`, `design-check-283`, `design-check-284`, `design-check-285`, `design-check-288`, `design-check-291`, `design-check-292`, `design-check-293`,
+`design-check-295`, `design-check-297`, `design-check-298`, `design-check-299`, `design-check-300`, `design-check-301`, `design-check-302`, `design-check-304`,
+`design-check-305`, `design-check-306`, `design-check-307`, `design-check-308`, `design-check-309`, `design-check-310`, `design-check-311`, `design-check-312`,
+`design-check-313`, `design-check-314`, `design-check-315`, `design-check-316`, `design-check-332`, `design-check-333`, `design-check-334`, `design-check-335`,
+`design-check-336`, `design-check-337`, `design-check-339`, `design-check-340`, `design-check-341`, `design-check-343`, `design-check-344`, `design-check-356`,
+`design-check-357`, `design-check-358`, `design-check-359`, `design-check-360`, `design-check-361`, `design-check-362`, `design-check-380`.
+
+#### skills/parley-design/SKILL.md
+
+`design-004`, `design-005`, `design-024`, `design-026`, `design-027`, `design-036`, `design-037`, `design-050`,
+`design-051`, `design-052`, `design-054`, `design-055`, `design-056`, `design-057`, `design-058`, `design-060`,
+`design-061`, `design-062`, `design-063`, `design-064`, `design-065`, `design-066`, `design-067`, `design-077`,
+`design-078`, `design-079`, `design-080`, `design-103`, `design-104`, `design-105`, `design-107`, `design-108`,
+`design-109`, `design-110`, `design-112`, `design-113`.
+
+#### skills/parley-bidding/assets/templates/qualification-brief.md
+
+`qualification-brief-003`, `qualification-brief-004`, `qualification-brief-005`, `qualification-brief-007`, `qualification-brief-008`, `qualification-brief-009`, `qualification-brief-010`, `qualification-brief-011`,
+`qualification-brief-012`, `qualification-brief-030`.
+
+#### skills/parley-tracker/templates/epic.md
+
+`tracker-epic-019`, `tracker-epic-020`, `tracker-epic-021`, `tracker-epic-022`, `tracker-epic-030`, `tracker-epic-031`, `tracker-epic-032`, `tracker-epic-034`,
+`tracker-epic-035`, `tracker-epic-036`, `tracker-epic-037`, `tracker-epic-039`, `tracker-epic-041`, `tracker-epic-042`, `tracker-epic-043`, `tracker-epic-044`,
+`tracker-epic-045`, `tracker-epic-046`, `tracker-epic-047`, `tracker-epic-049`, `tracker-epic-050`, `tracker-epic-051`, `tracker-epic-053`, `tracker-epic-056`,
+`tracker-epic-061`, `tracker-epic-062`, `tracker-epic-078`.
+
+#### skills/parley-tracker/templates/story.md
+
+`tracker-story-019`, `tracker-story-020`, `tracker-story-021`, `tracker-story-022`, `tracker-story-023`, `tracker-story-027`, `tracker-story-028`, `tracker-story-029`,
+`tracker-story-033`, `tracker-story-036`, `tracker-story-037`, `tracker-story-038`, `tracker-story-040`, `tracker-story-041`, `tracker-story-043`, `tracker-story-046`,
+`tracker-story-047`, `tracker-story-049`, `tracker-story-050`, `tracker-story-051`, `tracker-story-052`, `tracker-story-056`, `tracker-story-057`, `tracker-story-058`,
+`tracker-story-059`, `tracker-story-060`, `tracker-story-061`, `tracker-story-062`, `tracker-story-064`, `tracker-story-065`, `tracker-story-066`, `tracker-story-068`,
+`tracker-story-069`, `tracker-story-070`, `tracker-story-071`, `tracker-story-075`, `tracker-story-076`, `tracker-story-081`, `tracker-story-082`.
+
+#### skills/parley-tracker/templates/subtask.md
+
+`tracker-subtask-022`, `tracker-subtask-023`, `tracker-subtask-024`, `tracker-subtask-032`, `tracker-subtask-033`, `tracker-subtask-035`, `tracker-subtask-036`, `tracker-subtask-037`,
+`tracker-subtask-038`, `tracker-subtask-040`, `tracker-subtask-043`, `tracker-subtask-044`, `tracker-subtask-045`, `tracker-subtask-046`, `tracker-subtask-048`, `tracker-subtask-049`,
+`tracker-subtask-050`, `tracker-subtask-053`, `tracker-subtask-054`, `tracker-subtask-055`, `tracker-subtask-057`, `tracker-subtask-058`, `tracker-subtask-059`, `tracker-subtask-060`,
+`tracker-subtask-061`, `tracker-subtask-062`, `tracker-subtask-063`, `tracker-subtask-067`, `tracker-subtask-068`, `tracker-subtask-079`.
+
+#### skills/parley-tracker/SKILL.md
+
+`tracker-004`, `tracker-005`, `tracker-006`, `tracker-007`, `tracker-011`, `tracker-015`, `tracker-016`, `tracker-017`,
+`tracker-018`, `tracker-019`, `tracker-020`, `tracker-021`, `tracker-022`, `tracker-023`, `tracker-029`, `tracker-030`,
+`tracker-031`, `tracker-047`, `tracker-049`, `tracker-050`, `tracker-051`, `tracker-052`, `tracker-053`, `tracker-055`,
+`tracker-059`, `tracker-063`, `tracker-069`, `tracker-070`, `tracker-071`, `tracker-072`, `tracker-073`, `tracker-074`,
+`tracker-076`, `tracker-077`, `tracker-080`, `tracker-081`, `tracker-082`, `tracker-083`, `tracker-086`, `tracker-087`,
+`tracker-088`, `tracker-089`, `tracker-093`, `tracker-094`, `tracker-113`, `tracker-114`, `tracker-115`, `tracker-116`,
+`tracker-117`, `tracker-118`, `tracker-119`, `tracker-135`, `tracker-136`, `tracker-137`, `tracker-138`, `tracker-139`,
+`tracker-140`, `tracker-141`, `tracker-142`, `tracker-143`, `tracker-145`, `tracker-146`, `tracker-150`, `tracker-154`,
+`tracker-165`, `tracker-166`, `tracker-167`, `tracker-168`, `tracker-169`, `tracker-170`, `tracker-171`, `tracker-172`,
+`tracker-175`, `tracker-176`, `tracker-177`, `tracker-178`, `tracker-179`, `tracker-180`, `tracker-181`, `tracker-182`,
+`tracker-183`, `tracker-184`, `tracker-187`, `tracker-189`, `tracker-190`, `tracker-193`, `tracker-194`, `tracker-195`,
+`tracker-196`, `tracker-198`, `tracker-199`, `tracker-200`, `tracker-201`, `tracker-202`, `tracker-203`, `tracker-204`,
+`tracker-205`, `tracker-206`, `tracker-207`, `tracker-208`, `tracker-209`, `tracker-210`, `tracker-211`, `tracker-213`,
+`tracker-214`, `tracker-219`, `tracker-220`, `tracker-229`, `tracker-230`, `tracker-231`, `tracker-232`, `tracker-233`,
+`tracker-234`, `tracker-235`, `tracker-236`, `tracker-237`, `tracker-238`, `tracker-239`, `tracker-241`, `tracker-242`,
+`tracker-246`, `tracker-247`, `tracker-248`, `tracker-249`, `tracker-250`, `tracker-251`, `tracker-252`, `tracker-254`,
+`tracker-255`, `tracker-256`, `tracker-270`, `tracker-272`, `tracker-273`, `tracker-274`, `tracker-291`, `tracker-292`,
+`tracker-293`, `tracker-294`, `tracker-295`, `tracker-296`, `tracker-298`, `tracker-302`, `tracker-303`, `tracker-304`,
+`tracker-308`, `tracker-309`, `tracker-310`, `tracker-311`, `tracker-312`, `tracker-313`, `tracker-314`, `tracker-315`,
+`tracker-316`, `tracker-317`, `tracker-325`.
+
+#### skills/parley-worktrees/SKILL.md
+
+`worktrees-020`, `worktrees-042`, `worktrees-047`, `worktrees-048`, `worktrees-051`, `worktrees-052`, `worktrees-055`, `worktrees-056`,
+`worktrees-057`, `worktrees-060`, `worktrees-063`, `worktrees-064`, `worktrees-066`, `worktrees-067`, `worktrees-068`, `worktrees-069`,
+`worktrees-072`, `worktrees-073`, `worktrees-086`, `worktrees-087`, `worktrees-088`, `worktrees-092`, `worktrees-093`, `worktrees-100`,
+`worktrees-101`, `worktrees-102`, `worktrees-121`, `worktrees-122`, `worktrees-124`, `worktrees-125`, `worktrees-146`, `worktrees-147`,
+`worktrees-148`, `worktrees-149`, `worktrees-164`, `worktrees-165`, `worktrees-166`, `worktrees-186`, `worktrees-187`, `worktrees-188`,
+`worktrees-190`, `worktrees-191`, `worktrees-192`, `worktrees-193`, `worktrees-195`, `worktrees-203`, `worktrees-204`, `worktrees-216`,
+`worktrees-217`, `worktrees-218`, `worktrees-219`, `worktrees-227`, `worktrees-228`, `worktrees-229`, `worktrees-230`, `worktrees-232`,
+`worktrees-233`, `worktrees-235`, `worktrees-237`, `worktrees-238`, `worktrees-239`, `worktrees-240`, `worktrees-243`, `worktrees-244`,
+`worktrees-245`, `worktrees-246`, `worktrees-261`, `worktrees-262`, `worktrees-263`, `worktrees-265`, `worktrees-266`, `worktrees-267`,
+`worktrees-268`, `worktrees-269`, `worktrees-270`, `worktrees-271`, `worktrees-272`, `worktrees-273`, `worktrees-274`, `worktrees-277`,
+`worktrees-278`, `worktrees-279`, `worktrees-280`, `worktrees-281`, `worktrees-282`, `worktrees-283`, `worktrees-285`, `worktrees-286`,
+`worktrees-287`, `worktrees-292`, `worktrees-293`, `worktrees-294`, `worktrees-319`, `worktrees-320`, `worktrees-323`, `worktrees-324`,
+`worktrees-325`, `worktrees-326`, `worktrees-327`, `worktrees-328`, `worktrees-331`, `worktrees-332`, `worktrees-336`, `worktrees-338`,
+`worktrees-339`, `worktrees-340`, `worktrees-344`, `worktrees-345`, `worktrees-346`, `worktrees-347`, `worktrees-348`, `worktrees-349`,
+`worktrees-350`, `worktrees-351`, `worktrees-352`, `worktrees-353`, `worktrees-354`, `worktrees-361`, `worktrees-362`, `worktrees-364`,
+`worktrees-365`, `worktrees-366`, `worktrees-370`.
+
+### Quote spans on identical source lines
+
+An additional 87 rows quote different spans of the same unchanged source block. Both locators fall within one byte-identical block for each row below.
+The inventory assigns `worktrees-011` to the separate F2 removal. Its candidate has no quote.
+The file has 87 paired rows in this category and one unpaired F2 removal. The entries below use the clause-map prefix and row suffix.
+
+| Clause map | Row suffixes on identical source lines |
+| --- | --- |
+| bid-book | `021` |
+| bidding | `042`, `056`, `124`, `126`, `129`, `191` |
+| deck | `027`, `049`, `077`, `087`, `096`, `100`, `106`, `107`, `113`, `114`, `115`, `116`, `117`, `120`, `121`, `122`, `123`, `126`, `131`, `139`, `140`, `151`, `159`, `162`, `164`, `172`, `173`, `180`, `181`, `184`, `191`, `192`, `200`, `215`, `218`, `223`, `224`, `228`, `229`, `230`, `231`, `234`, `235`, `237`, `238` |
+| design-check | `052`, `054`, `056`, `058`, `060`, `073`, `076`, `077`, `082` |
+| design | `084`, `086`, `087`, `090`, `091`, `093`, `096`, `098`, `099`, `102` |
+| qualification-brief | `018`, `019`, `020`, `021`, `022`, `023`, `024` |
+| worktrees | `006`, `009`, `104`, `127`, `128`, `130`, `141`, `153`, `208` |
+
+### Four-part comparison
+
+B identifies the base. C identifies the candidate before repair. The clause maps give the exact locators for each row.
+Each row ID below has the file prefix in its heading. Groups share a governing paragraph, list, table, or procedure.
+A star identifies a difference at C. The repair register gives the exact text. F1, F3, F5, F6, and the two core spans follow `FINAL.md`.
+For other IDs, all four items agree in context. A group can contain both unchanged clauses and repairs.
+
+#### bid-book comparisons
+
+| Row IDs | Actor | Target | Condition | Consequence at the base and after repair |
+| --- | --- | --- | --- | --- |
+| `006`, `007`, `008`, `009`, `010` | Bid author | Opportunity identity fields | When opening the bid book | The book identifies the notice, procedure, platform, deployment, offer, deadline, and time zone. |
+| `029`, `033`, `035`, `036` | Bid author | Bidder, delivery, and authority fields | When documenting the delivery model | The book identifies parties, locations, authority, operator, and click approver. |
+| `043`, `044`, `045`, `053` | Bid author | Solution and commercial fields | When describing the bid | The book records security, privacy, delivery, project plan, support, SLA, exit, assumptions, and dependencies. |
+| `065`, `067`, `069` | Portal operator | Portal and proof fields | After staging or final action | The book records staging evidence, the result, and the archive of submitted content. |
+
+#### bidding comparisons
+
+| Row IDs | Actor | Target | Condition | Consequence at the base and after repair |
+| --- | --- | --- | --- | --- |
+| `002` | Agent | Opportunity and bid activities | When selecting the skill | F1 supplies the neutral trigger. The description retains the authorization limit. |
+| `006`, `007`, `008`, `010`, `011`, `012`, `013`, `014*`, `015*`, `016*`, `017`, `018`, `019`, `021` | Agent and human decision maker | Evidence, credentials, portal actions, and bidder commitments | Throughout the engagement | Use read-only access by default. Keep decisions with a human. Apply each restriction to the action and evidence that it names. |
+| `037`, `038`, `039`, `040`, `041*`, `043`, `050`, `051`, `052`, `053`, `054`, `055*` | Bid analyst and human decision maker | Workspace, source identity, references, documents, and eligibility | At engagement start and before major effort | Preserve protected files and originals. Identify the sources separately. Stop on a hard failure unless the human chooses the exception. |
+| `058`, `065`, `066`, `068` | Operator | Opportunity state and operation class | Before a mutation | Use canonical transitions. Limit the final window to one opportunity. Rebind the target and classify the operation. |
+| `069`, `070`, `071`, `072`, `073`, `074`, `075` | Operator | Passive reads, state changes, or reversible preparation | At E0, E1, or E2 | Log passive reads. Obtain approval for each state-changing read, protected overwrite, or material scope expansion. |
+| `076`, `077`, `078`, `079`, `080`, `081`, `082`, `083`, `084` | Operator and approver | Messages, disclosure packets, and field edits | Before E3a, E3b, or E4 | Show the specified recipient and content, packet, or values. Obtain the required approval. |
+| `088`, `089`, `090`, `091`, `092`, `093`, `094`, `095`, `100`, `101`, `102`, `103`, `104` | Operator, human approver, and adapter | Final payload, later action, onboarding, and approval fingerprint | At E6 to E8 or when a relevant binding changes | Obtain action-specific approval. Repeat the freeze and E6 for E7. Invalidate changed approvals. Only the human enters credentials. |
+| `106*`, `107`, `108`, `109`, `110`, `111`, `112` | Bid author | Workspace register and its source template | When preparing the requirements register | Build the register from the template. Preserve distinctions for provenance, strategy, scope, location, and compliance. |
+| `114`, `115*`, `116`, `117`, `118`, `119` | Bid team and Parley participants | Templates, analysis, and first offer | While applicability is unknown, the bid is material, or negotiation is uncertain | Keep unknown items active. Use Parley for material bids. Analyze artifacts only. Treat the first offer as directly acceptable when required. |
+| `121`, `122*`, `123*` | Bid team and named humans | Blockers, commercial decisions, and candidate directory | Before the freeze | Resolve or disposition blockers, name decision makers, and create the directory with only intended files. |
+| `132`, `133`, `134`, `135*`, `136*`, `137`, `138`, `139`, `140` | Commercial approver and workstream owner | Release bindings, approvals, workstreams, and release ID | At freeze or after a listed material change | Bind approval to the manifest and release ID. Reopen affected workstreams. Require owner evidence before closure. Protect release identity. |
+| `143`, `144`, `145`, `146`, `147`, `148` | Portal operator | Platform reference and adapter | At platform selection or drift | Use the applicable reference. The manual adapter gives guidance up to P0. A drift or mismatch can stop work. |
+| `149`, `150*`, `151`, `152` | Portal operator and state tool | Visible fields, staged files, portfolio root, and approval | Before E6 or entry into the final window | Inspect without edits. Name the effect and target. Refuse entry unless another bid can be excluded. |
+| `153`, `154`, `155`, `156`, `157`, `158`, `159`, `160`, `161` | Operator | Submission proof and bid state | After the final action | Apply the matching P0 to P3 condition. Record ambiguity or verification failure. Never retry an ambiguous result. |
+| `181`, `182`, `184`, `193` | Local scripts and report author | Portal state and final report | When the scripts run or the author claims completion | Scripts make no portal changes. Report the listed items. Upload or a generic signal alone cannot prove completion. |
+
+#### deck comparisons
+
+| Row IDs | Actor | Target | Condition | Consequence at the base and after repair |
+| --- | --- | --- | --- | --- |
+| `002`, `004`, `005`, `006`, `007` | Named participant, reviewer, or signer | Own canonical file or signoff | When submitting an artifact | Only the named agent writes its artifact. The signer appends only its own block. |
+| `008`, `009`, `010`, `011` | Agent that launches the CLI participant | One exact writable output path | If the CLI cannot write there | Stop and report the blocker. The launcher cannot write the participant's file. |
+
+#### design-check comparisons
+
+| Row IDs | Actor | Target | Condition | Consequence at the base and after repair |
+| --- | --- | --- | --- | --- |
+| `004`, `005`, `006`, `011`, `012`, `026`, `027`, `028`, `029`, `030*`, `031`, `032`, `033`, `044`, `045`, `046`, `047` | Reviewer and optional checker | Registry, local paths, findings, and exit code | At review, on the fast path, or in CI | Check local files and report findings in the specified form. The exit code gates CI. The checker cannot replace judgment. |
+| `086`, `090`, `091`, `092`, `093`, `094`, `100`, `101`, `102`, `103`, `104`, `110`, `111`, `112`, `113`, `114`, `115`, `116`, `120`, `121`, `122`, `123`, `380` | Scanner, token consumer, and detector | CSS tokens, string boundaries, and declarations | When a pass reads or decodes CSS | Interpret the same declarations as the browser. One consumer finds each token end. Use decoded spellings and report original text. |
+| `131`, `135`, `138`, `139`, `140`, `143`, `144`, `145`, `146`, `147`, `148` | Checker, detectors, and scalar lexer | Unreadable input, parsed artifacts, and canonical frontmatter | On a partial read or invalid input | Report the file and reason. Keep valid findings. Apply the specified parse and kind verdicts. |
+| `150`, `151`, `152`, `154*`, `161`, `162` | Checker and registry loader | Registry source and rule IDs | At lookup, on duplicate IDs, or on unknown keys and rules | Follow the lookup order. Reject duplicates, report unknowns as specified, and carry no bundled registry. |
+| `169`, `170`, `171`, `172`, `173`, `176*`, `177`, `178` | Checker and detector | In-scope rule or other surface | If evidence, a detector, or usable input is missing | Report the applicable reason for an unjudgeable rule. An out-of-scope rule receives no pass. |
+| `189`, `190`, `191`, `192`, `193`, `194`, `195`, `196`, `197`, `198`, `199`, `200`, `201*`, `202`, `212`, `213`, `214` | Checker | Critique identity, G1, G2, waivers, and crossed gates | When recomputing a declared condition | Use artifact evidence, pre-waiver findings, digests, valid scoped entries, and recorded gate outcomes. |
+| `222`, `223`, `226`, `230`, `231`, `232`, `234`, `235`, `236`, `237`, `238`, `239`, `240` | Checker and ledger author | Identity, independence, and token digest | For self-chosen IDs, waiver motivation, or edits after ratification | Report the limits of identity evidence. Leave motivation to judgment. Detect later token drift. |
+| `242`, `243`, `244*`, `245`, `247`, `248`, `249`, `250`, `251`, `252*`, `253`, `254`, `255`, `256`, `257`, `258`, `259`, `260*`, `263` | Artifact author and checker | Token document, contract keys, gates, and G1 signatures | When using the existing format extensions | Use the named locations and encodings. Derive the ban list from the registry. Check actual findings before waivers. |
+| `264`, `265`, `270`, `271`, `273`, `274`, `275`, `282`, `283`, `284`, `285` | Checker, grantor, and countersigner | Participant IDs, stylesheet, waiver entry, and scoped finding | During effect or waiver checks | Count one stylesheet as one surface. Check identities and scope. A rejected waiver leaves the finding open. |
+| `288*`, `291`, `292`, `293`, `295`, `297`, `298`, `299`, `300`, `301`, `302`, `304`, `305`, `306`, `307`, `308`, `309`, `310`, `311`, `312`, `313`, `314`, `315`, `316`, `332`, `333`, `334`, `335`, `336`, `337`, `339`, `340`, `341` | Conformance checker | Level obligations, artifacts, and result IDs | At a level claim | Declare obligations before testing. Verify the required evidence. Record missing evidence and limits on recusal. |
+| `343`, `344`, `356`, `357`, `358`, `359`, `360`, `361`, `362` | Detector author and test suite | Module, result fields, and fixtures | When adding a detector | Use one named module per detector. Supply pass and fail fixtures. Return the prescribed evidence and result shape. |
+
+#### design comparisons
+
+| Row IDs | Actor | Target | Condition | Consequence at the base and after repair |
+| --- | --- | --- | --- | --- |
+| `004`, `005*`, `024`, `026*`, `027`, `036`, `037` | Design participants | Direction, contract, audit, and choice of process | For new work, a changed ratified rule, or a component audit | Choose one whole direction. Use its contract in the audit. Use the specified full or fast path. |
+| `050`, `051`, `052`, `054`, `055`, `056`, `057`, `058`, `060`, `061`, `062`, `063`, `064` | Designer and implementer | States, contrast, effects, and precedence | When designing or shipping a surface | Declare each applicable state, meet the contrast floor, justify excess effects, and apply the prescribed precedence. |
+| `065`, `066`, `067*` | Deck participants | Durable deck decisions | When a decision becomes a Named Rule | The name permits citation and challenge. The rule has the specified heading and one forceful sentence. |
+| `077`, `078`, `079`, `080` | Each participant | Phase read set and WEB annex | For the current phase and target | Read the same prescribed bytes. Include WEB only for web targets. |
+| `103`, `104*`, `105*`, `107`, `108`, `109`, `110`, `112`, `113` | Registry author, participant, and optional checker | Rule records and three-part findings | With or without the checker | Keep one registry and one fence per rule. Write findings by hand or run detectors. Missing evidence cannot give a pass. |
+
+#### qualification-brief comparisons
+
+| Row IDs | Actor | Target | Condition | Consequence at the base and after repair |
+| --- | --- | --- | --- | --- |
+| `003`, `004`, `005` | Bid analyst | Identity, procedure, and buyer documents | Before qualification | Separate the origin from the submission platform. Keep procedure evidence and obtain current documents and binding updates. |
+| `007`, `008`, `009`, `010`, `011`, `012` | Bid analyst | Eligibility, evidence, authority, signatures, and delivery | At the hard gates | Record whether the bidder, evidence, authority, signature regime, delivery capacity, and supplier dependencies meet the requirements. |
+| `030` | Human decision maker | First-offer risk | At the qualification decision | The brief records acknowledgment of the risk. |
+
+#### tracker-epic comparisons
+
+| Row IDs | Actor | Target | Condition | Consequence at the base and after repair |
+| --- | --- | --- | --- | --- |
+| `019`, `020`, `021`, `022`, `030`, `031`, `032`, `034`, `035`, `036`, `037`, `039`, `041`, `042`, `043`, `044`, `045`, `046`, `047`, `078` | Ticket author and child implementers | Filled example, canonical files, and child file sets | When adapting the epic template | Replace example values. Keep files vendor-neutral and child scopes disjoint. Stop if a required detail is missing. |
+| `049`, `050`, `051`, `053`, `056`, `061`, `062` | Author, validator, and reviewer | Epic criteria and verification checklist | During validation and after child stories finish | Tag criteria, test the full tree, and record each passing check with its commit. |
+
+#### tracker-story comparisons
+
+| Row IDs | Actor | Target | Condition | Consequence at the base and after repair |
+| --- | --- | --- | --- | --- |
+| `019`, `020`, `021`, `022`, `023`, `027`, `028`, `029`, `033`, `036`, `037`, `038`, `040`, `041`, `043`, `046`, `047` | Ticket author and claim command | Story, canonical frontmatter, and readiness scan | On template copy or claim | Describe one valuable behaviour. Gate the atomic local claim on validation. Print a failed check and leave the file intact. |
+| `049`, `050`, `051`, `052*`, `056`, `057`, `058`, `059`, `060`, `061`, `062` | Implementer | Whole ticket, allowed files, contract references, and missing requirements | Before a claim or when a required slot is missing | Read the ticket and run the scan. Refuse a missing required value. Respect file limits and ask about undefined requirements. |
+| `064`, `065`, `066`, `068`, `069`, `070*`, `071*`, `075`, `076`, `081`, `082` | Author, claim command, and verifier | Story ACs, canonical file, and verification commit | For a ready unclaimed ticket or a second claim with another assignee | Record the first claim. Refuse the second without edits. Verify each AC and record its commit. Use a file edit for the claim. |
+
+#### tracker-subtask comparisons
+
+| Row IDs | Actor | Target | Condition | Consequence at the base and after repair |
+| --- | --- | --- | --- | --- |
+| `022`, `023`, `024`, `032`, `033`, `035`, `036`, `037`, `038`, `040` | Ticket author and claim command | Technical subtask, parent story, and frontmatter | On template copy or a passing or failing single-file check | The parent supplies business value. The command writes status and assignee on success and exits without a write on failure. |
+| `043`, `044`, `045`, `046`, `048`, `049`, `050`, `053*`, `054`, `055`, `079` | Implementer | Scope, forbidden files, and change record | Before a claim or if the file scope changes | Run the scan. Respect the file exclusions and record scope expansion. Stop and ask about missing behaviour. |
+| `057`, `058`, `059`, `060`, `061`, `062`, `063`, `067`, `068` | Author and verifier | Subtask criteria and ticket file | When checking the happy or error path | Check the command outcome and file effects. Record passing criteria with their verification commits. |
+
+#### tracker comparisons
+
+| Row IDs | Actor | Target | Condition | Consequence at the base and after repair |
+| --- | --- | --- | --- | --- |
+| `004`, `005`, `006`, `007*`, `011`, `015`, `016`, `017`, `018`, `019`, `020`, `021`, `022`, `023`, `195`, `196`, `291`, `292`, `295`, `296` | Author, connector, and tracker | Canonical Markdown, frontmatter, and mirror | For a ticket, a sync, or a pull | The file owns the contract. The separate connector handles tracker writes. Pull only listed fields and report conflicts. |
+| `029`, `030*`, `031`, `302`, `303`, `304`, `308`, `309`, `310` | Participant and connector | Tracker edits and requirement changes | When a mirror diverges from the file or design | Protect canonical authority. Return a requirement change through the specified Parley route. |
+| `047`, `049`, `050`, `051`, `052`, `053`, `055`, `059`, `063` | Team and author | Backlog, hierarchy, canonical design, and templates | At skill selection and ticket creation | Use the add-on for the specified needs. Keep tickets under the hierarchy and trace design to Parley. |
+| `069`, `070`, `071`, `072`, `073`, `074`, `076`, `077`, `080`, `081`, `082`, `083`, `086`, `087`, `088`, `089` | Human readers, author, and implementing agent | Template values, summary, audience sections, and frontmatter | When writing or reading a ticket | Keep one file, replace example values, and retain required slots. The agent reads every audience section. |
+| `093`, `094`, `113`, `114`, `115`, `116`, `117`, `118`, `119` | Author and validator | Schema, immutable ID, and required fields | On ticket creation and validation | Supply the canonical fields. Preserve IDs and populate the design reference for a story or subtask. |
+| `135`, `136`, `137`, `138`, `139`, `140`, `141`, `142`, `143`, `145`, `146`, `150`, `154` | Author and reviewer | Behavioural or non-functional acceptance criteria | When specifying a measurable outcome | Use an audience tag and the appropriate criterion form. An applicable NFR needs a measurable assertion and a real command. |
+| `165`, `166`, `167`, `168`, `169`, `170`, `171`, `172*`, `175`, `176`, `177`, `178`, `179`, `180`, `181`, `182`, `183`, `184`, `187`, `189`, `190`, `193`, `194*`, `325` | Agent, validator, and claim command | Required fields, references, sections, and ACs | Before a claim and during single-file or whole-tree validation | Run all applicable checks. Report failures and refuse a failed claim. Resolve parents with sibling tickets. |
+| `198`, `199`, `200`, `201`, `202`, `203`, `204`, `205`, `206`, `207`, `208`, `209`, `210`, `211`, `213`, `214`, `219`, `220` | Implementer and verifier | Definition of Done and evidence commit | When the work lands and each ticket type meets its criteria | Use AC IDs, record actual verification, and apply the completion conditions for the ticket type. |
+| `229`, `230`, `231`, `232`, `233`, `234*`, `235`, `236`, `237`, `238`, `239`, `241`, `242`, `246`, `247`, `248*`, `249`, `250`, `251`, `252`, `254`, `255`, `256` | Author, AI implementer, and validator | Epics, vertical stories, subtasks, and scope | When decomposing the design or a vague ticket fails readiness | Keep business outcomes and observable behaviour explicit. Give subtasks disjoint files. Rewrite a failed ticket before readiness. |
+| `270`, `272`, `273`, `274`, `293`, `294`, `298*` | Connector and projection plugin | Neutral payload, supported fields, and native fields | When projecting a file into a tracker | Emit the payload. Keep unsupported fields in the file. Add native fields only in the mirror. |
+| `311`, `312`, `313`, `314`, `315`, `316`, `317` | Author, claim command, and reviewer | Summary, gap-scan, and NFR criterion | When checking ticket quality | Expose material constraints. Refuse a failed claim. Specify a measurable NFR and a verification command. |
+
+#### worktrees comparisons
+
+| Row IDs | Actor | Target | Condition | Consequence at the base and after repair |
+| --- | --- | --- | --- | --- |
+| `020`, `042`, `047`, `048`, `051`, `052`, `227*`, `228`, `229`, `230`, `232`, `233`, `235`, `237` | Agents and integration owner | Canonical records, worktree trigger, and intersecting claims | For concurrent work or any stated exception | Keep canonical authority. Use or skip worktrees under the stated conditions. Resolve overlaps or record the specified override. |
+| `055`, `056*`, `057`, `060`, `063`, `064`, `066`, `067`, `068`, `069`, `072`, `073`, `086`, `087`, `088` | Git and each agent | Checkout, private runtime state, shared refs, root, and names | When allocating worktrees or sharing a repository | Isolate checkout state. Keep shared refs in mind. Use the sibling root and stable roster identifiers. |
+| `092`, `093`, `100`, `101`, `102`, `121*`, `122*`, `124`, `125`, `146`, `147`, `148`, `149` | Implementer and design-branch owner | Base, round worktree, and feature and integration branches | When provisioning or adopting a branch | Start at the stated base. Use the existing-or-create sequence. Adopt a checked-out design branch and keep implementers on separate branches. |
+| `164`, `165*`, `166`, `186`, `187`, `188`, `190`, `191`, `192`, `193`, `195`, `203`, `204`, `216`, `217`, `218`, `219` | Implementers and integration owner | Submodule branches, merge log, runtime state, and cleanup | During integration and before removal or branch deletion | Keep submodule writes separate. Record merges. Verify the safe deletion condition. Do not commit local runtime state. |
+| `238`, `239`, `240`, `243`, `244`, `245`, `246`, `261`, `262`, `263*`, `265`, `266`, `267`, `268*`, `269`, `270*`, `271*`, `272*`, `273`, `274` | Claimant, competing writer, and integration owner | Allocation row or equivalent subtask ticket | On a claim, overlap, interruption, or conflicting edit | Record branch, path, and boundary. Keep optional pause semantics. The losing writer retries a conflicting claim. |
+| `277`, `278`, `279`, `280`, `281`, `282`, `283`, `285`, `286`, `287`, `292`, `293`, `294`, `319*`, `320` | Agents and overlap helpers | Declared file sets and paths in the actual tree | Before another concurrent worktree starts | Compare each claim, report the intersection, and split boundaries or serialize overlapping edits. |
+| `323`, `324`, `325`, `326`, `327`, `328`, `331*`, `332` | Agent and runtime | Existing checkout and manifest path | If the runtime already created a worktree | Adopt its branch and actual path. Record that path verbatim in the manifest. |
+| `336`, `338`, `339`, `340`, `344`, `345`, `346`, `347`, `348`, `349`, `350`, `351`, `352`, `353`, `354` | Agents, Git, and editor | Duplicate checkouts, local state, stale metadata, refs, and lock files | When the specified failure or conflict occurs | Apply the matching remedy. Coordinate shared changes and record different local settings. |
+| `361`, `362`, `364`, `365`, `366`, `370` | Parallel implementers and integration owner | Worktree mechanics, core authority, and allocation table | When using the add-on with Parley | Keep local rules in the add-on. Coordinate through the table and merge through an integration branch. |
+
+### Repairs by row
+
+I found differences in 48 of the 720 inventoried rows. Four other rows with differences belonged to screen groups.
+The register has 45 edits for those 52 rows. A single edit can restore the same rule for two rows.
+The four signed fixes appear first. The remaining entries give the result of the AC-8 comparison.
+
+| Clause map | Inventory | Differences in inventory | Differences in screen groups |
+| --- | ---: | ---: | ---: |
+| bid-book | 16 | 0 | 0 |
+| bidding | 108 | 12 | 0 |
+| deck | 9 | 0 | 0 |
+| design-check | 167 | 8 | 1 |
+| design | 36 | 5 | 0 |
+| qualification-brief | 10 | 0 | 0 |
+| tracker-epic | 27 | 0 | 0 |
+| tracker-story | 39 | 3 | 0 |
+| tracker-subtask | 30 | 1 | 1 |
+| tracker | 155 | 7 | 2 |
+| worktrees | 123 | 12 | 0 |
+| Total | 720 | 48 | 4 |
+
+Each entry gives the base clause, the exact replacement, and the effect of the repair.
+The surrounding paragraph or list supplies the conditions shown in the comparison above.
+
+| Map rows | Base clause | Replacement in the working file | Difference at `975e6b9` | Effect |
+| --- | --- | --- | --- | --- |
+| `worktrees-271`, `worktrees-272` | B:L376 <code>When the companion &#96;parley-tracker&#96; add-on is in use, each subtask ticket carries a<br>&#96;worktree: { path, branch, base }&#96; field; claiming the ticket (a frontmatter<br>&#96;status&#96;/&#96;assignee&#96;/&#96;worktree&#96; edit) is the same act as claiming a row here, expressed<br>at the ticket layer.</code> | C:L315 <code>With &#96;parley-tracker&#96;, each subtask ticket carries a &#96;worktree: { path, branch, base }&#96; field.</code> | Target and consequence | Finding 1 restores the field description. The claim can still use `n/a` where the schema permits it. |
+| `bidding-106` | B:L76 <code>Build an atomic requirements register from &#96;assets/templates/requirements-register.csv&#96;.</code> | C:L88 <code>Build an atomic requirements register from &#96;assets/templates/requirements-register.csv&#96;.</code> | Target | Finding 2 restores the source of the workspace register. |
+| `design-check-260` | B:L275 <code>The<br>  ban list is not configured here: it is derived from the registry, as &#96;RULES.md&#96; derives it.</code> | C:L181 <code>Do not configure the ban list here. The checker derives it from the registry as &#96;RULES.md&#96; does.</code> | Target and condition | Finding 3 restores the local limit and the source of the derivation. |
+| `design-check-279` | B:L301 <code>An<br>entry is rejected, and its finding stays in the ledger, when it names more than one rule through a<br>wildcard, scopes wider than a path, has expired, names no grantor, or carries a<br>counter-signature whose independence the checker cannot establish — including the grantor's<br>own signature, which is not a counter-signature; a signature by an author of the waived work,<br>resolved from §1's naming, since a round file belongs to the agent id it names; a signer the<br>run records only through an artifact that signer wrote itself; and any pair of ids in a run<br>that names no participants to check them against.</code> | C:L191 <code>Reject an entry that names more than one rule through a wildcard. Reject scopes wider than a path, expired entries, and entries without a grantor.</code> | Condition | Finding 4 restores the wildcard condition. The countersignature check and open ledger finding still apply. |
+| `design-005` | B:L8 <code>An opt-in Parley Deck add-on for **collaborative design-system work**: diverging on<br>directions, critiquing them, choosing one whole, binding it as a contract, applying it, and<br>auditing what shipped against what was ratified.</code> | C:L8 <code>Bind it as the contract. Apply it. Audit the result against it.</code> | Target | The chosen direction supplies the contract and the audit standard. |
+| `design-026` | B:L23 <code>- The work changes a ratified rule, foundation, or token family.</code> | C:L29 <code>The work changes a ratified rule, foundation, or token family.</code> | Condition | The full process applies when the work changes the rule. |
+| `design-067` | B:L72 <code>Durable per-deck decisions are written as **Named Rules** — &#96;**The &lt;Name&gt; Rule.**&#96; plus<br>one forceful sentence — because a named rule can be cited, contested and violated by name.</code> | C:L55 <code>A name lets readers cite or contest a rule or identify a violation.</code> | Consequence | The name enables these actions. The base requires no report. |
+| `design-104`, `design-105` | B:L94 <code>&#96;references/RULES.md&#96; is the single source of truth for rules: one &#96;pds-rule&#96; YAML fence<br>per rule, with its rationale, counterexample and remedy in the same file.</code><br>B:L95 <code>There is no<br>generated copy of it anywhere, including inside the checker.</code> | C:L84 <code>Each rule has one &#96;pds-rule&#96; YAML fence, with its rationale, counterexample, and remedy there. No generated copy exists, even in the checker.</code> | Target and consequence | Each rule has one fence. The ban on generated copies applies everywhere. |
+| `bidding-014` | B:L16 <code>- treat upload as submission or a browser click as proof;</code> | C:L16 <code>Never treat a browser click as proof.</code> | Target | The proof limit applies to any claim. |
+| `bidding-015`, `bidding-016` | B:L17 <code>- identify content by filename alone when raw bytes are available;</code> | C:L17 <code>When raw bytes are available, never identify content by filename alone.</code> | Condition and target | The restriction depends on the availability of bytes. It does not prescribe one identification method. |
+| `bidding-041` | B:L27 <code>Record &#96;discovery_source&#96;, authoritative origin notice/procedure, &#96;submission_platform&#96;, &#96;platform_family&#96;, and concrete &#96;deployment_profile&#96; separately.</code> | C:L39 <code>Record &#96;submission_platform&#96;, &#96;platform_family&#96;, and the specific &#96;deployment_profile&#96; as separate fields too.</code> | Target | The separation applies to all five entries. |
+| `bidding-055` | B:L37 <code>Stop on hard eligibility, deadline, authority, signature, or mandatory-evidence failure unless a human explicitly chooses &#96;pursue-with-conditions&#96;.</code> | C:L49 <code>After such a failure, continue only if a human explicitly selects &#96;pursue-with-conditions&#96;.</code> | Condition | The human exception applies to a hard failure. |
+| `bidding-115` | B:L86 <code>For material bids, use Parley as described in &#91;parley-integration.md](references/parley-integration.md).</code> | C:L98 <code>For material bids, use Parley as described in &#91;parley-integration.md](references/parley-integration.md).</code> | Consequence | Material bids require the Parley process. |
+| `bidding-122` | B:L93 <code>2. Record named human decisions for bid/no-bid, price/economics, authority/signature, legal/tax/security positions, deviations, and supplier/delivery commitments.</code> | C:L105 <code>Record human decisions on bid/no-bid, price/economics, authority/signature, legal/tax/security positions, deviations, and supplier/delivery commitments. Name the decision maker for each.</code> | Actor and consequence | The record identifies the human responsible for each decision. |
+| `bidding-123` | B:L94 <code>3. Create an exact candidate directory containing only intended submission files.</code> | C:L106 <code>Create an exact candidate directory with only the intended submission files.</code> | Consequence | The freeze procedure requires creation of the directory. |
+| `bidding-135`, `bidding-136` | B:L121 <code>8. Any material file, price, authority, supplier, assumption, delivery-model, deadline, or binding-document change marks the freeze stale and reopens affected workstreams.</code> | C:L133 <code>A material change to files, price, authority, suppliers, assumptions, delivery model, deadline, or binding documents makes the freeze stale. Such a change reopens affected workstreams.</code> | Condition | The listed changes trigger both effects. The list supplies the condition. |
+| `bidding-150` | B:L134 <code>Then request one fresh approval that names the irreversible effect and exact target.</code> | C:L146 <code>Then request one fresh approval that names the irreversible effect and exact target.</code> | Condition and consequence | The request follows inspection and identifies the effect and target. |
+| `design-check-030` | B:L27 <code>- In a pre-commit or CI step, where the exit code is the gate.</code> | C:L33 <code>Use the exit code as the gate in a pre-commit or CI check.</code> | Consequence | The exit code controls the result. |
+| `design-check-154` | B:L174 <code>A checker with its own copy eventually enforces rules nobody ratified.</code> | C:L117 <code>A bundled copy could enforce rules that nobody ratified.</code> | Condition and consequence | The base gives the risk of a bundled copy. It makes no claim about every check. |
+| `design-check-176` | B:L202 <code>- a source it reads could not be tokenised, so the rule was decided on a partial reading of<br>  the file.</code> | C:L133 <code>The scanner could tokenize only part of a source file that the rule uses.</code> | Condition and target | Only the affected rule lacks complete source evidence. |
+| `design-check-201` | B:L217 <code>&#124; a &#96;waived&#96; answer to a winner VIOLATION &#124; a valid, unexpired, independently counter-signed entry whose scope resolves to the winner's DIRECTION or the token file it names &#124;</code> | C:L146 <code>Require a valid, unexpired entry with an independent countersignature.</code> | Target | Validity and expiry apply to the waiver entry. |
+| `design-check-244` | B:L260 <code>- **Text-bearing pairings** are declared in the token document under<br>  &#96;$extensions&#91;"org.parley.pds"].pairings&#96;, as entries of &#96;{text, on, kind}&#96; where &#96;kind&#96; is<br>  &#96;text&#96;, &#96;large-text&#96; or &#96;non-text&#96;.</code> | C:L176 <code>In the token document, declare text pairings under &#96;$extensions&#91;"org.parley.pds"].pairings&#96;.</code> | Target | The token document is the destination of the pairing declaration. |
+| `design-check-252` | B:L268 <code>- **Optional contract keys** the checker reads: &#96;states&#96;, &#96;effect-budget&#96;, &#96;tokens&#96;,<br>  &#96;waivers&#96;, and &#96;faces&#96; (each entry a name, or &#96;{name, why}&#96; where the reason is recorded).</code> | C:L179 <code>The checker reads the optional contract keys &#96;states&#96;, &#96;effect-budget&#96;, &#96;tokens&#96;, &#96;waivers&#96;, and &#96;faces&#96;.</code> | Actor and target | The listed keys describe inputs that the checker reads. |
+| `design-check-288` | B:L314 <code>A level is an obligation set. Each obligation is declared before it is tested</code> | C:L199 <code>A level consists of obligations. The checker declares each obligation before it tests it.</code> | Actor and condition | The checker declares the obligations. Each declaration precedes its test. |
+| `tracker-030` | B:L37 <code>Requirement changes discovered in a tracker<br>return to Parley through a new round, an inbox escalation, or an<br>&#96;IMPLEMENTATION.md&#96; update — see "Relationship to Parley Deck core" below.</code> | C:L24 <code>For a requirement change found in a tracker, use a new Parley round, inbox escalation, or &#96;IMPLEMENTATION.md&#96; update.</code> | Condition and target | The rule covers changes found in the mirror. The round option starts a new round. |
+| `tracker-172` | B:L227 <code>5. **&#96;files&#96; / &#96;apis&#96; / &#96;arch&#96; each populated or explicitly &#96;n/a&#96;.**</code> | C:L175 <code>Supply a value or explicit &#96;n/a&#96; for each of &#96;files&#96;, &#96;apis&#96;, and &#96;arch&#96;.</code> | Condition | Every listed field needs a value, including fields that do not apply. |
+| `tracker-191`, `tracker-194` | B:L252 <code>- **Parent resolution** is only cross-checked when &#96;validate&#96; can see the sibling<br>  tickets, i.e. in directory mode: run<br>  &#96;validate --strict --dir &lt;tickets-dir&gt;&#96; (or &#96;--strict &lt;glob&gt;&#96;) for the<br>  whole-tree gap-scan that resolves every &#96;parent:&#96; against the other files.</code><br>B:L258 <code>Use &#96;--strict --dir&#96; for the readiness gate<br>  over a backlog.</code> | C:L187 <code>For a whole-tree scan, run &#96;validate --strict --dir &lt;tickets-dir&gt;&#96; or &#96;--strict &lt;glob&gt;&#96; with the sibling tickets. Use &#96;--strict --dir&#96; for backlog readiness.</code> | Condition and target | Both commands check parent links. The backlog readiness gate specifies directory mode. |
+| `tracker-234` | B:L299 <code>subtasks are technical units.** A<br>  **story** is split from an epic as a *vertical*, end-to-end slice that delivers<br>  one observable, independently valuable behaviour (INVEST).</code> | C:L222 <code>Each delivers one observable, independently valuable end-to-end behaviour.</code> | Consequence | Observability applies to the behaviour the story delivers. |
+| `tracker-248` | B:L317 <code>- One **story** per independently valuable, user-visible behaviour — a vertical,<br>  end-to-end slice (INVEST).</code> | C:L228 <code>Use one vertical, end-to-end story per independently valuable, user-visible behaviour.</code> | Target and condition | The base defines the slice by the behaviour. It does not require work in every layer. |
+| `tracker-story-070` | B:L70 <code>- AC-1 &#91;B]&#91;A]&#91;T] Given an unclaimed ticket that passes the gap-scan, When the author<br>  claims it, Then the file shows status in-progress and the author as assignee.</code> | C:L53 <code>Given an unclaimed ticket passes the gap-scan, When an author claims it, Then the file records in-progress and that assignee.</code> | Actor and target | The claimant can differ from the ticket creator. The outcome appears in the file. |
+| `tracker-story-071` | B:L72 <code>- AC-2 &#91;A]&#91;T] Given a ticket already in-progress with another assignee, When a second<br>  claim is attempted, Then the claim is refused and the file is left unchanged (error path).</code> | C:L54 <code>When an author attempts a second claim,</code> | Condition | The condition is an attempted claim on a ticket that already has another assignee. |
+| `worktrees-121`, `worktrees-122` | B:L156 <code>&gt; If &#96;idea/&lt;slug&gt;&#96; is already checked out in the base (main) worktree, treat that as the<br>&gt; design worktree.</code><br>B:L157 <code>Do **not** try to check out the same branch in a second worktree.</code> | C:L135 <code>If the base worktree already has &#96;idea/&lt;slug&gt;&#96; checked out, use it for design. Never check out the same branch in a second worktree at the same time.</code> | Condition | The restriction applies to concurrent checkouts. |
+| `worktrees-165` | B:L217 <code>If submodule<br>*branches* are also being edited, give each agent a branch inside the submodule too.</code> | C:L187 <code>If agents edit submodule branches, give each agent its own branch in the submodule.</code> | Condition | The trigger is work on submodule branches. |
+| `worktrees-227` | B:L317 <code>USE worktrees when (any): two or more sessions/implementers touch the repo<br>concurrently; Phase-5 needs tests/installs/generated files/local state; agents need<br>different env/ports/DB/caches/branch heads; work splits cleanly by feature, package,<br>service, or ownership boundary.</code> | C:L270 <code>Use worktrees when sessions touch the same repository concurrently or work splits cleanly by feature, package, service, or ownership.</code> | Condition | The trigger requires a common repository or a clean division of the work. |
+| `worktrees-268` | B:L370 <code>- If two agents need the same files, **split the boundaries before implementation<br>  starts** so they are disjoint, or **serialize** those edits through the<br>  integration-branch owner.</code> | C:L312 <code>If two agents need the same files, split their boundaries before implementation so the file sets are disjoint. Alternatively, serialize those edits through the integration owner.</code> | Target and condition | Split the claims on the files. The rule does not require a change to the files. |
+| `worktrees-270` | B:L373 <code>- Conflicts are detected by git on the shared &#96;IMPLEMENTATION.md&#96;: the losing writer<br>  re-reads, picks an unclaimed boundary, and retries.</code> | C:L313 <code>After a conflict, the losing writer reads the current file, selects an unclaimed boundary, and retries.</code> | Actor | The losing writer retries the claim. |
+| `worktrees-319` | B:L443 <code>Both forms compare the two boundaries' &#96;files&#96; glob lists and report the intersection.</code> | C:L366 <code>Both helpers compare two &#96;files&#96; glob lists and report their intersection.</code> | Consequence | Both helpers report the common paths. |
+| `worktrees-331` | B:L460 <code>If the runtime created the worktree at a path this skill would not have chosen, adopt<br>the actual path verbatim in the manifest rather than relocating it.</code> | C:L376 <code>Record the actual runtime path verbatim in the manifest, even when it differs from the preferred layout.</code> | Target | The manifest is the destination of the path. |
+| `tracker-story-052` | B:L55 <code>Read the whole ticket before claiming, then run the gap-scan; if any required<br>slot is missing and not &#96;n/a&#96;, do NOT claim — return &#96;BLOCKED: &lt;slot&gt;&#96;.</code> | C:L43 <code>If a required slot has neither a value nor &#96;n/a&#96;, refuse the claim with &#96;BLOCKED: &lt;slot&gt;&#96;.</code> | Condition and consequence | The refusal and its return value apply to the missing slot. |
+| `tracker-subtask-039` | B:L42 <code>NFR (state explicitly where it applies; do not imply): runs as one command, no network.</code> | C:L37 <code>The command uses one invocation and no network access.</code> | Condition | The example excludes network use during the command. |
+| `tracker-subtask-053` | B:L56 <code>- broaden the &#96;files&#96; scope beyond this subtask without recording it in IMPLEMENTATION.md</code> | C:L49 <code>If you expand the &#96;files&#96; scope beyond this subtask, record the change in &#96;IMPLEMENTATION.md&#96;.</code> | Condition | The condition is a scope change. The base specifies no separate work deadline. |
+| `worktrees-056` | B:L61 <code>Each session/implementer gets its<br>own working directory, index, &#96;HEAD&#96;, and checked-out branch.</code> | C:L56 <code>Each session has its own working directory, index, &#96;HEAD&#96;, and checked-out branch.</code> | Actor and target | The session owns a separate checkout and index. |
+| `worktrees-263` | B:L361 <code>A &#96;paused&#96; status is allowed when an<br>agent must stop mid-build but keep its worktree alive (it holds the claim without<br>consuming active build resources).</code> | C:L306 <code>During a build interruption, &#96;paused&#96; can retain the claim and worktree without active build resources.</code> | Consequence | The status is an option when the agent must pause the build. |
+| `tracker-007` | B:L12 <code>It defines a neutral<br>markdown contract and a neutral field schema; mapping to a concrete tracker<br>(Jira, Linear, GitHub Issues, GitLab, Trello, a plain kanban board) happens at<br>the edge, with graceful degradation.</code> | C:L10 <code>A connector can map them to trackers such as Jira, Linear, GitHub Issues, GitLab, Trello, or a kanban board.</code> | Actor and condition | The tracker names are examples. The connector is optional. |
+| `tracker-297`, `tracker-298` | B:L389 <code>- A per-tracker **projection plugin** MAY add native fields (e.g. sprint or cycle<br>  fields) to the *mirror* without polluting the canonical file.</code><br>B:L390 <code>Tracker-specific<br>  features stay below the neutral schema, never inside it.</code> | C:L288 <code>Keep tracker-specific fields in the mirror and outside the canonical file.</code> | Target | A native field belongs in the mirror. The exclusion covers the whole canonical file. |
+
+### Deviations from agreed fixes
+
+None. The facilitator records the pending commits. Round 04 supplies the independent verdict on AC-8.
+
+### Validation evidence
+
+The [restriction screen](rule-maps/restriction-screen.md) retains all 193 earlier dispositions. Two new entries bring the total to 195.
+Both new entries concern the subtask template. One covers network access. The other covers the record for a scope expansion.
+The worktree description at B5–6 and C5–6 supports the corrected `kept` disposition.
+
+All 42 token-screen entries match the saved screen, including their locators.
+The design skill uses 6,691 of 6,695 bytes. The four design files use 65,532 of 65,536 bytes. Core uses 19,966 of 20,000 bytes.
+
+The evidence script ran once with two outer Node workers. Nested test commands used one worker.
+The sandbox returned the following message for the swap check. I used the high-swap limit from the brief.
+
+```text
+sysctl: sysctl fmt -1 1024 1: Operation not permitted
+```
+
+The AC-7 measure found zero sentences above 25 words and zero paragraphs above six sentences.
+Seven readings exceed 20 words. The E3b consent at bidding C82 has 24 words and uses the required text.
+At C26 in each tracker template, the measure joins the required comment to the summary.
+The other readings are Gherkin criteria with required IDs and audience tags. Epic C44 has 23 words. Story C53 and C54 have 22 and 24 words.
+
+The following block reproduces `/tmp/ac-evidence-fixup-03.txt`. Its last check reads the old skill commit, `975e6b9`.
+The separate working-tree check below uses the final skill files and all 11 current maps.
+After the last locator update, a separate check against the old commit returned this line.
+
+```text
+TOTAL integrity problems (mismatches + unparsed + uncovered changed lines): 64
+```
+
+Evidence script output follows.
+
+```text
+# AC evidence
+skill HEAD: 975e6b9ee6b11350c67ffbf907db9d9e187879f8
+skill tree clean: 12 changed paths
+deck HEAD: c6a47d7c0135ffb08ba31fc6069d8bbec6b7ebcf
+date: 2026-12-11T12:14:25Z
+node: v26.15.0  python3: Python 3.15.3
+python3 path: /opt/homebrew/bin/python3
+
+$ shasum -a 256 skills/parley-deck/references/COOPERATION.md ../addons-ste100/parley-deck/COOPERATION.md ../addons-ste100/internal/protocol/defaults/COOPERATION.md
+92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15  skills/parley-deck/references/COOPERATION.md
+92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15  ../addons-ste100/parley-deck/COOPERATION.md
+a89e3c55fcd4754892868fa67cb44ba145200eba2dd1bfd2222186b53d7a3fd4  ../addons-ste100/internal/protocol/defaults/COOPERATION.md
+[exit 0]
+
+$ shasum -a 256 skills/parley-design/references/PDS.md skills/parley-design/references/RULES.md skills/parley-design/references/WEB-ANNEX.md
+20745260c7c1afb05e6b20c90ee41f598ae029fd032db861d21acfc3fda4383c  skills/parley-design/references/PDS.md
+b49ff596451f68746460316abe00da390d4ef7ab680c941f82eaf286b2718574  skills/parley-design/references/RULES.md
+e09db667517dddfbe747509507c22f4b4117cba2358cf185c523829966cb01ce  skills/parley-design/references/WEB-ANNEX.md
+[exit 0]
+
+$ grep -n registry-digest skills/parley-design/references/PDS.md
+6:registry-digest: b49ff596451f
+273:| `implements` / `registry-digest` | `PDS/1.0`; digest of the registry read (§11 rule 3). |
+282:registry-digest: 9f2c41ab77de
+504:3. **Digest maintenance.** `registry-digest` is the first twelve hex characters of sha256
+[exit 0]
+
+$ wc -c skills/parley-deck/SKILL.md skills/parley-design/SKILL.md skills/parley-design/references/PDS.md skills/parley-design/references/RULES.md skills/parley-design/references/WEB-ANNEX.md
+   19966 skills/parley-deck/SKILL.md
+    6691 skills/parley-design/SKILL.md
+   25594 skills/parley-design/references/PDS.md
+   23225 skills/parley-design/references/RULES.md
+   10022 skills/parley-design/references/WEB-ANNEX.md
+   85498 total
+[exit 0]
+
+$ wc -c skills/parley-design-check/SKILL.md skills/parley-tracker/SKILL.md skills/parley-worktrees/SKILL.md skills/parley-bidding/SKILL.md
+   22125 skills/parley-design-check/SKILL.md
+   19291 skills/parley-tracker/SKILL.md
+   23199 skills/parley-worktrees/SKILL.md
+   14418 skills/parley-bidding/SKILL.md
+   79033 total
+[exit 0]
+
+$ node -e 'const p=require("./package.json"),l=require("./package-lock.json"),c=require("./skills/parley-deck/references/compatibility.json"); console.log(p.version,l.version,l.packages[""].version,c.skillVersion,c.recommendedCli)'
+2.22.0 2.22.0 2.22.0 2.22.0 >=1.57.0
+[exit 0]
+
+$ node skills/parley-tracker/bin/validate.js --strict --dir skills/parley-tracker/templates 2>&1 | sed 's|.*/skills/|skills/|'
+skills/parley-tracker/templates/epic.md
+skills/parley-tracker/templates/story.md
+skills/parley-tracker/templates/subtask.md
+
+All 3 ticket(s) passed validation.
+[exit 0]
+
+$ python3 -I ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/source-context/ste-measure.py skills/parley-design/SKILL.md skills/parley-design-check/SKILL.md skills/parley-tracker/SKILL.md skills/parley-tracker/templates/*.md skills/parley-worktrees/SKILL.md skills/parley-bidding/SKILL.md skills/parley-bidding/assets/templates/*.md
+file                                                        sent  >20w  >25w  %>25  max par>6 emdash  semi  pass ing/100w
+skills/parley-design/SKILL.md                                 84     0     0     0   19     0      0     0     0      1.8
+skills/parley-design-check/SKILL.md                          237     0     0     0   19     0      0     0     1      2.1
+skills/parley-tracker/SKILL.md                               215     0     0     0   20     0      3     0     0      0.8
+skills/parley-tracker/templates/epic.md                       43     2     0     0   23     0      4     0     0      1.5
+skills/parley-tracker/templates/story.md                      52     3     0     0   24     0      3     0     1      1.8
+skills/parley-tracker/templates/subtask.md                    48     1     0     0   22     0      3     0     1      2.7
+skills/parley-worktrees/SKILL.md                             193     0     0     0   19     0      0     0     4      1.7
+skills/parley-bidding/SKILL.md                               166     1     0     0   24     0      7    12     1      1.3
+skills/parley-bidding/assets/templates/bid-book.md            16     0     0     0    7     0      0     0     0      2.4
+lls/parley-bidding/assets/templates/qualification-brief.md    12     0     0     0   15     0      0     0     0      1.7
+[exit 0]
+
+$ node --test --test-concurrency=1 test/ste100.test.js 2>&1 | tail -9
+✔ bidding uses a neutral trigger and worktrees uses the package version (0.183292ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121.615833
+[exit 0]
+
+$ node --test --test-concurrency=2 2>&1 | grep -E '^ℹ (tests|pass|fail|cancelled|skipped)'
+ℹ tests 406
+ℹ pass 406
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+[exit 0]
+
+$ npm run -s test:python 2>&1 | tail -8
+  test_adapter_validate.py: 4 tests OK
+  test_bid_state.py: 20 tests OK
+  test_end_to_end.py: 2 tests OK
+  test_init_workspace.py: 3 tests OK
+  test_linters.py: 15 tests OK
+  test_manifest.py: 3 tests OK
+  test_skill_structure.py: 7 tests OK
+python 3.15: 54 tests OK across 7 files
+[exit 0]
+
+$ npm run -s manifest:check 2>&1
+parley-bidding: ok (47 files, sha256:6c3fbe0e6f3cc922910e2c95af31d119946d3a2ed277b7f4a2660f32a62feeaa)
+parley-deck: ok (11 files, sha256:d54558dc7fca11022543b91dc7943fa39ecd15e092c2ace8c303425e489e9192)
+parley-design: ok (4 files, sha256:1cf3b42132026874858e598505e9fa737916face3268d155e2873b3dfdf27de1)
+parley-design-check: ok (126 files, sha256:4641003c0d54acc79ea694078a0c6bccd37881aa1792bc142d333e264a312898)
+parley-tracker: ok (8 files, sha256:a3e2c42d58fe73304747e1ae31eff30f54d0f150099100bfa672b1d206463a59)
+parley-worktrees: ok (1 files, sha256:42b442d4c8e6548c2cc5ac8907d161c679068dddec0e40f4af284eda0f3de146)
+[exit 0]
+
+$ find skills/parley-bidding -name __pycache__ -o -name '*.pyc' | wc -l
+       0
+[exit 0]
+
+$ python3 -I ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/tools/map-check.py . 47f0215 HEAD ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/rule-maps
+bid-book.md: path=skills/parley-bidding/assets/templates/bid-book.md rows=71 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+bidding.md: path=skills/parley-bidding/SKILL.md rows=193 unparsed=0 base-mismatch=0 cand-mismatch=11 rows-without-base=25 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=3 identical-lines-uncovered=0/0
+deck.md: path=skills/parley-deck/SKILL.md rows=244 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=7 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=24/24
+design-check.md: path=skills/parley-design-check/SKILL.md rows=379 unparsed=0 base-mismatch=0 cand-mismatch=9 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=2 identical-lines-uncovered=0/0
+design.md: path=skills/parley-design/SKILL.md rows=113 unparsed=0 base-mismatch=0 cand-mismatch=5 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=1 identical-lines-uncovered=0/0
+qualification-brief.md: path=skills/parley-bidding/assets/templates/qualification-brief.md rows=30 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker-epic.md: path=skills/parley-tracker/templates/epic.md rows=78 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker-story.md: path=skills/parley-tracker/templates/story.md rows=88 unparsed=0 base-mismatch=0 cand-mismatch=3 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=2 identical-lines-uncovered=0/0
+tracker-subtask.md: path=skills/parley-tracker/templates/subtask.md rows=79 unparsed=0 base-mismatch=0 cand-mismatch=2 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=1 identical-lines-uncovered=0/0
+tracker.md: path=skills/parley-tracker/SKILL.md rows=322 unparsed=0 base-mismatch=0 cand-mismatch=8 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=2 identical-lines-uncovered=0/0
+worktrees.md: path=skills/parley-worktrees/SKILL.md rows=387 unparsed=0 base-mismatch=0 cand-mismatch=12 rows-without-base=18 rows-without-cand=1 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=2 identical-lines-uncovered=0/0
+TOTAL integrity problems (mismatches + unparsed + uncovered changed lines): 63
+[exit 1]
+```
+
+I ran the two unmodified checkers against a temporary Git tree built from the working files.
+I also checked each quote at its exact starting line and checked each map header against its skill blob.
+
+```text
+Signed replacements: 4 match
+Exact writing sections: 5 match
+Exact verification sections: 5 match
+Core reconstructed from the base and the two signed spans: match
+Exact At a glance blocks and required comments: 3 match
+Frozen SHA-256 values: 6 match
+Structural tests added since the base: 4
+Candidate working tree: a0fc466c32d0b6e12cb37251d470808499cc00fb
+bid-book.md: path=skills/parley-bidding/assets/templates/bid-book.md rows=71 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+bidding.md: path=skills/parley-bidding/SKILL.md rows=193 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=25 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+deck.md: path=skills/parley-deck/SKILL.md rows=244 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=7 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=24/24
+design-check.md: path=skills/parley-design-check/SKILL.md rows=379 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+design.md: path=skills/parley-design/SKILL.md rows=113 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+qualification-brief.md: path=skills/parley-bidding/assets/templates/qualification-brief.md rows=30 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker-epic.md: path=skills/parley-tracker/templates/epic.md rows=78 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker-story.md: path=skills/parley-tracker/templates/story.md rows=88 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker-subtask.md: path=skills/parley-tracker/templates/subtask.md rows=79 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker.md: path=skills/parley-tracker/SKILL.md rows=322 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+worktrees.md: path=skills/parley-worktrees/SKILL.md rows=387 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=18 rows-without-cand=1 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+TOTAL integrity problems (mismatches + unparsed + uncovered changed lines): 0
+TOTAL entries: 42
+Exact clause-map rows: 1984
+Exact restriction dispositions: 195
+TOTAL tier-1 groups: 117; tier-2 groups: 51
+Current flags without a disposition: 0
+```
+
+### Files for the facilitator
+
+Skill commit
+
+```text
+[codex-1] addon-skills-ste100-alignment: restore base rules after the cycle 3 comparison
+```
+
+- `skills/parley-bidding/SKILL.md`
+- `skills/parley-bidding/parley-addon.json`
+- `skills/parley-design-check/SKILL.md`
+- `skills/parley-design-check/parley-addon.json`
+- `skills/parley-design/SKILL.md`
+- `skills/parley-design/parley-addon.json`
+- `skills/parley-tracker/SKILL.md`
+- `skills/parley-tracker/parley-addon.json`
+- `skills/parley-tracker/templates/story.md`
+- `skills/parley-tracker/templates/subtask.md`
+- `skills/parley-worktrees/SKILL.md`
+- `skills/parley-worktrees/parley-addon.json`
+
+Deck map commit
+
+```text
+[codex-1] addon-skills-ste100-alignment: refresh clause maps and restriction dispositions for cycle 3
+```
+
+- `parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/bidding.md`
+- `parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/design-check.md`
+- `parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/design.md`
+- `parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/restriction-screen.md`
+- `parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/tracker-story.md`
+- `parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/tracker-subtask.md`
+- `parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/tracker.md`
+- `parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/worktrees.md`
+
+Final deck commit
+
+```text
+[codex-1] addon-skills-ste100-alignment: IMPLEMENTATION.md fix-up cycle 3 — ready for re-review
+```
+
+- `parley-deck/ideas/addon-skills-ste100-alignment/IMPLEMENTATION.md`
