@@ -1,20 +1,22 @@
 # Rule map for skills/parley-tracker/templates/story.md
 
-B identifies `47f0215:skills/parley-tracker/templates/story.md`. C identifies the cycle 1 working file at Git blob `0c89c40b175efb179ff9f85a4d6ba52cc49a90b1`.
+B identifies `47f0215:skills/parley-tracker/templates/story.md`. C identifies the cycle 2 working file at Git blob `a5502a2f45b21f7500b19257ca87eff1dd7cc669`.
 
 ## Restriction audit
 
 Base restriction sentences and fragments: 58. Mapped: 58. Unmatched: 0.
 Each S number identifies one source sentence or one operative fragment in source order. Rows with the same number show its clauses.
 The count includes governing list text, table entries, examples, metadata, and template instructions where they set a limit.
-The reviewed skill commit is `e2e58c5`. The facilitator will record the candidate commit. Its file must match the blob above.
+Cycle 1 reviewed `e2e58c5`. Cycle 2 reviewed `888e2bb`. The facilitator records the new candidate commit.
 
-### Repairs to the reviewed candidate
+### Cycle 1 repairs
 
 - The example omitted the vertical slice and observable outcome. See `tracker-story-020`.
 - The copy instruction listed only selected example values and omitted the readiness consequence. See `tracker-story-022`, `tracker-story-023`.
 - The template omitted the explicit NFR instruction. The example omitted the minimum AC count. See `tracker-story-039`, `tracker-story-042`, `tracker-story-068`, `tracker-story-069`.
 - The stop condition included optional requirements. See `tracker-story-060`.
+
+Cycle 2 decisions appear in the [restriction screen](restriction-screen.md).
 
 ## Clause map
 
@@ -86,7 +88,7 @@ The reviewed skill commit is `e2e58c5`. The facilitator will record the candidat
 | tracker-story-064 | B:L67 <code>&lt;!-- AC-N, audience-tagged.</code> | S044. Give each AC-N an audience tag. | C:L52 <code>&lt;!-- Give each AC-N an audience tag.</code> | preserved |
 | tracker-story-065 | B:L67 <code>Behaviour -&gt; Gherkin</code> | S045. Use Gherkin for behaviour. | C:L52 <code>Use Gherkin for behaviour.</code> | preserved |
 | tracker-story-066 | B:L67 <code>Behaviour -&gt; Gherkin; NFR -&gt; measurable bullet + mandatory Verify:.</code> | S045. Use a measurable bullet and Verify: for an NFR. | C:L52 <code>Use a measurable bullet and Verify: for an NFR.</code> | preserved |
-| tracker-story-067 | B:L68 <code>Tag at least one AC &#91;B] so the business value is explicit, not implied.</code> | S046. Tag at least one AC &#91;B]. | C:L52 <code>Tag at least one AC &#91;B].</code> | preserved |
+| tracker-story-067 | B:L68 <code>Tag at least one AC &#91;B] so the business value is explicit, not implied.</code> | S046. Tag at least one AC &#91;B] to state the business value explicitly. | C:L52 <code>Tag at least one AC &#91;B] to state the business value explicitly.</code> | preserved |
 | tracker-story-068 | B:L69 <code>Required: &gt;=1 happy-path AC AND &gt;=1 edge/error/offline AC (or n/a with reason). --&gt;</code> | S047. Include at least one happy-path AC. | C:L52 <code>Include at least one happy-path AC.</code> | split |
 | tracker-story-069 | B:L69 <code>Required: &gt;=1 happy-path AC AND &gt;=1 edge/error/offline AC (or n/a with reason). --&gt;</code> | S047. Include at least one edge, error, or offline AC, or state n/a with a reason. --&gt; | C:L52 <code>Include at least one edge, error, or offline AC, or state n/a with a reason. --&gt;</code> | split |
 | tracker-story-070 | B:L70 <code>- AC-1 &#91;B]&#91;A]&#91;T] Given an unclaimed ticket that passes the gap-scan, When the author<br>  claims it, Then the file shows status in-progress and the author as assignee.</code> | S048. AC-1 &#91;B]&#91;A]&#91;T] Given an unclaimed ticket passes validation, When its author claims it, Then status is in-progress and the author is assignee. | C:L53 <code>- AC-1 &#91;B]&#91;A]&#91;T] Given an unclaimed ticket passes validation, When its author claims it, Then status is in-progress and the author is assignee.</code> | preserved |

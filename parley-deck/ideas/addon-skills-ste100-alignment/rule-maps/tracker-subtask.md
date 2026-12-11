@@ -1,20 +1,22 @@
 # Rule map for skills/parley-tracker/templates/subtask.md
 
-B identifies `47f0215:skills/parley-tracker/templates/subtask.md`. C identifies the cycle 1 working file at Git blob `c0679c302cceee3c046429d06c2f426e513c632f`.
+B identifies `47f0215:skills/parley-tracker/templates/subtask.md`. C identifies the cycle 2 working file at Git blob `bfe9386bd6d70365613766923b17a61f7c212bb8`.
 
 ## Restriction audit
 
 Base restriction sentences and fragments: 53. Mapped: 53. Unmatched: 0.
 Each S number identifies one source sentence or one operative fragment in source order. Rows with the same number show its clauses.
 The count includes governing list text, table entries, examples, metadata, and template instructions where they set a limit.
-The reviewed skill commit is `e2e58c5`. The facilitator will record the candidate commit. Its file must match the blob above.
+Cycle 1 reviewed `e2e58c5`. Cycle 2 reviewed `888e2bb`. The facilitator records the new candidate commit.
 
-### Repairs to the reviewed candidate
+### Cycle 1 repairs
 
 - The template omitted the prohibition on invention. See `tracker-subtask-055`, `tracker-subtask-079`.
 - The copy instruction listed only selected example values and omitted the readiness consequence. See `tracker-subtask-023`, `tracker-subtask-024`.
 - The non-functional instruction omitted explicit authorship. The scope rule no longer required a prohibition. See `tracker-subtask-039`, `tracker-subtask-041`, `tracker-subtask-050`.
 - The example did not specify the minimum AC count. See `tracker-subtask-060`, `tracker-subtask-061`.
+
+Cycle 2 decisions appear in the [restriction screen](restriction-screen.md).
 
 ## Clause map
 
@@ -65,7 +67,7 @@ The reviewed skill commit is `e2e58c5`. The facilitator will record the candidat
 | tracker-subtask-043 | B:L46 <code>Canonical source: parley-deck/ideas/SLUG/FINAL.md@REVISION.</code> | S028. The canonical source is &#96;parley-deck/ideas/SLUG/FINAL.md@REVISION&#96;. | C:L40 <code>The canonical source is &#96;parley-deck/ideas/SLUG/FINAL.md@REVISION&#96;.</code> | preserved |
 | tracker-subtask-044 | B:L47 <code>Run the gap-scan before claiming</code> | S029. Run the gap-scan before a claim. | C:L40 <code>Run the gap-scan before a claim.</code> | preserved |
 | tracker-subtask-045 | B:L47 <code>Run the gap-scan before claiming; on any missing required slot, return &#96;BLOCKED: &lt;slot&gt;&#96;.</code> | S029. Return &#96;BLOCKED: &lt;slot&gt;&#96; for a missing required slot. | C:L40 <code>Return &#96;BLOCKED: &lt;slot&gt;&#96; for a missing required slot.</code> | preserved |
-| tracker-subtask-046 | B:L48 <code>Allowed files / areas (likely, not exhaustive):</code> | S030. Likely allowed files include the following. | C:L40 <code>Likely allowed files include the following.</code> | preserved |
+| tracker-subtask-046 | B:L48 <code>Allowed files / areas (likely, not exhaustive):</code> | S030. The list of likely allowed files is not exhaustive. | C:L40 <code>The list of likely allowed files is not exhaustive.</code> | preserved |
 | tracker-subtask-047 | B:L49 <code>- skills/parley-tracker/bin/claim.js<br>Do not modify:</code> | S031, S032. &#96;skills/parley-tracker/bin/claim.js&#96; | C:L42 <code>- &#96;skills/parley-tracker/bin/claim.js&#96;</code> | preserved |
 | tracker-subtask-048 | B:L51 <code>- skills/parley-tracker/bin/validate.js</code> | S033. Do not modify &#96;skills/parley-tracker/bin/validate.js&#96;. | C:L44 <code>Do not modify &#96;skills/parley-tracker/bin/validate.js&#96;.</code> | preserved |
 | tracker-subtask-049 | B:L52 <code>- skills/parley-tracker/templates/<br>Do not (negative scope — keep at least one explicit constraint):</code> | S034, S035. Do not modify &#96;skills/parley-tracker/templates/&#96;. | C:L45 <code>Do not modify &#96;skills/parley-tracker/templates/&#96;.</code> | split |

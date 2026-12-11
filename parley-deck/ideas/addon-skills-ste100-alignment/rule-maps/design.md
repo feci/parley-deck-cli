@@ -1,20 +1,22 @@
 # Rule map for skills/parley-design/SKILL.md
 
-B identifies `47f0215:skills/parley-design/SKILL.md`. C identifies the cycle 1 working file at Git blob `4a8f12908d9357479395a7214096a820f09e097c`.
+B identifies `47f0215:skills/parley-design/SKILL.md`. C identifies the cycle 2 working file at Git blob `3d3cf8023656b9dad4c36d4ac406cb5ef20b5c82`.
 
 ## Restriction audit
 
 Base restriction sentences and fragments: 60. Mapped: 60. Unmatched: 0.
 Each S number identifies one source sentence or one operative fragment in source order. Rows with the same number show its clauses.
 The count includes governing list text, table entries, examples, metadata, and template instructions where they set a limit.
-The reviewed skill commit is `e2e58c5`. The facilitator will record the candidate commit. Its file must match the blob above.
-Finding 1 removed the extra paragraph at line 24 of the reviewed file.
+Cycle 1 reviewed `e2e58c5`. Cycle 2 reviewed `888e2bb`. The facilitator records the new candidate commit.
+Cycle 1 finding 1 removed the extra paragraph at line 24 of the reviewed file.
 
-### Repairs to the reviewed candidate
+### Cycle 1 repairs
 
 - The introduction omitted the ban on core substitution. See `design-008`.
 - The Decider could receive a verdict. The theme rule omitted the ban on a house look. See `design-038`, `design-041`.
 - The effect count included functional uses. The precedence rule covered only the three examples. See `design-057`, `design-063`, `design-064`.
+
+Cycle 2 decisions appear in the [restriction screen](restriction-screen.md).
 
 ## Clause map
 
@@ -63,7 +65,7 @@ Finding 1 removed the extra paragraph at line 24 of the reviewed file.
 | design-041 | B:L40 <code>- &#42;&#42;Not as a theme catalogue.&#42;&#42; It ships invariants, never a house look.</code> | S021, S022. Apply invariants. Never prescribe a house look. | C:L40 <code>- Apply invariants. Never prescribe a house look.</code> | preserved |
 | design-042 | B:L40 <code>A request for "a<br>  good default aesthetic" is one this skill refuses on purpose — a look guessable from the<br>  category is the failure mode it exists to prevent.</code> | S023. Refuse requests for a default aesthetic. | C:L40 <code>Refuse requests for a default aesthetic.</code> | split |
 | design-043 | B:L40 <code>A request for "a<br>  good default aesthetic" is one this skill refuses on purpose — a look guessable from the<br>  category is the failure mode it exists to prevent.</code> | S023. A predictable category theme defeats the purpose. | C:L40 <code>A predictable category theme defeats the purpose.</code> | split |
-| design-044 | B:L43 <code>- &#42;&#42;Not a Phase-5 owner.&#42;&#42; It does not own implementation code, and it never edits the<br>  core protocol.</code> | S024, S025. Phase 5 implementation code has its own owner. | C:L41 <code>- Phase 5 implementation code has its own owner.</code> | split |
+| design-044 | B:L43 <code>- &#42;&#42;Not a Phase-5 owner.&#42;&#42; It does not own implementation code, and it never edits the<br>  core protocol.</code> | S024, S025. This add-on never owns Phase 5 implementation code. | C:L41 <code>- This add-on never owns Phase 5 implementation code.</code> | split |
 | design-045 | B:L43 <code>- &#42;&#42;Not a Phase-5 owner.&#42;&#42; It does not own implementation code, and it never edits the<br>  core protocol.</code> | S024, S025. Never edit the core protocol here. | C:L41 <code>Never edit the core protocol here.</code> | split |
 | design-046 | B:L46 <code>## Invariants — hold these before editing anything</code> | S026. Invariants — hold these before editing anything | C:L43 <code>## Invariants — hold these before editing anything</code> | preserved |
 | design-047 | B:L48 <code>&#42;&#42;The honesty rule.&#42;&#42; Never invent a metric, benchmark, testimonial, customer logo,<br>rating, award, or person.</code> | S027. The honesty rule. Never invent a metric, benchmark, testimonial, customer logo, rating, award, or person. | C:L45 <code>&#42;&#42;The honesty rule.&#42;&#42; Never invent a metric, benchmark, testimonial, customer logo, rating, award, or person.</code> | preserved |
@@ -131,5 +133,5 @@ Finding 1 removed the extra paragraph at line 24 of the reviewed file.
 | design-109 | B:L103 <code>&#42;&#42;Every rule here applies with no checker installed.&#42;&#42; Participants read the same registry<br>records and write the same three-part findings by hand; the checker only makes a subset of<br>them cheaper and diffable.</code> | S058, S059. All rules apply without the checker. | C:L90 <code>All rules apply without the checker.</code> | split |
 | design-110 | B:L103 <code>&#42;&#42;Every rule here applies with no checker installed.&#42;&#42; Participants read the same registry<br>records and write the same three-part findings by hand</code> | S058, S059. Read the registry and write the same three-part findings by hand. | C:L90 <code>Read the registry and write the same three-part findings by hand.</code> | split |
 | design-111 | B:L104 <code>the checker only makes a subset of<br>them cheaper and diffable.</code> | S059. The checker automates a subset and produces comparable reports. | C:L90 <code>The checker automates a subset and produces comparable reports.</code> | preserved |
-| design-112 | B:L105 <code>What it cannot decide it reports &#96;UNJUDGEABLE&#96; rather than<br>passing, and with no registry it refuses rule checks instead of guessing from a bundled copy.</code> | S060. It reports &#96;UNJUDGEABLE&#96; for undecidable rules. | C:L90 <code>It reports &#96;UNJUDGEABLE&#96; for undecidable rules.</code> | split |
+| design-112 | B:L105 <code>What it cannot decide it reports &#96;UNJUDGEABLE&#96; rather than<br>passing, and with no registry it refuses rule checks instead of guessing from a bundled copy.</code> | S060. It reports &#96;UNJUDGEABLE&#96; for undecidable rules and never passes them. | C:L90 <code>It reports &#96;UNJUDGEABLE&#96; for undecidable rules and never passes them.</code> | split |
 | design-113 | B:L105 <code>What it cannot decide it reports &#96;UNJUDGEABLE&#96; rather than<br>passing, and with no registry it refuses rule checks instead of guessing from a bundled copy.</code> | S060. It refuses rule checks without the registry. | C:L90 <code>It refuses rule checks without the registry.</code> | split |
