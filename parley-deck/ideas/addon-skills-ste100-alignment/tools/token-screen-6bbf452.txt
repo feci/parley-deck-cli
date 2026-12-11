@@ -1,0 +1,53 @@
+## skills/parley-bidding/assets/templates/bid-book.md: LOST-CODE=0, LOST-NUM=0, NEW-CODE=0, NEW-NUM=0
+## skills/parley-bidding/SKILL.md: LOST-CODE=0, LOST-NUM=0, NEW-CODE=5, NEW-NUM=0
+  NEW-CODE C:L28 `ste_output: false`
+  NEW-CODE C:L30 `../parley-deck/references/STE100.md`
+  NEW-CODE C:L31 `skills/parley-deck/references/STE100.md`
+  NEW-CODE C:L161 `COOPERATION.md`
+  NEW-CODE C:L164 `PRIMARY`
+## skills/parley-deck/SKILL.md: LOST-CODE=0, LOST-NUM=0, NEW-CODE=5, NEW-NUM=0
+  NEW-CODE C:L265 `parley-design`
+  NEW-CODE C:L266 `parley-design-check`
+  NEW-CODE C:L267 `parley-tracker`
+  NEW-CODE C:L268 `parley-worktrees`
+  NEW-CODE C:L269 `parley-bidding`
+## skills/parley-design-check/SKILL.md: LOST-CODE=0, LOST-NUM=0, NEW-CODE=5, NEW-NUM=2
+  NEW-CODE C:L20 `ste_output: false`
+  NEW-CODE C:L22 `../parley-deck/references/STE100.md`
+  NEW-CODE C:L23 `skills/parley-deck/references/STE100.md`
+  NEW-CODE C:L164 `COOPERATION.md`
+  NEW-CODE C:L168 `PRIMARY`
+  NEW-NUM C:L18 `9`
+  NEW-NUM C:L87 `4.3.7`
+## skills/parley-design/SKILL.md: LOST-CODE=0, LOST-NUM=0, NEW-CODE=8, NEW-NUM=1
+  NEW-CODE C:L16 `ste_output: false`
+  NEW-CODE C:L18 `../parley-deck/references/STE100.md`
+  NEW-CODE C:L19 `skills/parley-deck/references/STE100.md`
+  NEW-CODE C:L59 `T0 ARTIFACT`
+  NEW-CODE C:L59 `T1 SOURCE`
+  NEW-CODE C:L60 `T2 RENDERED`
+  NEW-CODE C:L60 `T3 PIXEL`
+  NEW-CODE C:L65 `PRIMARY`
+  NEW-NUM C:L14 `9`
+## skills/parley-bidding/assets/templates/qualification-brief.md: LOST-CODE=0, LOST-NUM=0, NEW-CODE=0, NEW-NUM=0
+## skills/parley-tracker/templates/epic.md: LOST-CODE=0, LOST-NUM=0, NEW-CODE=0, NEW-NUM=0
+## skills/parley-tracker/templates/story.md: LOST-CODE=0, LOST-NUM=1, NEW-CODE=0, NEW-NUM=0
+  LOST-NUM B:L69 `1`
+## skills/parley-tracker/templates/subtask.md: LOST-CODE=0, LOST-NUM=1, NEW-CODE=0, NEW-NUM=0
+  LOST-NUM B:L62 `1`
+## skills/parley-tracker/SKILL.md: LOST-CODE=0, LOST-NUM=0, NEW-CODE=5, NEW-NUM=0
+  NEW-CODE C:L30 `ste_output: false`
+  NEW-CODE C:L32 `../parley-deck/references/STE100.md`
+  NEW-CODE C:L33 `skills/parley-deck/references/STE100.md`
+  NEW-CODE C:L214 `COOPERATION.md`
+  NEW-CODE C:L216 `PRIMARY`
+## skills/parley-worktrees/SKILL.md: LOST-CODE=2, LOST-NUM=1, NEW-CODE=5, NEW-NUM=0
+  LOST-CODE B:L256 `base = main`
+  LOST-CODE B:L256 `head = integration/<slug>`
+  LOST-NUM B:L12 `0.1.0`
+  NEW-CODE C:L28 `ste_output: false`
+  NEW-CODE C:L30 `../parley-deck/references/STE100.md`
+  NEW-CODE C:L31 `skills/parley-deck/references/STE100.md`
+  NEW-CODE C:L303 `PRIMARY`
+  NEW-CODE C:L382 `historical worktree is unavailable`
+TOTAL entries: 41

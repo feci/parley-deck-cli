@@ -1,0 +1,505 @@
+T1 NEG bidding bidding-009
+    B:L12 Never:
+    C:L12 Observe these limits throughout the bid.
+T1 NEG bidding bidding-020
+    B:L21 - create accounts, accept terms, pay, message, upload, submit, withdraw, amend, or resubmit without the action-specific approval defined below; or
+    C:L21 - Obtain action-specific approval before account creation, acceptance of terms, payment, messages, uploads, submission, withdrawal, amendment, or resubmission.
+T1 NEG bidding bidding-085..bidding-087
+    B:L65 - `E5`: upload/staging; bind approval to the frozen files and manifest. / State plainly that upload is not submission.
+    C:L77 - `E5` covers upload and staging. C:L77 Bind approval to the frozen files and manifest. C:L77 Explain that submission requires a separate action.
+T2 NEG deck deck-012..deck-015
+    B:L207 A participant may use internal helper mechanisms such as subagents, retrieval, tools, scratchpads, or additional model calls to produce its own artifact. / The named participant remains fully accountable for its own file and signoff. / Participant-spawned helpers MUST NOT create canonical round, review, consensus, or signoff files under a separate helper identity unless that identity is explicitly listed in the idea'
+    C:L207 Participants may use subagents, retrieval, tools, scratchpads, or additional model calls. C:L208 The named participant remains accountable for its file and signoff. C:L209 A helper needs a listed `participants:` ID to own canonical rounds, reviews, consensus, or signoffs under that ID. C:L210 An internal helper has no participant seat, non-solo credit, file ownership, or signoff authority.
+T2 NEG design-check design-check-008..design-check-009
+    B:L15 It is standalone: Node built-ins only, no dependencies, no framework, no agent runtime, and no network access at check time or any other time.
+    C:L14 The checker uses only Node built-ins. C:L14 It needs no dependencies, framework, agent runtime, or network access.
+T2 NEG design-check design-check-010
+    B:L16 It validates against no vendored schema either — the token checks are structural — so there is nothing to fetch and nothing that can fall out of step with a copy upstream.
+    C:L14 It checks token structure without a vendored schema.
+T2 NEG design-check design-check-061..design-check-062
+    B:L63 Findings are not errors. / A finding is a result the run produced successfully, which is why it has its own code, and why a failed run does not hide behind an empty ledger.
+    C:L66 A successful run can produce findings. C:L66 Exit 1 distinguishes findings from a failed run with an empty ledger.
+T2 NEG design-check design-check-063..design-check-065
+    B:L66 Exit 0 is reserved for `PASS`. / A run over files this checker cannot read judges nothing, a source it could not tokenise is a file it did not read (see below), and a level claim whose evidence the run did not carry is a conformance failure rather than a warning (PDS §9 rule 3) — all three exit 4.
+    C:L68 Only `PASS` exits 0. C:L68 Exit 4 covers a run with no readable inputs or a stylesheet that the scanner could not tokenize. C:L68 Missing evidence for a claimed level also causes conformance failure and exit 4 (PDS §9 rule 3).
+T1 ALL design-check design-check-063..design-check-065
+    B:L66 Exit 0 is reserved for `PASS`. / A run over files this checker cannot read judges nothing, a source it could not tokenise is a file it did not read (see below), and a level claim whose evidence the run did not carry is a conformance failure rather than a warning (PDS §9 rule 3) — all three exit 4.
+    C:L68 Only `PASS` exits 0. C:L68 Exit 4 covers a run with no readable inputs or a stylesheet that the scanner could not tokenize. C:L68 Missing evidence for a claimed level also causes conformance failure and exit 4 (PDS §9 rule 3).
+T2 NEG design-check design-check-066
+    B:L69 CI gates on the process code, never on a later reading of the JSON, so "the checker checked nothing" must not leave a green tick behind.
+    C:L68 CI must use the process exit code. A later reading of the JSON cannot change the gate result.
+T2 NEG design-check design-check-083..design-check-084
+    B:L81 Anything else is listed in the report under `not-inspected` with the reason. / A file the checker did not read is never counted as a file that passed.
+    C:L79 The report lists other files under `not-inspected` with a reason. C:L79 An unread file cannot pass.
+T1 ALL design-check design-check-087
+    B:L87 Eight constructs broke it one at a time, each found by a probe and each closed by reading it as text rather than as structure.
+    C:L83 Probes found eight constructs that the scanner had mistaken for structure.
+T1 NEG design-check design-check-088..design-check-089
+    B:L89 Closing them one at a time converged on nothing — every fix knew about the constructs already filed and nothing about the rule they were instances of — so the assurance argument is no longer that list.
+    C:L83 Each fix treated the affected text as content. C:L83 The scanner now accounts for token types and the functions that consume them.
+T1 NEG design-check design-check-095..design-check-099
+    B:L102 When two of them read one token, they can disagree — and they did: the pre-pass had its own string reader that skipped one code point after a backslash where §4.3.7 takes up to six hexadecimal digits and the whitespace after them, so a hexadecimal escape swallowing a newline ended the string in one pass and not the other, a real comment fell inside a string one of them had invented, and the run certified L3 with `PAS
+    C:L87 An earlier comment pass skipped one code point after a backslash. C:L87 Section 4.3.7 consumes up to six hexadecimal digits and the whitespace after them. C:L87 A hexadecimal escape consumed a newline. C:L87 The passes then disagreed about the string boundary and one missed a real comment. C:L87 The checker certified L3 with `PASS` and exit 0 while the browser applied the colour.
+T1 ALL design-check design-check-102..design-check-104
+    B:L110 So each token type has exactly one consumer, named in the table at the head of `lib/css.js` beside the passes that call it, and the rule that table encodes is: **a pass may decide what a token means for its own purpose, and may never decide where that token ends.** A second reading of a token is the defect, not the disagreement it produces.
+    C:L89 The table at the start of `lib/css.js` names one consumer per token type and its callers. C:L89 Only that consumer determines where the token ends. C:L89 A pass may interpret the token for its own purpose. A pass must never decide where a token ends.
+T2 ALL design-check design-check-105..design-check-106
+    B:L115 **The block model the scanner claims (§5.4).** `(`, `[` and `{` each open a matched simple block / `(`, `[` and `{` each open a matched simple block; a closer pops only the innermost open block, and one that matches nothing is an ordinary component value, as a browser reads it.
+    C:L91 **Simple blocks (§5.4).** Each `(`, `[`, or `{` opens a matched block. C:L91 A closer pops the innermost open block only if it matches.
+T1 NEG design-check design-check-107
+    B:L116 a closer pops only the innermost open block, and one that matches nothing is an ordinary component value, as a browser reads it.
+    C:L91 Otherwise, it remains an ordinary component value.
+T1 ONLY design-check design-check-107
+    B:L116 a closer pops only the innermost open block, and one that matches nothing is an ordinary component value, as a browser reads it.
+    C:L91 Otherwise, it remains an ordinary component value.
+T1 ALL design-check design-check-108..design-check-109
+    B:L117 `{` opens a rule, `}` closes one and `;` ends a declaration only where the innermost open block is a rule — inside `(…)` or `[…]` all three are content.
+    C:L91 Only when a rule is innermost can `{` open a rule, `}` close one, or `;` end a declaration. C:L91 Inside `(…)` or `[…]` these three characters are content.
+T2 NEG design-check design-check-117..design-check-119
+    B:L127 A url token's contents are kept verbatim — no rule reads a name or a length out of one, and no literal matcher reads *into* one either, so `fill: url(#fade)` is a locator and not the colour `#fade`.
+    C:L95 URL contents stay verbatim. C:L95 Neither names, lengths, nor literal matches come from inside a URL. C:L95 For example, `fill: url(#fade)` contains a locator.
+T1 NEG design-check design-check-124
+    B:L133 A quote or a backslash is not one of those: `content: "say \"hi\""` is ordinary CSS, it is kept as written, and it costs the file nothing.
+    C:L97 Escaped quotes and backslashes remain valid as written, as in `content: "say \"hi\""`.
+T2 NEG design-check design-check-125..design-check-128
+    B:L137 A comment, string or url token still open at end of input; a brace that closes no block, or a block never closed; a declaration whose parentheses do not balance; an escape it will not decode; text inside a rule it had to discard — any of these makes the file **unreadable**, and then:
+    C:L99 The scanner marks a file unreadable for any open comment, string, or URL at end of input. C:L99 An unmatched closing brace, an unclosed block, or unbalanced declaration parentheses also make the file unreadable. So do an unsupported escape or discarded text inside a rule.
+T1 NEG design-check design-check-127
+    B:L136 A hand-rolled scanner has no upper bound on that family, so the scanner also reports what it could not read.
+    C:L99 The scanner marks a file unreadable for any open comment, string, or URL at end of input.
+T2 NEG design-check design-check-129..design-check-130
+    B:L138 a declaration whose parentheses do not balance / an escape it will not decode
+    C:L99 An unmatched closing brace, an unclosed block, or unbalanced declaration parentheses also make the file unreadable. So do an unsupported escape or discarded text inside a rule.
+T1 NEG design-check design-check-132..design-check-133
+    B:L143 - every rule whose detector reads stylesheets is `UNJUDGEABLE` against that file, so none of them can report a pass over it, and a `system` rule among them leaves an L3 claim unverified;
+    C:L102 - Each stylesheet detector reports `UNJUDGEABLE` for its rule against that file. C:L102 An affected `system` rule leaves L3 unverified.
+T1 NEG design-check design-check-134
+    B:L145 - the run does not roll up to `PASS`: exit 4, whatever the detectors found elsewhere.
+    C:L103 - The run exits 4 regardless of findings elsewhere.
+T2 NEG design-check design-check-136..design-check-137
+    B:L148 What it cannot do is come back clean. / That is the part that does not need the next construct to be found first.
+    C:L105 A partial read cannot produce a clean run.
+T2 NEG design-check design-check-141..design-check-142
+    B:L156 A file declaring the spec and no kind at all is not an artifact instance — that is how PDS.md and RULES.md declare the spec they define — and stays under `not-inspected`.
+    C:L107 A spec declaration without a kind stays under `not-inspected`. C:L107 PDS.md and RULES.md use this form to define the spec.
+T1 ALL design-check design-check-141..design-check-142
+    B:L156 A file declaring the spec and no kind at all is not an artifact instance — that is how PDS.md and RULES.md declare the spec they define — and stays under `not-inspected`.
+    C:L107 A spec declaration without a kind stays under `not-inspected`. C:L107 PDS.md and RULES.md use this form to define the spec.
+T2 NEG design-check design-check-153
+    B:L173 - **No bundled copy.** This add-on carries no registry of its own, and a test enforces that.
+    C:L117 - A test verifies that the checker has no bundled registry.
+T2 NEG design-check design-check-155..design-check-156
+    B:L175 - **Absent registry means refusal.** With no registry the checker refuses rule checks, says so on stderr, exits 3, and still runs the registry-independent structural and token checks.
+    C:L118 - Without a registry, the checker refuses rule checks, reports the reason on stderr, and exits 3. C:L118 It still runs independent structural and token checks.
+T2 NEG design-check design-check-157..design-check-158
+    B:L177 A named `--registry` that does not exist is a refusal too; it is never silently replaced by another registry.
+    C:L118 An absent explicit `--registry` causes refusal without fallback.
+T1 NEG design-check design-check-159..design-check-160
+    B:L179 - **Every report is stamped** with `implements: PDS/1.0`, the registry version and the registry digest (the first twelve hex characters of sha256 over the registry file), so a clean report cannot survive an edit to the rules it ran against unnoticed.
+    C:L119 - Each report includes `implements: PDS/1.0`, the registry version, and its digest. C:L119 The digest contains the first twelve hex characters of SHA-256 over the registry file.
+T1 NEG design-check design-check-163
+    B:L183 A rule id the checker does not know is reported `UNJUDGEABLE`.
+    C:L120 Unknown rule IDs give `UNJUDGEABLE`.
+T1 NEG design-check design-check-165..design-check-167
+    B:L187 The capability declaration is generated by scanning `lib/detectors`; nothing about it is hand-maintained, so it cannot drift from what is implemented.
+    C:L124 The checker generates its entire capability declaration from `lib/detectors`.
+T1 NEG design-check design-check-168
+    B:L191 Every rule in scope that this checker cannot decide appears in the report as `UNJUDGEABLE` with the reason:
+    C:L126 Each undecidable rule in scope receives `UNJUDGEABLE` and a reason:
+T1 NEG design-check design-check-174
+    B:L199 - it is a `system` rule and no `CONTRACT` was given, since a system rule is meaningless before ratification;
+    C:L131 - A `system` rule lacks a ratified `CONTRACT`.
+T1 NEG design-check design-check-175
+    B:L201 - the inputs a detector needs were not among the paths;
+    C:L132 - The supplied paths lack required inputs.
+T1 NEG design-check design-check-188
+    B:L209 A conformance certificate issued on a run's own say-so is worse than none, so where a gate condition rests on something the run declares about itself, the checker recomputes it:
+    C:L139 The checker recomputes conditions that depend on the run's own claims.
+T2 NEG design-check design-check-203..design-check-205
+    B:L218 | a waiver's independence | both ids present in the roster the run's artifacts name; no roster, no suppression |
+    C:L147 Waiver independence C:L147 Both IDs must occur in the artifact roster. C:L147 Without a roster, the finding stays open.
+T2 ALL design-check design-check-206..design-check-208
+    B:L219 | process order (§1 rule 1) | each artifact read against §1's **mapping** of step to phase, never tallied — a run with its rounds swapped satisfies every count while inverting the order the level certifies |
+    C:L148 Process order (§1 rule 1) C:L148 Check each artifact against the step-to-phase mapping. C:L148 Never use artifact counts to decide process order. Counts alone miss swapped rounds.
+T1 NEG design-check design-check-209..design-check-211
+    B:L220 | the primary-axis assignment (§4 rule 2) | the U1 rotation **recomputed** from the brief's declared axes, not read off the DIRECTION's own `assigned-position` |
+    C:L149 Primary-axis assignment (§4 rule 2) C:L149 Recompute the U1 rotation from the brief's declared axes. C:L149 Compare it with the DIRECTION's `assigned-position`.
+T1 NEG design-check design-check-215..design-check-217
+    B:L222 | the rule ids a run cites | resolution in the **loaded** registry; an id this registry does not declare is `UNJUDGEABLE` and leaves the level unverified, never a pass |
+    C:L151 Cited rule IDs C:L151 Resolve each ID in the loaded registry. C:L151 An unknown ID gives `UNJUDGEABLE` and leaves the level unverified.
+T2 NEG design-check design-check-218..design-check-220
+    B:L223 | the waiver file a CONTRACT names | the file being there and readable; naming a file nobody can read is not the state of naming no file, and it is reported rather than read as one |
+    C:L152 Named waiver file C:L152 Report a missing or unreadable file when a CONTRACT names it. C:L152 Never treat a missing or unreadable named waiver file as an omitted file.
+T1 NEG design-check design-check-221
+    B:L225 Three bindings this version does not claim to have, stated here rather than left implied:
+    C:L154 Three limits apply to these checks.
+T1 ALL design-check design-check-224..design-check-225
+    B:L230 A process that writes `round-02/hermes-1.md` while being `claude-1` is indistinguishable from `hermes-1` writing it; a process that writes `round-02/wren-4.md` while being `claude-1` needs no collision with anyone at all, and recusal, which compares that author against the DIRECTION authors, then finds nothing to fire on.
+    C:L156 The checker cannot distinguish `claude-1` from `hermes-1` at `round-02/hermes-1.md`. C:L156 An unrelated fresh name such as `round-02/wren-4.md` also avoids a match against DIRECTION authors.
+T2 NEG design-check design-check-227
+    B:L237 And every critique author no other artifact of the run records is listed on the level as `recusal-not-anchored`, so a claim is never read without the ids whose recusal rests on a name only they chose.
+    C:L158 The level lists an author as `recusal-not-anchored` if no other run artifact records that author.
+T1 ALL design-check design-check-227
+    B:L237 And every critique author no other artifact of the run records is listed on the level as `recusal-not-anchored`, so a claim is never read without the ids whose recusal rests on a name only they chose.
+    C:L158 The level lists an author as `recusal-not-anchored` if no other run artifact records that author.
+T2 NEG design-check design-check-228..design-check-229
+    B:L239 What remains open is the unrelated fresh id, which reads exactly like a genuine critic who proposed nothing: PDS/1.0 defines no roster, so the artifacts cannot separate them.
+    C:L158 An unrelated fresh ID can represent a genuine critic who proposed nothing. C:L158 PDS/1.0 defines no roster.
+T1 NEG design-check design-check-233
+    B:L244 - **A waiver's independence is roster membership, not disinterest.** Two participants a run records, differing from each other and from the grantor, is what §8 rule 2 can be checked to.
+    C:L159 - **Waiver independence.** For PDS §8 rule 2, the checker can verify that the grantor and countersigner have distinct IDs in the run's roster.
+T1 ALL design-check design-check-233
+    B:L244 - **A waiver's independence is roster membership, not disinterest.** Two participants a run records, differing from each other and from the grantor, is what §8 rule 2 can be checked to.
+    C:L159 - **Waiver independence.** For PDS §8 rule 2, the checker can verify that the grantor and countersigner have distinct IDs in the run's roster.
+T2 NEG design-check design-check-246
+    B:L262 Without them the declared contrast floor is `UNJUDGEABLE`: a checker cannot know which pairings are meant to carry reading.
+    C:L176 Without pairings, the contrast floor is `UNJUDGEABLE`.
+T1 ONLY design-check design-check-261..design-check-262
+    B:L277 The ledger is a self-report, so it is never taken alone: where this run's own detectors raised ban-list findings against the direction artifacts, the sharing test is recomputed from those findings too, and a recorded signature that omits an id the same run watched fire fails the gate.
+    C:L183 The checker also recomputes sharing from its ban-list findings against direction artifacts. C:L183 A recorded signature that omits an observed ID fails G1.
+T2 NEG design-check design-check-266
+    B:L284 With no participant-bearing artifact among the inputs there is no roster, so independence cannot be established and the waiver does not suppress its finding (PDS §8 rule 2).
+    C:L184 Without participant-bearing artifacts, independence is unknown and the finding stays open (PDS §8 rule 2).
+T1 NEG design-check design-check-267
+    B:L286 Two ids differing is distinctness, and distinctness is not independence.
+    C:L184 Distinct IDs alone are insufficient.
+T2 NEG design-check design-check-268..design-check-269
+    B:L287 The rejection is printed as a `waiver rejected:` line naming both ids, so no waiver is ever dropped silently: to waive a finding, pass the run's design artifacts alongside the source.
+    C:L184 Every rejection produces a `waiver rejected:` line with both IDs. C:L184 Supply the run's design artifacts with the source to support a waiver.
+T1 ONLY design-check design-check-276..design-check-277
+    B:L297 The scope has to reach the work: a detector finding is suppressed only where the scope resolves to the file the finding is at, and a VERDICT's `waived` answer holds only where the scope resolves to the winner's DIRECTION or the token file that DIRECTION names.
+    C:L189 For a detector finding, the scope must resolve to the affected file. C:L189 For a VERDICT's `waived` answer, it must resolve to the winner's DIRECTION or its named token file.
+T1 NEG design-check design-check-278
+    B:L300 One path test decides both, so an entry cannot mean the narrowest scope in one place and any scope at all in the other.
+    C:L189 Both checks use the same path test.
+T2 NEG design-check design-check-286
+    B:L308 A rule the registry marks `system-blind` MUST NOT be waived by scoping the waiver at the ratified system: that is the widening the flag exists to forbid, and the checker rejects it.
+    C:L195 The checker rejects waivers scoped to the ratified system for a `system-blind` rule.
+T2 NEG design-check design-check-289..design-check-290
+    B:L316 An obligation whose evidence the run did not carry is `unverified`, never met: the level then reports `not verified`, and the run does not exit clean.
+    C:L199 Missing evidence gives `unverified`. C:L199 In that case, the level reports `not verified` and the run exits non-zero.
+T2 NEG design-check design-check-317..design-check-324
+    B:L324 | L3 | L2, plus a DTCG token document with every token typed, aliases that resolve without a cycle and point strictly down the tiers a document names, never sideways (PDS §3 G3), a declared `colorSpace` on every colour, values that compute, and the registry's `system` rules decided against real source and clean |
+    C:L208 L3 C:L208 Meet L2. C:L208 Supply a DTCG document with a type for every token and `colorSpace` for every colour. C:L208 Values must compute. C:L208 Aliases must resolve without cycles and point strictly down declared tiers (PDS §3 G3). C:L208 Check registry `system` rules against real source. C:L208 The checks must be clean.
+T1 NEG design-check design-check-325..design-check-326
+    B:L325 | L4 | not verifiable here; reported `UNJUDGEABLE`, because it needs rendered evidence |
+    C:L209 L4 C:L209 Report `UNJUDGEABLE`. L4 needs rendered evidence.
+T2 NEG design-check design-check-327..design-check-331
+    B:L327 The `system` rules the registry marks checkable and this checker has no detector for are listed on the level itself as `system-rules-not-decided`, so "verified L3" is never read without what was not decided. / Two honesty notes about L3.
+    C:L211 L3 lists checkable `system` rules without a detector under `system-rules-not-decided`. C:L211 Read that list with any verified L3 claim.
+T1 NEG design-check design-check-329..design-check-330
+    B:L329 And a level's obligations are computed after waivers, so a finding a valid waiver suppressed is not an open one.
+    C:L211 The checker evaluates level obligations after waivers. C:L211 A finding suppressed by a valid waiver is closed.
+T1 NEG design-check design-check-338
+    B:L338 Conformance results carry ids in this tool's own namespace, `pds-check:<slug>`, so they are never confused with registry rules.
+    C:L215 Conformance results use `pds-check:<slug>` to distinguish them from registry rules.
+T1 NEG design-check design-check-354..design-check-355
+    B:L359 Return an empty array for a clean pass, and `{verdict: "UNJUDGEABLE", violation, remedy}` where the evidence is not there.
+    C:L233 Return an empty array for a clean pass. C:L233 Return `{verdict: "UNJUDGEABLE", violation, remedy}` when evidence is missing.
+T2 NEG design-check design-check-365..design-check-367
+    B:L375 Offline, no fixtures over the network, and well under five seconds. / They cover the registry grammar and its fatal cases, the generated capability, every detector's fixture pair, the refusal path, the exit codes, the finding format's stability, waiver validity, and the conformance levels.
+    C:L243 The tests run offline in well under five seconds. C:L243 They cover registry grammar and fatal errors, generated capability, the fixture pair for every detector, and refusal. C:L243 They also cover exit codes, finding format stability, waivers, and conformance levels.
+T1 NEG design-check design-check-381
+    B:L112 A second reading of a token is the defect, not the disagreement it produces.
+    C:L89 A second consumer is a defect even if both consumers agree.
+T2 NEG design design-006..design-007
+    B:L10 It is doctrine plus a protocol (`PDS/1.0`, in `references/PDS.md`) — markdown only, no runtime, no network, no framework.
+    C:L8 The PDS/1.0 doctrine in `references/PDS.md` needs only Markdown. C:L8 It needs no runtime, network, or framework.
+T2 NEG design design-008..design-010
+    B:L13 Load it **alongside** `parley-deck`, never instead of it. / `parley-deck/COOPERATION.md` owns phases, ownership, quorum and terminal states; this add-on is a **profile** over those phases, adding design artifacts and gates that attach to existing transitions and introducing **no second phase cursor**.
+    C:L10 Load this skill alongside `parley-deck`. Never use it in place of `parley-deck`. C:L10 Live `parley-deck/COOPERATION.md` owns phases, file ownership, quorum, and terminal states. C:L10 Design artifacts and gates use existing transitions and one phase cursor.
+T1 NEG design design-025
+    B:L22 - The work creates a new visual world — greenfield, or no ratified design system exists.
+    C:L28 - The project needs a new visual direction or lacks a ratified system.
+T1 ALL design design-028..design-030
+    B:L26 Run the **fast path** (invariants plus the checker, one agent) when all of these hold: a ratified system exists, the change touches one surface inside it, and it introduces no new token family, foundation, or visual direction.
+    C:L32 On the fast path, one agent applies the invariants and runs the checker. C:L32 Use it only for one surface in a ratified system. C:L32 The change must introduce no token family, foundation, or visual direction.
+T1 NEG design design-031
+    B:L28 Greenfield work can never use the fast path.
+    C:L32 Greenfield work requires the full process.
+T2 NEG design design-032..design-033
+    B:L30 **The fast path is not a Parley Deck run.** `COOPERATION.md` §1 makes multi-agent execution mandatory, so one agent alone never satisfies it: a fast-path run claims no Parley verification and no level above L1 (PDS §4 rule 8).
+    C:L34 Section 1 of `COOPERATION.md` requires multiple agents for Parley. C:L34 The fast path claims no Parley verification and at most L1 (PDS §4 rule 8).
+T2 NEG design design-035
+    B:L36 - **Not for a component inside an already ratified system** that introduces nothing new.
+    C:L38 - Use the fast path for a component that adds nothing new inside a ratified system.
+T2 NEG design design-038..design-040
+    B:L38 The Decider is a human by default and receives a findings ledger, not a verdict. / - **Not as a taste oracle.** It emits no score, no ranking, no "which is prettier".
+    C:L39 - Give the Decider a findings ledger. Never issue a verdict for the Decider. C:L39 A human normally decides. C:L39 Do not rank, score, or judge aesthetic preference.
+T2 NEG design design-041..design-043
+    B:L40 - **Not as a theme catalogue.** It ships invariants, never a house look. / A request for "a good default aesthetic" is one this skill refuses on purpose — a look guessable from the category is the failure mode it exists to prevent.
+    C:L40 - Apply invariants. Never prescribe a house look. C:L40 Refuse requests for a default aesthetic. C:L40 A predictable category theme defeats the purpose.
+T2 NEG design design-044..design-045
+    B:L43 - **Not a Phase-5 owner.** It does not own implementation code, and it never edits the core protocol.
+    C:L41 - This add-on never owns Phase 5 implementation code. C:L41 Never edit the core protocol here.
+T2 NEG design design-048..design-049
+    B:L49 A labelled hole ("no benchmark measured yet") is honest; a plausible fabricated number is not a style choice, it is a `quality` violation.
+    C:L45 Label missing evidence ("no benchmark measured yet"). C:L45 Fabrication violates `quality`.
+T1 NEG design design-053
+    B:L54 A state you did not design is a state that ships broken, and reviewers cannot see what was never drawn.
+    C:L47 Reviewers need each state before shipment.
+T1 ONLY design design-111
+    B:L104 the checker only makes a subset of them cheaper and diffable.
+    C:L90 The checker automates a subset and produces comparable reports.
+T1 NEG tracker-epic tracker-epic-026..tracker-epic-028
+    B:L30 A backlog whose tickets read for business, technical, and AI audiences at once · scope = the epic's child stories and subtasks, no code in the epic itself · done when every child story is done and the epic acceptance criteria pass.
+    C:L27 Business readers, technical readers, and AI agents can use the same tickets. C:L28 The child stories and subtasks contain the implementation work. C:L29 The epic is complete when every child story is done and all epic acceptance criteria pass.
+T1 ONLY tracker-epic tracker-epic-038
+    B:L44 Where the mechanics live: this addon skill — the core protocol gets only a thin seam.
+    C:L35 This add-on defines the ticket rules.
+T1 NEG tracker-epic tracker-epic-052
+    B:L56 Tag at least one AC [B] so the business value is explicit, not implied. -->
+    C:L43 Tag at least one AC [B] to state the business value. -->
+T2 NEG tracker-epic tracker-epic-058
+    B:L63 - AC-E4 [T] Edge/error: a child ticket with a leftover placeholder is rejected, not silently accepted.
+    C:L49 - AC-E4 [T] Edge/error: validation rejects a child ticket with a remaining placeholder.
+T1 NEG tracker-epic tracker-epic-069..tracker-epic-071
+    B:L75 - No per-technical-layer epics; one epic per business outcome.
+    C:L60 - Use one epic per business outcome. C:L60 Keep technical layers within that epic.
+T1 NEG tracker-story tracker-story-003
+    B:L4 title: "As an author I claim a ticket so no implementer duplicates it" # imperative, <=80 chars
+    C:L4 title: "Claim a ticket with a readiness gate to prevent duplicate work" # imperative, <=80 chars
+T1 NEG tracker-story tracker-story-018
+    B:L21 # As an author I claim a ticket so no implementer duplicates it
+    C:L21 # Claim a ticket with a readiness gate to prevent duplicate work
+T1 NEG tracker-story tracker-story-032..tracker-story-034
+    B:L37 Outcome: parallel work is safe; cost tracks unique tickets, not duplicated attempts.
+    C:L32 Parallel work then costs one implementation per ticket.
+T1 NEG tracker-story tracker-story-039..tracker-story-042
+    B:L46 NFRs (state explicitly; do not imply):
+    C:L35 State each non-functional requirement explicitly.
+T1 NEG tracker-story tracker-story-053..tracker-story-054
+    B:L57 Allowed files / areas (likely, not exhaustive):
+    C:L45 The likely allowed file is below. C:L45 Other files may be relevant.
+T1 NEG tracker-story tracker-story-055
+    B:L58 - skills/parley-tracker/bin/claim.js Do not modify:
+    C:L47 - `skills/parley-tracker/bin/claim.js`
+T1 NEG tracker-story tracker-story-067
+    B:L68 Tag at least one AC [B] so the business value is explicit, not implied.
+    C:L52 Tag at least one AC [B] to state the business value explicitly.
+T1 NEG tracker-subtask tracker-subtask-019..tracker-subtask-021
+    B:L23 <!-- This is a FILLED, self-passing example. / A subtask is a TECHNICAL unit with a DISJOINT file scope; it is NOT independently end-to-end valuable (its parent story is).
+    C:L23 <!-- This complete example passes validation. C:L23 A subtask has a disjoint technical scope. C:L23 Its parent story supplies the end-to-end business value.
+T2 NEG tracker-subtask tracker-subtask-028..tracker-subtask-030
+    B:L31 Ship a claim command that runs the readiness scan and writes the claim only on pass · scope = one new bin command, no template or schema change · done when a passing ticket is claimed and a failing ticket is refused with a non-zero exit.
+    C:L27 The claim command must run the readiness scan before it writes a claim. C:L28 The change adds one command and preserves the templates and schema. C:L29 The command must claim a passing ticket and exit non-zero for a failing ticket.
+T2 NEG tracker-subtask tracker-subtask-039..tracker-subtask-041
+    B:L42 NFR (state explicitly where it applies; do not imply): runs as one command, no network.
+    C:L37 The command uses one invocation and no network access. C:L37 State each applicable NFR explicitly.
+T1 NEG tracker-subtask tracker-subtask-047
+    B:L49 - skills/parley-tracker/bin/claim.js Do not modify:
+    C:L42 - `skills/parley-tracker/bin/claim.js`
+T1 NEG tracker-subtask tracker-subtask-051
+    B:L54 - change a public API / interface without raising an Open question
+    C:L47 - Raise an Open question before changing a public API or interface.
+T1 NEG tracker-subtask tracker-subtask-052
+    B:L55 - change a stored schema without raising an Open question
+    C:L48 - Raise an Open question before changing a stored schema.
+T1 NEG tracker-subtask tracker-subtask-053
+    B:L56 - broaden the `files` scope beyond this subtask without recording it in IMPLEMENTATION.md
+    C:L49 - If you expand the `files` scope beyond this subtask, record the change in `IMPLEMENTATION.md`.
+T1 NEG tracker tracker-008..tracker-009
+    B:L15 The skill itself authors text and emits a payload — it never holds tracker credentials.
+    C:L10 The skill writes text and emits a payload. C:L10 Credentials belong to the connector.
+T1 NEG tracker tracker-010..tracker-026
+    B:L32 - **Graceful degradation:** a field the target tracker lacks is dropped from the *mirror*, never from the *file*.
+    C:L10 Keep unsupported fields in the file. C:L22 - If the tracker lacks a field, omit it from the mirror.
+T2 NEG tracker tracker-024..tracker-025
+    B:L29 Any field not listed is never written back; divergence on a non-mirror-owned field surfaces as a conflict, not a silent overwrite.
+    C:L21 Report other differences as conflicts. C:L21 - On `--pull`, copy only fields listed in `mirror-owned` from the tracker into the file.
+T1 ONLY tracker tracker-027..tracker-028
+    B:L33 The file stays whole; only the projection loses fidelity.
+    C:L22 Keep its value in the canonical file.
+T1 NEG tracker tracker-048
+    B:L47 - A backlog must be readable by non-technical stakeholders *and* drive AI implementers without hidden assumptions.
+    C:L43 - Business readers need to understand the backlog and AI implementers need explicit assumptions.
+T1 NEG tracker tracker-078
+    B:L96 The audience tags are sections of that one file, not separate documents:
+    C:L83 Give it YAML frontmatter and one body with sections for all three audiences.
+T1 ALL tracker tracker-079
+    B:L102 It is the only mandatory cross-audience block, and it is what makes a busy reader willing to open the file at all.
+    C:L85 - **`## At a glance`** is the only required cross-audience block.
+T1 NEG tracker tracker-090..tracker-091
+    B:L111 Tooling MAY render a per-reader filtered view by tag, but the file is never split.
+    C:L90 A tool may filter by tag for display. C:L90 Keep the file whole.
+T2 NEG tracker tracker-120..tracker-121
+    B:L150 - Do not add fields not in this schema. / Tracker-specific extras live in an optional projection plugin (see vendor-neutrality), never in the canonical file.
+    C:L122 - Use only schema fields in the canonical file. C:L122 Put tracker-specific fields in an optional projection plugin.
+T2 NEG tracker tracker-144
+    B:L184 **No `Verify:` command ⇒ the AC is not measurable ⇒ rewrite it.** Tag a non-functional AC `[NFR]` (in addition to its audience tag).
+    C:L148 Rewrite an NFR without a command.
+T2 NEG tracker tracker-151..tracker-153
+    B:L199 Audience tags let a reviewer spot a story with only `[T]` ACs (a sign the business value was never stated) or a story with no `[A]` AC (a sign it is not actually AI-ready).
+    C:L156 Review the audience tags. C:L156 A story with only `[T]` criteria can lack stated business value. C:L156 A story without `[A]` criteria can lack agent instructions.
+T1 NEG tracker tracker-160..tracker-161
+    B:L214 Before an agent claims any ticket it MUST run the gap-scan. / `validate` runs **every** check and **reports all errors** (it does not stop at the first one), so a single run shows the whole gap list.
+    C:L169 Run the gap-scan before you claim a ticket. C:L169 The validator runs every check and reports all errors together.
+T1 ONLY tracker tracker-162..tracker-163
+    B:L218 1. **Frontmatter present and parseable;** `validate` exits 0 only when all of the below hold.
+    C:L171 Supply frontmatter that the validator can parse. C:L171 Exit 0 requires all checks below to pass.
+T1 ALL tracker tracker-164
+    B:L220 2. **Required fields non-empty** (`id`, `type`, `title`, `status`, `parent`); `parent` is non-empty or `n/a` (an epic must be `n/a`); every `dod` entry references an existing `AC-N` id.
+    C:L172 Populate `id`, `type`, `title`, `status`, and `parent`.
+T1 NEG tracker tracker-173..tracker-174
+    B:L228 6. **No unreplaced `<...>` placeholder** remains in any required field, in the `At a glance` / `[B]` / `[T]` sections, or in any acceptance criterion — a slot may instead be an explicit `n/a (reason)`.
+    C:L176 Remove `<...>` placeholders from all required fields, acceptance criteria, and the `At a glance`, `[B]`, and `[T]` sections. C:L176 Where applicable, a slot may contain an explicit `n/a (reason)`.
+T1 NEG tracker tracker-185
+    B:L245 Enforcement is in the tool, not just the doc:
+    C:L184 The ticket commands enforce readiness.
+T1 NEG tracker tracker-186
+    B:L247 - The **`claim` command RUNS the gap-scan and refuses to set `status: in-progress` on failure** (`bin/claim.js`; on a failed scan it prints `BLOCKED:` and exits non-zero without writing the file).
+    C:L186 - `bin/claim.js` runs the gap-scan before it sets `status: in-progress`.
+T1 NEG tracker tracker-188
+    B:L249 A template alone cannot guarantee the agent stops; running the scan as part of `claim` does.
+    C:L186 - `bin/claim.js` runs the gap-scan before it sets `status: in-progress`.
+T1 ONLY tracker tracker-188
+    B:L249 A template alone cannot guarantee the agent stops; running the scan as part of `claim` does.
+    C:L186 - `bin/claim.js` runs the gap-scan before it sets `status: in-progress`.
+T1 ONLY tracker tracker-191..tracker-192
+    B:L252 - **Parent resolution** is only cross-checked when `validate` can see the sibling tickets, i.e. in directory mode: run `validate --strict --dir <tickets-dir>` (or `--strict <glob>`) for the whole-tree gap-scan that resolves every `parent:` against the other files.
+    C:L187 - For a whole-tree scan, run `validate --strict --dir <tickets-dir>` or `--strict <glob>` with the sibling tickets. C:L187 This checks each parent against an existing file.
+T2 ALL tracker tracker-218
+    B:L291 All three shipped templates include this section pre-wired to their ACs; copy it and fill `<cmd>`/`<commit-sha>` as each AC verifies.
+    C:L209 All three templates include the checklist for their ACs.
+T1 NEG tracker tracker-240
+    B:L304 Disjoint `files` sets are what make parallel implementation safe by construction: two subtasks that never touch the same file can be built concurrently with zero merge conflict.
+    C:L222 Give each subtask a disjoint `files` set to prevent conflicts during parallel work.
+T2 NEG tracker tracker-243..tracker-244
+    B:L309 - **Readiness lint (`validate`)** rejects vague tickets — anything that only says "improve", "support", "handle", or "integrate" with no observable criteria — and AI-unready tickets (no `[A]` directives, no `Verify:` on NFR ACs, blank required slots).
+    C:L223 The readiness check rejects "improve", "support", "handle", or "integrate" alone without an observable criterion. C:L223 It also rejects tickets with missing `[A]` directives, missing NFR commands, or blank required slots.
+T1 NEG tracker tracker-287
+    B:L376 Graceful degradation: if the tracker has no field for `files`/`apis`/`worktree`, those are appended to the description (or dropped from the mirror) — but they **stay in the canonical file**.
+    C:L280 If the tracker lacks `files`, `apis`, or `worktree`, append those values to its description or omit them from the mirror.
+T1 NEG tracker tracker-288..tracker-289
+    B:L378 A degraded mirror is acceptable; a corrupted file is not.
+    C:L280 Preserve every value in the canonical file. C:L280 If the tracker lacks `files`, `apis`, or `worktree`, append those values to its description or omit them from the mirror.
+T1 NEG tracker tracker-297
+    B:L389 - A per-tracker **projection plugin** MAY add native fields (e.g. sprint or cycle fields) to the *mirror* without polluting the canonical file.
+    C:L288 - A projection plugin may add native fields such as sprint or cycle to the mirror.
+T1 NEG tracker tracker-300..tracker-301
+    B:L395 This skill stays thin where Parley Deck core is thin. / The only seam the core protocol needs is a thin note (a separate meta-protocol change, not this skill):
+    C:L292 This add-on defines tracker mirrors. C:L292 A core protocol change requires a separate §7 idea.
+T1 ONLY tracker tracker-300..tracker-301
+    B:L395 This skill stays thin where Parley Deck core is thin. / The only seam the core protocol needs is a thin note (a separate meta-protocol change, not this skill):
+    C:L292 This add-on defines tracker mirrors. C:L292 A core protocol change requires a separate §7 idea.
+T1 ALL tracker tracker-305..tracker-306
+    B:L402 This skill carries all the ticketing mechanics: the three-audience template, the field schema, the hybrid AC rules, the gap-scan, the DoD model, the FINAL.md mapping, the tracker field mapping, and the connector boundary.
+    C:L296 This skill defines the three-audience template, schema, hybrid ACs, readiness scan, and Definition of Done. C:L296 It also defines the design and tracker mappings and the connector boundary.
+T1 ONLY tracker tracker-318..tracker-319
+    B:L420 - **Over-fitting to implementation hints.** Distinguish "allowed / likely files" from "must modify exactly these files" in `[A]`, so a ticket does not suppress a better design.
+    C:L304 - Distinguish likely or allowed files from required edits in `[A]`. C:L304 Leave room for a better implementation within scope.
+T1 NEG tracker tracker-320..tracker-321
+    B:L423 - **Lowest-common-denominator genericity.** The right generic layer is a stable neutral schema with per-tracker projections below it — not the absence of structure.
+    C:L305 - Keep the neutral schema stable. C:L305 Put tracker-specific structure in the projection.
+T1 NEG worktrees worktrees-002..worktrees-003
+    B:L3 description: >- Allocate, name, isolate, merge, and clean up git worktrees so multiple Parley Deck sessions or parallel Phase-5 implementers can work over one repository without collisions.
+    C:L3 description: >- C:L4 Allocate, name, isolate, merge, and clean up git worktrees so multiple Parley Deck
+T1 NEG worktrees worktrees-013..worktrees-014
+    B:L17 A narrow, **operational** add-on for the `parley-deck` cooperation protocol. / It teaches an agent how to **allocate, name, isolate, merge, and clean up isolated git worktrees** for Parley sessions and Phase-5 implementers, so that several sessions or implementers can work over one repository at the same time without trampling each other.
+    C:L16 Use this add-on with `parley-deck` to allocate, name, isolate, merge, and remove Git worktrees. C:L16 It supports concurrent Parley sessions and Phase 5 implementers in one repository.
+T1 ALL worktrees worktrees-013..worktrees-014
+    B:L17 A narrow, **operational** add-on for the `parley-deck` cooperation protocol. / It teaches an agent how to **allocate, name, isolate, merge, and clean up isolated git worktrees** for Parley sessions and Phase-5 implementers, so that several sessions or implementers can work over one repository at the same time without trampling each other.
+    C:L16 Use this add-on with `parley-deck` to allocate, name, isolate, merge, and remove Git worktrees. C:L16 It supports concurrent Parley sessions and Phase 5 implementers in one repository.
+T1 NEG worktrees worktrees-015..worktrees-018
+    B:L22 It is the exact **branch + worktree + file-set discipline** that turns invisible, concurrent-write corruption into ordinary git merge conflicts, and that prevents two agents from checking out the same branch, trampling each other's untracked runtime state, or merging half-tested parallel work straight to the default branch. / Its highest-value contribution is not "agents can use worktrees" in the abstract.
+    C:L18 In this worktree procedure, each implementer has a separate branch, worktree, and file boundary. C:L18 This isolates untracked runtime files and exposes concurrent edits as ordinary merge conflicts. C:L18 The integration branch owner tests the merged changes before they reach the default branch.
+T1 NEG worktrees worktrees-019..worktrees-022
+    B:L28 `FINAL.md` and `IMPLEMENTATION.md` remain authoritative; external PR/MR surfaces and trackers are mirrors. / It does **NOT** change Parley Deck's canonical artifact model.
+    C:L20 `FINAL.md` and `IMPLEMENTATION.md` retain authority.
+T1 NEG worktrees worktrees-021
+    B:L31 **It does not re-implement `git worktree`** — it adds the claim manifest, the file-set-disjointness check, and the lifecycle the runtimes do not provide.
+    C:L20 This add-on supplements `git worktree` with a claim manifest, file-set checks, and allocation through cleanup.
+T1 ONLY worktrees worktrees-023
+    B:L30 This add-on only adds the worktree discipline the core protocol intentionally leaves out.
+    C:L20 This add-on supplements `git worktree` with a claim manifest, file-set checks, and allocation through cleanup.
+T1 ALL worktrees worktrees-024..worktrees-028
+    B:L34 This skill is loaded **alongside** `parley-deck`, never instead of it. / Always read the live `parley-deck/COOPERATION.md` first and obey the active transport, roster, phase rules, and English-only rule.
+    C:L22 Load this skill alongside `parley-deck`. Never use it in place of `parley-deck`. C:L22 Read the live protocol first. C:L22 Follow its transport, roster, and phase rules. C:L22 Apply its writing policy under §6.6 and Appendix B where adopted. C:L22 The live file is `parley-deck/COOPERATION.md`.
+T1 ONLY worktrees worktrees-065
+    B:L76 - Local runtime files (`.env.local`, SQLite files, build output, install dirs) are per-worktree **only if they live inside the working tree**.
+    C:L68 - Keep `.env.local`, SQLite files, build output, and installation directories inside each working tree for isolation.
+T1 ALL worktrees worktrees-083
+    B:L104 Always use the > sibling directory above.
+    C:L91 > Use the sibling directory for checkouts.
+T2 NEG worktrees worktrees-084..worktrees-085
+    B:L103 > **Do NOT nest worktree checkouts under `.git/worktrees/`.** That path is git's own > administrative metadata for worktrees, not a place to check out code.
+    C:L91 Git reserves `.git/worktrees/` for administrative metadata. C:L91 Never put a checkout there.
+T1 ALL worktrees worktrees-091
+    B:L113 All sequences are run from the **base repository directory** unless a `cd` is shown.
+    C:L97 Start in the base repository unless the example shows `cd`.
+T1 NEG worktrees worktrees-161..worktrees-163
+    B:L213 `FINAL.md` and `IMPLEMENTATION.md` still define real scope; sparse-checkout only narrows what the agent sees and edits. / Sparse-checkout rule: it is a **guardrail, not authority**.
+    C:L185 Sparse-checkout limits visible files and edits. C:L185 The scope comes from `FINAL.md` and `IMPLEMENTATION.md`.
+T1 ONLY worktrees worktrees-161..worktrees-163
+    B:L213 `FINAL.md` and `IMPLEMENTATION.md` still define real scope; sparse-checkout only narrows what the agent sees and edits. / Sparse-checkout rule: it is a **guardrail, not authority**.
+    C:L185 Sparse-checkout limits visible files and edits. C:L185 The scope comes from `FINAL.md` and `IMPLEMENTATION.md`.
+T1 ALL worktrees worktrees-175..worktrees-176
+    B:L234 The integration-branch owner merges each implementer branch **sequentially**, then runs the project's checks before anything reaches the default branch:
+    C:L202 The integration owner merges implementer branches one at a time. C:L202 Run the project checks before merging to the default branch.
+T1 NEG worktrees worktrees-189
+    B:L254 PR/MR commands are an optional **mirror** of this workflow, not its core; the canonical record stays in the Parley Deck files.
+    C:L221 The PR/MR commands are optional.
+T1 ONLY worktrees worktrees-213..worktrees-214
+    B:L291 > **Branch-delete safety (`-d` vs `-D`).** `git branch -d` only succeeds when the branch > is merged into the **currently checked-out** branch.
+    C:L256 > **Branch deletion.** After the merge, prefer `git branch -d` from the integration worktree. C:L256 Here, `-d` requires a merge into the currently checked-out branch.
+T1 ONLY worktrees worktrees-220
+    B:L303 `-D` skips the merge check, > so only use it once that merge is verified — otherwise it can silently drop unmerged > commits.
+    C:L258 Forced deletion skips the merge check and can drop unmerged commits.
+T2 NEG worktrees worktrees-231
+    B:L322 SKIP worktrees when (any): an agent only writes one owned protocol artifact (no code); the change is a trivial sequential same-file edit; the base branch is not clean.
+    C:L272 Skip worktrees for a single owned protocol file without code or a trivial sequential edit to one file.
+T2 NEG worktrees worktrees-234
+    B:L325 **Refuse / warn rule (the central safety property):** refuse, or warn and require an explicit recorded override, before starting two concurrent sessions whose **file sets intersect**.
+    C:L274 Before concurrent work starts on intersecting claims, refuse or warn and require an explicit recorded override.
+T1 NEG worktrees worktrees-236
+    B:L330 Design-round note: for design rounds, worktrees are useful but **not mandatory** — a single owned protocol artifact can use ordinary branch discipline.
+    C:L276 Design rounds can use ordinary branches for single owned artifacts.
+T1 ALL worktrees worktrees-284
+    B:L396 - The fix is always one of: (a) re-split the work so boundaries become disjoint, or (b) serialize the overlapping edits through the integration-branch owner so they happen on one branch in sequence.
+    C:L327 - Split the file sets again or serialize the overlap on one branch through the integration owner.
+T2 NEG worktrees worktrees-288..worktrees-290
+    B:L403 Sparse-checkout and submodule scoping (§3.4) **constrain** what an agent sees, but they do **not** redefine canonical scope and do **not** by themselves guarantee disjointness — the manifest does.
+    C:L330 Sparse-checkout and submodule scopes limit visibility. C:L330 They cannot establish disjointness or change the canonical scope. C:L330 Check ownership in the manifest.
+T1 NEG worktrees worktrees-329
+    B:L455 - This skill then adds the layer the runtime does not provide: the **claim**, the **file-set-disjointness** check, and the **lifecycle/cleanup** discipline.
+    C:L373 - Apply the claim, disjointness check, lifecycle, and cleanup rules.
+T1 NEG worktrees worktrees-330
+    B:L457 - It does **not** re-implement `git worktree`, and it does not fight the runtime's own worktree management.
+    C:L374 - Keep Git and the runtime responsible for their worktree mechanics.
+T1 ALL worktrees worktrees-335
+    B:L465 - **Same-branch double-checkout** — git refuses to check out one branch in two worktrees; give every agent a unique branch (`feature/<slug>/<agent-id>`).
+    C:L380 - Git refuses a second checkout of the same branch.
+T1 NEG worktrees worktrees-337
+    B:L467 - **Untracked env not carried** — a new worktree does not copy `.env.local` / SQLite / caches; copy the repo's templates and apply per-worktree overrides (§3.4).
+    C:L381 - New worktrees lack untracked `.env.local`, SQLite files, and caches.
+T1 NEG worktrees worktrees-342
+    B:L471 - **Moved worktree dir** — if a worktree directory was *moved* (not deleted), run `git worktree repair`.
+    C:L383 - If a directory moved, run `git worktree repair`.
+T1 BOUND worktrees worktrees-343
+    B:L473 - **Shared refs** — `refs/stash`, branch deletion, and force-push affect more than one worktree; avoid `git stash` and force-push as inter-agent workflow; use WIP commits on the agent's own branch and coordinate any force-push.
+    C:L384 - `refs/stash`, branch deletion, and force-push affect other worktrees.
+T1 NEG worktrees worktrees-355
+    B:L487 - **False isolation from sparse-checkout/submodules** — they limit files but do not change canonical scope; the manifest, not the checkout, is the source of truth for who owns what.
+    C:L389 - Sparse-checkout and submodules limit visible files.
+T1 NEG worktrees worktrees-356
+    B:L488 the manifest, not the checkout, is the source of truth for who owns what.
+    C:L389 Use the manifest for canonical ownership.
+T1 NEG worktrees worktrees-357..worktrees-358
+    B:L491 ## 9. / The thin parley-deck core seam (documented, NOT edited here)
+    C:L391 ## 9. C:L391 Relationship to Parley Deck core
+T1 ONLY worktrees worktrees-359..worktrees-360
+    B:L493 This skill carries **all** the mechanics; the `parley-deck` core protocol carries only a thin, declarative seam.
+    C:L393 This add-on defines worktree allocation and integration. C:L393 Keep canonical ownership in Parley Deck.
+T1 ALL worktrees worktrees-359..worktrees-360
+    B:L493 This skill carries **all** the mechanics; the `parley-deck` core protocol carries only a thin, declarative seam.
+    C:L393 This add-on defines worktree allocation and integration. C:L393 Keep canonical ownership in Parley Deck.
+T1 ONLY worktrees worktrees-363
+    B:L498 The core (a §6 conflict-avoidance / Phase-5 note) states only:
+    C:L395 Apply these local rules.
+T1 NEG worktrees worktrees-367..worktrees-368
+    B:L503 - Worktree use **never changes canonical artifact ownership**: `FINAL.md` and `IMPLEMENTATION.md` remain authoritative, and external PR/MR and tracker surfaces are **mirrors**.
+    C:L399 - Keep `FINAL.md` and `IMPLEMENTATION.md` authoritative. C:L399 External PR/MR and tracker records are mirrors.
+T1 NEG worktrees worktrees-369
+    B:L507 Everything operational — the commands, naming, integration pattern, sparse-checkout and submodule handling, env isolation, claim/disjointness rules, and troubleshooting — lives **here**, in `parley-worktrees`, not in the core.
+    C:L401 This add-on defines commands, naming, integration, sparse-checkout, submodules, environment isolation, claims, file sets, and troubleshooting.
+TOTAL tier-1 groups: 118; tier-2 groups: 50
