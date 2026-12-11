@@ -11,7 +11,7 @@ roles:
   hermes-1: independent reviewer; STE100 rules and the rule-loss check
 require_model_diversity: true
 checks: cd ../addons-ste100-skill && npm test
-status: round-02
+status: consensus
 ---
 
 ## Problem / idea
