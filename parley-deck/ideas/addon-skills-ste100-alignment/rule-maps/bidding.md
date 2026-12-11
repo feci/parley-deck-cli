@@ -1,6 +1,6 @@
 # Rule map for skills/parley-bidding/SKILL.md
 
-B identifies `47f0215:skills/parley-bidding/SKILL.md`. C identifies the cycle 3 working file at Git blob `8954dcfd6a5c6ddc5e19610def5d36b903fd6664`.
+B identifies `47f0215:skills/parley-bidding/SKILL.md`. C identifies the cycle 4 working file at Git blob `8954dcfd6a5c6ddc5e19610def5d36b903fd6664`.
 
 ## Restriction audit
 
@@ -155,7 +155,7 @@ Finding 1 removed the extra paragraph at line 36 of the reviewed file.
 | bidding-133 | B:L120 <code>Freeze only through an E2 approval by the named commercial approver, bound to the exact manifest and release ID.</code> | S082. Freeze only with E2 approval from the named commercial approver. | C:L132 <code>Freeze only with E2 approval from the named commercial approver.</code> | split |
 | bidding-134 | B:L120 <code>Freeze only through an E2 approval by the named commercial approver, bound to the exact manifest and release ID.</code> | S082. Bind that approval to the exact manifest and release ID. | C:L132 <code>Bind that approval to the exact manifest and release ID.</code> | split |
 | bidding-135 | B:L121 <code>8. Any material file, price, authority, supplier, assumption, delivery-model, deadline, or binding-document change marks the freeze stale and reopens affected workstreams.</code> | S083. 8. A material change to files, price, authority, suppliers, assumptions, delivery model, deadline, or binding documents makes the freeze stale. | C:L133 <code>8. A material change to files, price, authority, suppliers, assumptions, delivery model, deadline, or binding documents makes the freeze stale.</code> | split |
-| bidding-136 | B:L121 <code>Any material file, price, authority, supplier, assumption, delivery-model, deadline, or binding-document change marks the freeze stale and reopens affected workstreams.</code> | S083. 8. | C:L133 <code>8.</code> | split |
+| bidding-136 | B:L121 <code>Any material file, price, authority, supplier, assumption, delivery-model, deadline, or binding-document change marks the freeze stale and reopens affected workstreams.</code> | S083. Such a change reopens affected workstreams. | C:L133 <code>Such a change reopens affected workstreams.</code> | split |
 | bidding-137 | B:L121 <code>Close each workstream only with named-owner evidence through &#96;bid_state.py close-workstream&#96;; an open workstream blocks re-freeze.</code> | S084. Close each workstream only through `bid_state.py close-workstream` with named-owner evidence. | C:L133 <code>Close each workstream only through &#96;bid_state.py close-workstream&#96; with named-owner evidence.</code> | preserved |
 | bidding-138 | B:L121 <code>an open workstream blocks re-freeze.</code> | S084. An open workstream blocks a new freeze. | C:L133 <code>An open workstream blocks a new freeze.</code> | preserved |
 | bidding-139 | B:L122 <code>9. Never reuse a release ID for different bytes, bindings, or adapter maturity.</code> | S085. Never reuse a release ID for different bytes, bindings, or adapter maturity. | C:L134 <code>Never reuse a release ID for different bytes, bindings, or adapter maturity.</code> | preserved |
