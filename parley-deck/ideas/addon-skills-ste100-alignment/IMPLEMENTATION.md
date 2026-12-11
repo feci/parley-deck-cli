@@ -1,12 +1,12 @@
 ---
 idea: addon-skills-ste100-alignment
-status: implemented
-review-status: ready for review
+status: fix-up-cycle-1
+review-status: ready for re-review
 implementer: codex-1
 started: 2026-12-11
 completed: 2026-12-11
 branch: ../addons-ste100-skill#addons-ste100
-head-commit: 47f021549cc0f9ccbda0a9918c574361b3376d8a
+head-commit: pending
 design-pr: n/a
 implementation-pr: n/a
 ---
@@ -2467,3 +2467,347 @@ python 3.15: 54 tests OK across 7 files
 The 2.22.0 source candidate meets the automated checks. Design retains 21 bytes of space within the four-file cap.
 The advisory measure reports no descriptive length or paragraph excess. It does not certify dictionary conformance.
 Hermes-1 owns the independent review. The facilitator can record the pending commits from the verified working trees.
+
+## Fix-up cycle 1
+
+status: complete
+completed: 2026-12-11
+head-commit: pending
+reviewed-commit: e2e58c51e5c0007a7a3b073c6bc681fc01ccbb46
+base-commit: 47f021549cc0f9ccbda0a9918c574361b3376d8a
+
+Both participants signed the [cycle 1 review consensus](review/consensus.md). I applied its eight fixes and audited all 11 base files.
+The facilitator records the skill commit. Its parent is the reviewed commit above.
+Each map identifies the candidate file by its Git blob ID.
+The idea is ready for independent re-review by `hermes-1`.
+
+### Fixes applied
+
+| Finding | Change | Commit reference |
+| --- | --- | --- |
+| 1 | Removed the extra fourth paragraph from each of the five writing sections. Removed the corresponding map rows. | Pending skill and deck commits |
+| 2 | Restored the tracker pull rule. A pull can copy a status edit only when the field is `mirror-owned`. | Pending skill commit |
+| 3 | Restored the waiver rejection rules, the open finding for each rejected waiver, the single token consumer, and the L2 obligations. | Pending skill commit |
+| 4 | Restored the tracker rules for required slots, explicit NFRs, AC checklists, completion marks, and authentication. Restored the prohibition on invention in the epic and subtask templates. | Pending skill commit |
+| 5 | Restored the portal prohibition for all Parley agents on material bids. Restored the limits on state changes, freeze approval, and workstream closure. | Pending skill commit |
+| 6 | Restored the worktree rules for core use, local fast-forwards, and the claim document. | Pending skill commit |
+| 7 | Restored the design rule that prohibits use of the add-on in place of core. | Pending skill commit |
+| 8 | Corrected the tracker link to the existing `Relationship to Parley Deck core` heading. | Pending skill commit |
+| Restriction audit (AC-8) | Mapped each base restriction to candidate text. Corrected changes in meaning, including the epic completion rule for out-of-scope commits. | Pending skill and deck commits |
+
+### Deviations from agreed fixes
+
+None. The facilitator records both commits as specified in the brief.
+
+### Correction to the review evidence
+
+At line 315 of this record, I wrote the following sentence about `e2e58c5`.
+
+> The five writing sections and all five verification blocks match their specified text.
+
+I withdraw the claim about the writing sections at that commit. Each section had a fourth paragraph beyond the text in `FINAL.md`.
+I compared each complete corrected section with its specified text up to the next heading.
+All five complete sections and all five verification blocks match.
+
+`hermes-1` withdrew the round 01 evidence for AC-1, AC-2, AC-6, and AC-9.
+The earlier hashes and command output differed from the files. The reviewer will repeat those checks in round 02 from the evidence script output.
+The reviewer will also check AC-3 through AC-9 against the recorded skill commit.
+
+### Restriction audit
+
+I read the complete files at `47f0215`, including core, frontmatter, tables, template comments, examples, and instructions before lists.
+For each restriction, I compared the actor, action, prohibition, condition, exception, limit, and consequence.
+Each map gives the base and candidate locations. Its repair notes identify where the reviewed candidate changed the meaning.
+The audit also found these changes.
+
+- The checker now treats each stylesheet as one surface for the effect budget.
+- The story template stops for a missing required item. An optional item can be absent.
+- The qualification brief requires confirmation that each hard gate passes.
+- An out-of-scope commit prevents epic completion.
+
+The table in each map gives the complete audit for that file.
+The working-tree check used the supplied checker with a candidate reader for the files on disk.
+A separate check matched each quotation exactly at its stated line and checked each candidate blob ID.
+The core result lists 24 identical lines on each side outside the clause rows.
+The [core map](rule-maps/deck.md) gives exact ranges for those lines and all other identical passages.
+`hermes-1` will review the meaning of the clauses independently.
+
+```text
+bid-book.md: path=skills/parley-bidding/assets/templates/bid-book.md rows=71 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+bidding.md: path=skills/parley-bidding/SKILL.md rows=193 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=25 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+deck.md: path=skills/parley-deck/SKILL.md rows=244 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=7 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=24/24
+design-check.md: path=skills/parley-design-check/SKILL.md rows=379 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+design.md: path=skills/parley-design/SKILL.md rows=113 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+qualification-brief.md: path=skills/parley-bidding/assets/templates/qualification-brief.md rows=30 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker-epic.md: path=skills/parley-tracker/templates/epic.md rows=78 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker-story.md: path=skills/parley-tracker/templates/story.md rows=88 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker-subtask.md: path=skills/parley-tracker/templates/subtask.md rows=79 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker.md: path=skills/parley-tracker/SKILL.md rows=322 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+worktrees.md: path=skills/parley-worktrees/SKILL.md rows=387 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=18 rows-without-cand=1 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+TOTAL integrity problems (mismatches + unparsed + uncovered changed lines): 0
+bid-book: 54 / 54 mapped, 71 clause rows
+bidding: 115 / 115 mapped, 193 clause rows
+deck: 189 / 189 mapped, 244 clause rows
+design: 60 / 60 mapped, 113 clause rows
+design-check: 172 / 172 mapped, 379 clause rows
+qualification-brief: 23 / 23 mapped, 30 clause rows
+tracker: 199 / 199 mapped, 322 clause rows
+tracker-epic: 47 / 47 mapped, 78 clause rows
+tracker-story: 58 / 58 mapped, 88 clause rows
+tracker-subtask: 53 / 53 mapped, 79 clause rows
+worktrees: 196 / 196 mapped, 387 clause rows
+Base restriction sentences and fragments: 1166; clause rows: 1984; exact source locators: 3857
+```
+
+The supplied commit-based checker ran with `--list` against `e2e58c5`.
+It reported 982 problems because that commit predates these fixes.
+After the skill commit, the facilitator repeats this command from the skill worktree. The expected total is zero.
+
+```sh
+python3 -I ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/tools/map-check.py . 47f0215 HEAD ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/rule-maps --list
+```
+
+### Verification
+
+The Phase 8 packet supplied the following protocol context.
+
+```text
+context_mode: full
+source_sha256: 92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15
+packet_sha256: 92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15
+fallback_reason: ""
+```
+
+The six frozen files match their baseline hashes. Core uses 19,966 bytes.
+The design skill uses 6,644 bytes. Its four files use 65,485 bytes of the 65,536-byte limit.
+The exact comparisons also checked the following files and passages.
+
+```text
+skills/parley-design/SKILL.md: exact writing section and verification block
+skills/parley-design-check/SKILL.md: exact writing section and verification block
+skills/parley-bidding/SKILL.md: exact writing section and verification block
+skills/parley-tracker/SKILL.md: exact writing section and verification block
+skills/parley-worktrees/SKILL.md: exact writing section and verification block
+skills/parley-deck/SKILL.md: exact two edits from FINAL.md
+skills/parley-tracker/templates/epic.md: exact summary and required comment
+skills/parley-tracker/templates/story.md: exact summary and required comment
+skills/parley-tracker/templates/subtask.md: exact summary and required comment
+Five add-on fence sets, design dispatcher, reviewed frontmatter, bidding E3b consent, and four structural tests: preserved
+```
+
+For AC-7, the measure found zero sentences above 25 words and zero paragraphs above six sentences across all ten files.
+The table accounts for all seven readings above 20 words.
+
+| File and line | Words | Reason |
+| --- | ---: | --- |
+| `skills/parley-bidding/SKILL.md:82` | 24 | The E3b consent sentence must match the specified text. |
+| `skills/parley-tracker/templates/epic.md:26` | 21 | The measure joins the required comment to the summary. |
+| `skills/parley-tracker/templates/epic.md:44` | 23 | AC-E1 describes epic completion in Gherkin. |
+| `skills/parley-tracker/templates/story.md:26` | 22 | The measure joins the required comment to the summary. |
+| `skills/parley-tracker/templates/story.md:53` | 22 | AC-1 describes a successful claim in Gherkin. |
+| `skills/parley-tracker/templates/story.md:54` | 23 | AC-2 describes a refused claim in Gherkin. |
+| `skills/parley-tracker/templates/subtask.md:26` | 22 | The measure joins the required comment to the summary. |
+
+I ran `npm run manifest:addons` after the last skill edit. All six manifests verified. Five changed. Core kept its previous digest.
+The full suite ran once with two outer Node workers. Each nested Node test runner used one worker.
+Before the run, the load averages were `1.66 2.19 2.67`. The memory check reported 41% free.
+The sandbox blocked the swap query with `sysctl: sysctl fmt -1 1024 1: Operation not permitted`.
+
+The following log gives the process exit codes before the evidence script filtered the output.
+
+```text
+node skills/parley-tracker/bin/validate.js --strict --dir skills/parley-tracker/templates: exit 0
+node --test --test-concurrency=1 test/ste100.test.js: exit 0
+node --test --test-concurrency=2: exit 0
+node scripts/run-python-tests.js: exit 0
+node scripts/build-addon-manifest.js --check: exit 0
+```
+
+The transcript below comes from the requested command in the skill worktree.
+The final exit code belongs to the map check against the previous commit.
+The working-tree result appears under **Restriction audit**.
+
+```sh
+sh ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/tools/ac-evidence.sh > /tmp/ac-evidence-fixup-01.txt 2>&1
+```
+
+<details>
+<summary>Cycle 1 evidence script output</summary>
+
+```text
+# AC evidence
+skill HEAD: e2e58c51e5c0007a7a3b073c6bc681fc01ccbb46
+skill tree clean: 14 changed paths
+deck HEAD: 8a229d5ee9def0363f4a6ee1fce8a3d2fa36ecdd
+date: 2026-12-11T10:55:18Z
+node: v26.15.0  python3: Python 3.15.3
+
+$ shasum -a 256 skills/parley-deck/references/COOPERATION.md ../addons-ste100/parley-deck/COOPERATION.md ../addons-ste100/internal/protocol/defaults/COOPERATION.md
+92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15  skills/parley-deck/references/COOPERATION.md
+92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15  ../addons-ste100/parley-deck/COOPERATION.md
+a89e3c55fcd4754892868fa67cb44ba145200eba2dd1bfd2222186b53d7a3fd4  ../addons-ste100/internal/protocol/defaults/COOPERATION.md
+[exit 0]
+
+$ shasum -a 256 skills/parley-design/references/PDS.md skills/parley-design/references/RULES.md skills/parley-design/references/WEB-ANNEX.md
+20745260c7c1afb05e6b20c90ee41f598ae029fd032db861d21acfc3fda4383c  skills/parley-design/references/PDS.md
+b49ff596451f68746460316abe00da390d4ef7ab680c941f82eaf286b2718574  skills/parley-design/references/RULES.md
+e09db667517dddfbe747509507c22f4b4117cba2358cf185c523829966cb01ce  skills/parley-design/references/WEB-ANNEX.md
+[exit 0]
+
+$ grep -n registry-digest skills/parley-design/references/PDS.md
+6:registry-digest: b49ff596451f
+273:| `implements` / `registry-digest` | `PDS/1.0`; digest of the registry read (§11 rule 3). |
+282:registry-digest: 9f2c41ab77de
+504:3. **Digest maintenance.** `registry-digest` is the first twelve hex characters of sha256
+[exit 0]
+
+$ wc -c skills/parley-deck/SKILL.md skills/parley-design/SKILL.md skills/parley-design/references/PDS.md skills/parley-design/references/RULES.md skills/parley-design/references/WEB-ANNEX.md
+   19966 skills/parley-deck/SKILL.md
+    6644 skills/parley-design/SKILL.md
+   25594 skills/parley-design/references/PDS.md
+   23225 skills/parley-design/references/RULES.md
+   10022 skills/parley-design/references/WEB-ANNEX.md
+   85451 total
+[exit 0]
+
+$ wc -c skills/parley-design-check/SKILL.md skills/parley-tracker/SKILL.md skills/parley-worktrees/SKILL.md skills/parley-bidding/SKILL.md
+   21498 skills/parley-design-check/SKILL.md
+   18952 skills/parley-tracker/SKILL.md
+   22909 skills/parley-worktrees/SKILL.md
+   14326 skills/parley-bidding/SKILL.md
+   77685 total
+[exit 0]
+
+$ node -e 'const p=require("./package.json"),l=require("./package-lock.json"),c=require("./skills/parley-deck/references/compatibility.json"); console.log(p.version,l.version,l.packages[""].version,c.skillVersion,c.recommendedCli)'
+2.22.0 2.22.0 2.22.0 2.22.0 >=1.57.0
+[exit 0]
+
+$ node skills/parley-tracker/bin/validate.js --strict --dir skills/parley-tracker/templates 2>&1 | sed 's|.*/skills/|skills/|'
+skills/parley-tracker/templates/epic.md
+skills/parley-tracker/templates/story.md
+skills/parley-tracker/templates/subtask.md
+
+All 3 ticket(s) passed validation.
+[exit 0]
+
+$ python3 -I ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/source-context/ste-measure.py skills/parley-design/SKILL.md skills/parley-design-check/SKILL.md skills/parley-tracker/SKILL.md skills/parley-tracker/templates/*.md skills/parley-worktrees/SKILL.md skills/parley-bidding/SKILL.md skills/parley-bidding/assets/templates/*.md
+file                                                        sent  >20w  >25w  %>25  max par>6 emdash  semi  pass ing/100w
+skills/parley-design/SKILL.md                                 83     0     0     0   19     0      0     0     0      1.9
+skills/parley-design-check/SKILL.md                          231     0     0     0   19     0      0     0     2      2.1
+skills/parley-tracker/SKILL.md                               210     0     0     0   20     0      3     0     0      0.9
+skills/parley-tracker/templates/epic.md                       43     2     0     0   23     0      4     0     0      1.5
+skills/parley-tracker/templates/story.md                      52     3     0     0   23     0      3     0     1      1.8
+skills/parley-tracker/templates/subtask.md                    48     1     0     0   22     0      3     0     1      3.0
+skills/parley-worktrees/SKILL.md                             192     0     0     0   18     0      0     0     4      1.7
+skills/parley-bidding/SKILL.md                               166     1     0     0   24     0      7    12     1      1.4
+skills/parley-bidding/assets/templates/bid-book.md            16     0     0     0    7     0      0     0     0      2.4
+lls/parley-bidding/assets/templates/qualification-brief.md    12     0     0     0   15     0      0     0     0      1.7
+[exit 0]
+
+$ node --test --test-concurrency=1 test/ste100.test.js 2>&1 | tail -9
+✔ bidding uses a neutral trigger and worktrees uses the package version (0.189542ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.747958
+[exit 0]
+
+$ node --test --test-concurrency=2 2>&1 | grep -E '^ℹ (tests|pass|fail|cancelled|skipped)'
+ℹ tests 406
+ℹ pass 406
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+[exit 0]
+
+$ npm run -s test:python 2>&1 | tail -8
+  test_adapter_validate.py: 4 tests OK
+  test_bid_state.py: 20 tests OK
+  test_end_to_end.py: 2 tests OK
+  test_init_workspace.py: 3 tests OK
+  test_linters.py: 15 tests OK
+  test_manifest.py: 3 tests OK
+  test_skill_structure.py: 7 tests OK
+python 3.15: 54 tests OK across 7 files
+[exit 0]
+
+$ npm run -s manifest:check 2>&1
+parley-bidding: ok (47 files, sha256:e7717985b682360ebb598e1b45be0a40626725c1d88e4a07e1a351488f5c4dce)
+parley-deck: ok (11 files, sha256:d54558dc7fca11022543b91dc7943fa39ecd15e092c2ace8c303425e489e9192)
+parley-design: ok (4 files, sha256:02300f859de29f9b381ec9eb2c56855b9f1b9256b71996ccc32f084add8bce13)
+parley-design-check: ok (126 files, sha256:9ecbb31d576a9033f9a35f4a77d749d2a29bb5e269e83a431a3ae7569299d688)
+parley-tracker: ok (8 files, sha256:480774e8e45527f8ffc5beaebeddfbb1df03fc45e9277c5a28833a1557785685)
+parley-worktrees: ok (1 files, sha256:9182aaae19b16e5722f5f285198d29520cd21e5d27956f87206391d1d480dd13)
+[exit 0]
+
+$ find skills/parley-bidding -name __pycache__ -o -name '*.pyc' | wc -l
+       0
+[exit 0]
+
+$ python3 -I ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/tools/map-check.py . 47f0215 HEAD ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/rule-maps
+bid-book.md: path=skills/parley-bidding/assets/templates/bid-book.md rows=71 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+bidding.md: path=skills/parley-bidding/SKILL.md rows=193 unparsed=0 base-mismatch=0 cand-mismatch=157 rows-without-base=25 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=57 identical-lines-uncovered=0/51
+deck.md: path=skills/parley-deck/SKILL.md rows=244 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=7 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=24/24
+design-check.md: path=skills/parley-design-check/SKILL.md rows=379 unparsed=0 base-mismatch=0 cand-mismatch=222 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=39 identical-lines-uncovered=0/45
+design.md: path=skills/parley-design/SKILL.md rows=113 unparsed=0 base-mismatch=0 cand-mismatch=91 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=27 identical-lines-uncovered=0/16
+qualification-brief.md: path=skills/parley-bidding/assets/templates/qualification-brief.md rows=30 unparsed=0 base-mismatch=0 cand-mismatch=5 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=5 identical-lines-uncovered=0/0
+tracker-epic.md: path=skills/parley-tracker/templates/epic.md rows=78 unparsed=0 base-mismatch=0 cand-mismatch=34 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=6 identical-lines-uncovered=0/16
+tracker-story.md: path=skills/parley-tracker/templates/story.md rows=88 unparsed=0 base-mismatch=0 cand-mismatch=41 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=7 identical-lines-uncovered=0/14
+tracker-subtask.md: path=skills/parley-tracker/templates/subtask.md rows=79 unparsed=0 base-mismatch=0 cand-mismatch=43 rows-without-base=0 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=12 identical-lines-uncovered=0/15
+tracker.md: path=skills/parley-tracker/SKILL.md rows=322 unparsed=0 base-mismatch=0 cand-mismatch=50 rows-without-base=20 rows-without-cand=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=12 identical-lines-uncovered=0/14
+worktrees.md: path=skills/parley-worktrees/SKILL.md rows=387 unparsed=0 base-mismatch=0 cand-mismatch=153 rows-without-base=18 rows-without-cand=1 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=21 identical-lines-uncovered=0/97
+TOTAL integrity problems (mismatches + unparsed + uncovered changed lines): 982
+[exit 1]
+```
+
+</details>
+
+### Files for the facilitator
+
+Record the skill files first. Use this commit message.
+
+```text
+[codex-1] addon-skills-ste100-alignment: Restore restrictions from the base skills and templates
+```
+
+```text
+skills/parley-bidding/SKILL.md
+skills/parley-bidding/assets/templates/qualification-brief.md
+skills/parley-bidding/parley-addon.json
+skills/parley-design-check/SKILL.md
+skills/parley-design-check/parley-addon.json
+skills/parley-design/SKILL.md
+skills/parley-design/parley-addon.json
+skills/parley-tracker/SKILL.md
+skills/parley-tracker/parley-addon.json
+skills/parley-tracker/templates/epic.md
+skills/parley-tracker/templates/story.md
+skills/parley-tracker/templates/subtask.md
+skills/parley-worktrees/SKILL.md
+skills/parley-worktrees/parley-addon.json
+```
+
+Record the deck files with this final commit message.
+
+```text
+[codex-1] addon-skills-ste100-alignment: IMPLEMENTATION.md fix-up cycle 1 — ready for re-review
+```
+
+```text
+parley-deck/ideas/addon-skills-ste100-alignment/IMPLEMENTATION.md
+parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/bid-book.md
+parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/bidding.md
+parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/deck.md
+parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/design-check.md
+parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/design.md
+parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/qualification-brief.md
+parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/tracker-epic.md
+parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/tracker-story.md
+parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/tracker-subtask.md
+parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/tracker.md
+parley-deck/ideas/addon-skills-ste100-alignment/rule-maps/worktrees.md
+```
