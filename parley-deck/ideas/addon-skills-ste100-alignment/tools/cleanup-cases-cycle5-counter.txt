@@ -1,0 +1,45 @@
+# cleanup-cases.py on a temporary copy: span 1 of the cycle 5 second draft, quick reference without the remote deletion (blob 19e288f1909ad58196ceac8bc89950b7fa8518e5)
+git version 2.56.1
+
+=== span section (L243-L253) ===
+    git -C "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-impl-<agent-id>" status --short
+    git worktree list
+    
+    git worktree remove "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-impl-<agent-id>"
+    
+    # Confirm that integration/<slug> contains the feature branch tip before either deletion.
+    # Proceed only after exit 0. On a non-zero exit, stop and keep both branches.
+    git merge-base --is-ancestor feature/<slug>/<agent-id> integration/<slug> \
+      && git -C "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-integration" \
+        branch -d feature/<slug>/<agent-id> \
+      && git push origin --delete feature/<slug>/<agent-id>
+merged   upstream    script   exit=0              local=deleted remote=deleted no-loss
+merged   upstream    stepwise exit=0,0,0,0        local=deleted remote=deleted no-loss
+merged   no-upstream script   exit=0              local=deleted remote=deleted no-loss
+merged   no-upstream stepwise exit=0,0,0,0        local=deleted remote=deleted no-loss
+unmerged upstream    script   exit=1              local=kept    remote=kept    no-loss
+unmerged upstream    stepwise exit=0,0,0,1        local=kept    remote=kept    no-loss
+unmerged no-upstream script   exit=1              local=kept    remote=kept    no-loss
+unmerged no-upstream stepwise exit=0,0,0,1        local=kept    remote=kept    no-loss
+ahead    upstream    script   exit=0              local=deleted remote=deleted UNMERGED-COMMITS-LOST
+ahead    upstream    stepwise exit=0,0,0,0        local=deleted remote=deleted UNMERGED-COMMITS-LOST
+
+=== span quick (L420-L422) ===
+    git worktree remove ../worktrees/<slug>-impl-<agent-id>
+    git merge-base --is-ancestor feature/<slug>/<agent-id> integration/<slug> \
+      && git -C ../worktrees/<slug>-integration branch -d feature/<slug>/<agent-id>   # -d checks upstream when set; -D only after merge verified
+merged   upstream    script   exit=0              local=deleted remote=kept    no-loss
+merged   upstream    stepwise exit=0,0            local=deleted remote=kept    no-loss
+merged   no-upstream script   exit=0              local=deleted remote=kept    no-loss
+merged   no-upstream stepwise exit=0,0            local=deleted remote=kept    no-loss
+unmerged upstream    script   exit=1              local=kept    remote=kept    no-loss
+unmerged upstream    stepwise exit=0,1            local=kept    remote=kept    no-loss
+unmerged no-upstream script   exit=1              local=kept    remote=kept    no-loss
+unmerged no-upstream stepwise exit=0,1            local=kept    remote=kept    no-loss
+ahead    upstream    script   exit=0              local=deleted remote=kept    no-loss
+ahead    upstream    stepwise exit=0,0            local=deleted remote=kept    no-loss
+
+runs that lost commits that are not merged: 2
+UNMERGED-COMMITS-LOST: after the run, no branch ref in this repository or on the remote points to a commit
+  that integration/<slug> does not contain. In the 'ahead' case, the clone that pushed the commit still has it.
+one-ref-deleted: the branch is not merged and one of its two refs is gone; the other ref keeps the commits.

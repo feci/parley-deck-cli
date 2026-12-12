@@ -115,6 +115,17 @@ cycle 5 consensus if the guard stays a comment or becomes part of the command.
     does not change them.
 - The facilitator changes the frontmatter of `00-prompt.md` after hermes-1 completes its current step.
 
+## Membership record after the owner ruling (2026-12-12)
+
+- `00-prompt.md` now has `participants: [hermes-1, claude-1]`, `implementer: claude-1`, the line
+  `implementer_reassigned:` and the marker `excluded:` for codex-1.
+- Tool limit: this idea ran by hand, so the CLI has no membership history for it. `parley status` then reads the
+  closed Phase 3 `consensus.md` as `malformed` ("unknown participant codex-1"), because it takes the known
+  signers from the current `participants:` line. The Phase 3 signoff of codex-1 is valid: codex-1 was a
+  participant when it signed. `parley consensus status --review` reads the review consensus correctly.
+- The facilitator added `tools/cleanup-cases.py`. It copies the cleanup commands from the skill file and runs
+  them in temporary repositories. It reports which refs stay. It gives no verdict on the text.
+
 ## Review record
 
 | Round | Skill commit | Findings | Mechanical tool added by the facilitator after the round |

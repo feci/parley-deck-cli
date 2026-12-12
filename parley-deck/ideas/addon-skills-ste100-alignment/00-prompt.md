@@ -4,10 +4,12 @@ author: user
 created: 2026-12-11
 track: deliberation
 facilitator: claude-1
-participants: [codex-1, hermes-1]
-implementer: codex-1
+participants: [hermes-1, claude-1]
+implementer: claude-1
+implementer_reassigned: codex-1 to claude-1 — provider safety stop of codex-1, owner ruling — confirmed 2026-12-12
+excluded: [codex-1 — provider safety stop of codex-1, owner ruling — confirmed 2026-12-12]
 roles:
-  codex-1: implementer; byte budgets, tests and integrity manifests
+  claude-1: implementer from fix-up cycle 5 (owner ruling of 2026-12-12); no review of its own work
   hermes-1: independent reviewer; STE100 rules and the rule-loss check
 require_model_diversity: true
 checks: cd ../addons-ste100-skill && npm test
