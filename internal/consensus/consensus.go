@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -19,9 +18,9 @@ import (
 )
 
 const (
-	StatusAccept       = "✅ ACCEPT"
-	StatusReservations = "🟡 ACCEPT-WITH-RESERVATIONS"
-	StatusBlock        = "❌ BLOCK"
+	StatusAccept       = protocol.StatusAccept
+	StatusReservations = protocol.StatusReservations
+	StatusBlock        = protocol.StatusBlock
 
 	TriageReady     = "ready"
 	TriageReserved  = "reserved"
@@ -72,20 +71,9 @@ type Summary struct {
 	Scaffolded bool `json:"scaffolded,omitempty"`
 }
 
-type Signoff struct {
-	Agent           string `json:"agent"`
-	Date            string `json:"date"`
-	Status          string `json:"status"`
-	Notes           string `json:"notes,omitempty"`
-	CounterProposal string `json:"counter_proposal,omitempty"`
-	Line            int    `json:"line"`
-}
+type Signoff = protocol.Signoff
 
-type document struct {
-	Path     string
-	Raw      string
-	Signoffs []Signoff
-}
+type document = protocol.SignoffDocument
 
 type schema struct {
 	review bool
@@ -93,8 +81,6 @@ type schema struct {
 }
 
 var appendMu sync.Mutex
-
-var signoffHeader = regexp.MustCompile(`^### Signoff:\s*([A-Za-z0-9._-]+)\s+(?:—|-)\s+(\d{4}-\d{2}-\d{2})\s*$`)
 
 func Status(root, ideaSlug string, review bool) (Summary, error) {
 	idea, err := findIdea(root, ideaSlug)
@@ -521,20 +507,7 @@ func Reopen(root, ideaSlug string, opts ReopenOptions) (string, error) {
 }
 
 func CanonicalStatus(raw string) (string, error) {
-	value := strings.TrimSpace(raw)
-	if before, _, ok := strings.Cut(value, "("); ok {
-		value = strings.TrimSpace(before)
-	}
-	switch strings.ToLower(value) {
-	case "accept", strings.ToLower(StatusAccept):
-		return StatusAccept, nil
-	case "reserve", "reservations", "accept-with-reservations", strings.ToLower(StatusReservations):
-		return StatusReservations, nil
-	case "block", strings.ToLower(StatusBlock):
-		return StatusBlock, nil
-	default:
-		return "", fmt.Errorf("unknown signoff status %q", raw)
-	}
+	return protocol.CanonicalStatus(raw)
 }
 
 func schemaFor(review bool) schema {
@@ -571,62 +544,7 @@ func parseDocument(path string) (document, error) {
 	if err != nil {
 		return document{}, err
 	}
-	lines := strings.Split(string(data), "\n")
-	doc := document{Path: path, Raw: string(data)}
-	// Signoffs count only from the `## Signoffs` heading onward.
-	//
-	// The parser used to scan every line with no idea which section it was in, so a
-	// `### Signoff:` block quoted as an example under an earlier section counted as real
-	// append-only approval and could carry the consensus gate on its own (audit finding
-	// codex-1/F20).
-	//
-	// A stricter "must be inside the Signoffs section" rule was measured and rejected: 32 of this
-	// deck's 405 signoffs legitimately sit under later headings such as
-	// "Cycle 2 (review/round-02 → complete)". Position is the property that separates the two —
-	// measured across every consensus.md and review/consensus.md in the deck, 405 of 405 real
-	// signoffs appear at or after the heading and none before it.
-	signoffsFrom := len(lines)
-	for i, line := range lines {
-		if rest, ok := strings.CutPrefix(strings.TrimSpace(line), "## "); ok {
-			if strings.HasPrefix(strings.ToLower(strings.TrimSpace(rest)), "signoff") {
-				signoffsFrom = i
-				break
-			}
-		}
-	}
-	for i := 0; i < len(lines); i++ {
-		if i < signoffsFrom {
-			continue
-		}
-		match := signoffHeader.FindStringSubmatch(strings.TrimSpace(lines[i]))
-		if len(match) != 3 {
-			continue
-		}
-		signoff := Signoff{Agent: match[1], Date: match[2], Line: i + 1}
-		for j := i + 1; j < len(lines); j++ {
-			line := strings.TrimSpace(lines[j])
-			if signoffHeader.MatchString(line) {
-				break
-			}
-			if value, ok := strings.CutPrefix(line, "Status:"); ok {
-				signoff.Status = strings.TrimSpace(value)
-				continue
-			}
-			if value, ok := strings.CutPrefix(line, "Notes:"); ok {
-				signoff.Notes = strings.TrimSpace(value)
-				continue
-			}
-			if strings.HasPrefix(line, "Counter-proposal") {
-				_, value, ok := strings.Cut(line, ":")
-				if ok {
-					signoff.CounterProposal = strings.TrimSpace(value)
-				}
-				continue
-			}
-		}
-		doc.Signoffs = append(doc.Signoffs, signoff)
-	}
-	return doc, nil
+	return protocol.ParseSignoffDocument(path, string(data)), nil
 }
 
 // validateDocument keeps its signature for callers that await exactly the participants they list.
