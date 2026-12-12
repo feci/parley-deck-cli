@@ -26,3 +26,24 @@ If the provider stops codex-1 again, the facilitator does not repeat the request
 
 The agents run one after the other in one worktree. To keep round 01 independent, the facilitator moves the first round-01 file to a staging directory
 outside the worktree before the second agent starts. It puts the file back after the second agent finishes and compares the SHA-256 values.
+
+## Round 01 record (2026-12-12)
+
+| Agent | File | Run | Result |
+| --- | --- | --- | --- |
+| codex-1 | `round-01/codex-1.md` (SHA-256 `0eed2cc7…ff4efa6`) | exit 0, no provider stop | wrote the file |
+| hermes-1 | `round-01/hermes-1.md` | exit 0 | wrote the file |
+
+- The codex-1 log has two lines "blocked by our safety systems". `PRIMARY` They are at log lines 4134 and 4135, inside the output of a file that codex-1 read (a quoted log of the first idea). They are not a new provider stop.
+- Independence: the codex-1 file was in `runs-handoff/excluded-known-signer-2026-12-12/staging-round-01/` while hermes-1 ran. The SHA-256 after the return equals the SHA-256 before the move.
+- The facilitator waited before the hermes-1 run, because the one-minute load average of the host was 19.66. Spotlight and Outlook caused it.
+- Codex-1 found one count in `source-context/evidence.md` that was not exact. Section 7 of that file has the correction.
+
+Round 02 runs in sequence: codex-1 first, then hermes-1. Hermes-1 also reads the round-02 file of codex-1.
+Reason: one agent runs at a time on this host, and a sequential round prevents crossed positions (an earlier idea, `windows-portability`, showed that effect in a concurrent round).
+
+Facilitator questions for round 02 (questions, not positions):
+
+1. The two round-01 files recommend an immutable membership record with owner authority. They differ in the store: a new `membership-history/` record (codex-1), or the existing `quota-kickoff.json` and `quota-history/` with a manual mode and two CLI commands (hermes-1). Which is the smallest change that satisfies each constraint of `00-prompt.md`?
+2. The two files say that the Phase 3 `consensus.md` of the first idea then reads `partial` (claude-1 did not sign). Is `partial` the correct reading of the protocol for a participant that joined after the close of Phase 3? If it is, what does the first idea need, if anything?
+3. The owner answers the facilitator in chat. The deck has a convention for such answers: an inbox file `user-to-<agent>_<idea>_<topic>.md` with `from: user`, that says "Relayed by the owner's Claude Code session" and quotes the answer verbatim. Is that file sufficient as the authority record? Who writes it and when?

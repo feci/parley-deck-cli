@@ -121,3 +121,10 @@ excluded: [codex-1 — provider safety stop of codex-1, owner ruling — confirm
 - Claude-1 did not check how a BLOCK signoff of a known signer that is not required changes the triage.
 - Claude-1 did not test an idea that has a real `quota-kickoff.json`. The live deck has none.
 - Claude-1 did not run the full Go test suite on this machine.
+
+## 7. Correction (2026-12-12, after round 01)
+
+`SELF-CORRECTION` Section 4 says "111 idea directories" at commit `bef2f57`. That is not exact. Codex-1 found this in round 01.
+`PRIMARY` `git ls-tree -d --name-only bef2f57:parley-deck/ideas | wc -l` gives 110. `ls -d parley-deck/ideas/*/ | wc -l` in this worktree gives 111, because it includes `excluded-known-signer`.
+The other statements of section 4 do not change: zero of those directories have `quota-kickoff.json` or `quota-history/`.
+The text of section 4 stays as it is, because the participants read it in round 01.
