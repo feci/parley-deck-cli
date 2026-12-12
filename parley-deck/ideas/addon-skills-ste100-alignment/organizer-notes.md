@@ -149,3 +149,26 @@ Claude-1 checked the three points against the primary sources and accepted them.
 Hermes-1 and claude-1 signed `ACCEPT` on the second draft. `parley consensus status --review` reports `ready`.
 The archive of the first draft is `review/consensus-cycle-06-draft-1-blocked.md`.
 Claude-1 then set `status: complete` in `IMPLEMENTATION.md`. The release of 2.22.0 follows. Hermes-1 verifies each channel.
+
+## Deck record pull request: one CLI test fails (2026-12-12)
+
+The deck record of this idea is on branch `addons-ste100` of `feci/parley-deck-cli` (pull request 89). It is not merged.
+`PRIMARY` CI run 48988279509 fails on macOS and Ubuntu with one test: `TestLiveDeckConsensusCorpusMalformedNotAboveBase` (`internal/consensus/consensus_gate_regression_test.go`).
+The test reads each `consensus.md` of the live deck. It permits nine files with the triage `malformed`. This idea adds a tenth: `line 500: unknown participant codex-1`.
+The cause is the membership limit that the closing review consensus records as a deferred follow-up.
+After the owner ruling, `participants:` is `[hermes-1, claude-1]`. The idea ran by hand, so it has no membership history. Then the CLI does not know the signer codex-1 of the closed Phase 3 consensus.
+The Windows job also fails. That job is experimental and it also failed before this branch.
+
+`PRIMARY` Claude-1 tested the other participant lists in a temporary copy of the idea under `/tmp`. It removed the copy.
+
+| `participants:` | Phase 3 `consensus.md` | `review/consensus.md` |
+| --- | --- | --- |
+| `[hermes-1, claude-1]` (now, after the owner ruling) | `malformed` (codex-1 is not known) | `ready` |
+| `[claude-1, codex-1, hermes-1]` | `partial` (claude-1 did not sign) | `partial` (codex-1 did not sign) |
+
+The original list was `[codex-1, hermes-1]`. With it, the CLI does not know the signer claude-1 of the review consensus.
+No list gives the correct result for the two files. `COOPERATION.md` says that an excluded participant stays a known signer through membership history, and that required signers follow the current `participants:`.
+Thus the list of this idea agrees with the protocol, and the CLI has no history for an idea that runs by hand.
+
+Claude-1 did not merge the pull request, did not change the test, and did not change the list. The skill release does not depend on this pull request.
+The decision on the pull request is an owner decision. The inbox has the question.
