@@ -215,3 +215,17 @@ The three reserved items are in the signoff notes of hermes-1 and in `round-05/h
 
 Phase 4: the author is `user` and the idea designates codex-1 as the implementer. The protocol prefers a drafter that is not the designee. Hermes-1 drafts `FINAL.md`.
 The facilitator closes the idea with `parley consensus finalize`, which validates `FINAL.md` before it sets `status: final`.
+
+## Phase 4 record: FINAL.md and close of the design (2026-12-12)
+
+`PRIMARY` Hermes-1 wrote `FINAL.md` (918 lines). The run ended with exit code 0 and no budget error.
+`PRIMARY` The facilitator compared the specification text of `consensus.md` (from `## Agreed decisions` to `## Comparison & blind spots`, 608 text lines) with `FINAL.md` by script, after removal of the review markers and with the two token renames below.
+607 lines are in `FINAL.md`. The one line that is not there is the sentence "This section defines the complete v1 specification for implementation."
+`PRIMARY` The ten `manual membership: …` error texts of the consensus are the same ten in `FINAL.md`. The three owner answers are in `FINAL.md` verbatim.
+This is a mechanical comparison. It is not a verdict on the design.
+
+Hermes-1 reports these differences from the consensus: the Phase 4 section order; removal of the 41 review markers; the token `<slug>` written as `<idea-slug>` and the token `<agent>` written as `<agent_id>`, because `protocol.ValidateFinal` rejects those two literal tokens as scaffold placeholders; its three reserved items added as open items 8 to 10; and the Phase 4 sections added.
+
+`PRIMARY` `parley consensus finalize --dir . --by hermes-1 excluded-known-signer` printed `Finalized consensus and closed the idea using parley-deck/ideas/excluded-known-signer/FINAL.md` with exit code 0 and set `status: final`.
+
+Phase 5 starts. Codex-1 implements on the branch `excluded-known-signer` in this worktree.
