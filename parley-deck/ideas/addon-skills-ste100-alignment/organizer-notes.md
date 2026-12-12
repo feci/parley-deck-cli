@@ -172,3 +172,13 @@ Thus the list of this idea agrees with the protocol, and the CLI has no history 
 
 Claude-1 did not merge the pull request, did not change the test, and did not change the list. The skill release does not depend on this pull request.
 The decision on the pull request is an owner decision. The inbox has the question.
+
+## Owner ruling on the deck record pull request (2026-12-12)
+
+Claude-1 asked the owner how to resolve the failing test on pull request 89.
+
+> The owner answered: "Oprava v CLI (Recommended)". Translation: "Fix in the CLI (recommended)."
+
+The text of that option was: pull request 89 stays open. Claude-1 starts a new Parley idea on the CLI, so that an excluded participant stays a known signer in an idea that runs by hand. Claude-1 merges the pull request after the release of that fix. The record of this idea stays in agreement with the protocol.
+
+Thus the participant list of this idea does not change, and the test does not change in this idea. The new idea has its own record.
