@@ -136,5 +136,16 @@ cycle 5 consensus if the guard stays a comment or becomes part of the command.
 | 04 | `210bfc5` | 2 NIT | `tools/modal-screen.py`, fragment-quote check in `map-check.py` |
 | 05 | `6bbf452` | none | none |
 | 06 | `6bbf452` | 1 MAJOR, 1 MINOR (defect from base 2.21.0, owner ruling) | none (one manual test, recorded above) |
+| 07 | `6cdc6ed` | none (two advisory notes) | `tools/cleanup-cases.py`, `tools/screen-quotes-check.py` (added before the round, in cycle 5) |
 
 The tools give mechanical evidence. They give no verdict on meaning. The facilitator has no vote.
+
+## Close of the review (cycle 6)
+
+Hermes-1 made review round 07 at skill commit `6cdc6ed` and reported zero findings.
+Claude-1 drafted the closing review consensus as the implementer. Phase 7 lets each participant draft it.
+Hermes-1 signed `BLOCK` on the first draft: one table row and one description of CLI output were not exact, and one limit was missing.
+Claude-1 checked the three points against the primary sources and accepted them. A script copied the corrected text from the counter-proposal.
+Hermes-1 and claude-1 signed `ACCEPT` on the second draft. `parley consensus status --review` reports `ready`.
+The archive of the first draft is `review/consensus-cycle-06-draft-1-blocked.md`.
+Claude-1 then set `status: complete` in `IMPLEMENTATION.md`. The release of 2.22.0 follows. Hermes-1 verifies each channel.
