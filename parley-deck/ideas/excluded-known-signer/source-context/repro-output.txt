@@ -1,0 +1,46 @@
+binary: parley 1.57.0
+source commit: 7231049e6ce59f43075d3ef546450b41a925bd19
+
+== participants: [hermes-1, claude-1]
+-- parley consensus status (Phase 3 consensus.md)
+Consensus: malformed
+Missing signoffs: claude-1
+Errors:
+  line 500: unknown participant codex-1
+Signoffs:
+  hermes-1   ✅ ACCEPT — Drafted from the converged round-02 positions of `codex-1` and `hermes-1`. Verified all exact quoted texts, byte budgets, hashes, test s
+  codex-1    ✅ ACCEPT — I accept the decisions as implementer. The exact insertions match the round files. I measured 19,966 bytes for the proposed core file. T
+-- parley consensus status --review (review/consensus.md)
+Review consensus: ready
+Signoffs:
+  hermes-1   ✅ ACCEPT — PRIMARY: Checked review/consensus.md (cycle 6, draft 2, deck commit f80a91e90922bc0f74720ee3c9b69d62de0f2e77) against review/consensus-c
+  claude-1   ✅ ACCEPT — I sign as the implementer and the drafter (owner ruling of 2026-12-12). I give no verdict on my own work: the result in this file is the
+
+== participants: [claude-1, codex-1, hermes-1]
+-- parley consensus status (Phase 3 consensus.md)
+Consensus: partial
+Missing signoffs: claude-1
+Signoffs:
+  hermes-1   ✅ ACCEPT — Drafted from the converged round-02 positions of `codex-1` and `hermes-1`. Verified all exact quoted texts, byte budgets, hashes, test s
+  codex-1    ✅ ACCEPT — I accept the decisions as implementer. The exact insertions match the round files. I measured 19,966 bytes for the proposed core file. T
+-- parley consensus status --review (review/consensus.md)
+Review consensus: partial
+Missing signoffs: codex-1
+Signoffs:
+  hermes-1   ✅ ACCEPT — PRIMARY: Checked review/consensus.md (cycle 6, draft 2, deck commit f80a91e90922bc0f74720ee3c9b69d62de0f2e77) against review/consensus-c
+  claude-1   ✅ ACCEPT — I sign as the implementer and the drafter (owner ruling of 2026-12-12). I give no verdict on my own work: the result in this file is the
+
+== participants: [codex-1, hermes-1]
+-- parley consensus status (Phase 3 consensus.md)
+Consensus: ready
+Signoffs:
+  hermes-1   ✅ ACCEPT — Drafted from the converged round-02 positions of `codex-1` and `hermes-1`. Verified all exact quoted texts, byte budgets, hashes, test s
+  codex-1    ✅ ACCEPT — I accept the decisions as implementer. The exact insertions match the round files. I measured 19,966 bytes for the proposed core file. T
+-- parley consensus status --review (review/consensus.md)
+Review consensus: malformed
+Missing signoffs: codex-1
+Errors:
+  line 133: unknown participant claude-1
+Signoffs:
+  hermes-1   ✅ ACCEPT — PRIMARY: Checked review/consensus.md (cycle 6, draft 2, deck commit f80a91e90922bc0f74720ee3c9b69d62de0f2e77) against review/consensus-c
+  claude-1   ✅ ACCEPT — I sign as the implementer and the drafter (owner ruling of 2026-12-12). I give no verdict on my own work: the result in this file is the
