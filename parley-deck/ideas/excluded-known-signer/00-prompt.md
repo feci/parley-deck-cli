@@ -11,7 +11,7 @@ roles:
   hermes-1: independent reviewer; quorum integrity and refutation of the design
 require_model_diversity: true
 checks: go build ./... && go vet ./internal/consensus/... ./internal/protocol/... ./internal/quota/... && go test ./internal/consensus/... ./internal/protocol/... ./internal/quota/... -count=1 -p 2
-status: round-05
+status: final
 ---
 
 ## Problem / idea
