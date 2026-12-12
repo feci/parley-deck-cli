@@ -169,3 +169,22 @@ Round 05, two agent runs in sequence:
 2. Hermes-1 writes `round-05/hermes-1.md` with its own check of each of the six parts, and signs draft 3.
 
 If a third `BLOCK` occurs, the facilitator returns to the owner. No round 06 opens without an owner ruling.
+
+## Round 05 record: hermes-1 stopped before its signoff (2026-12-12)
+
+| Agent | Action | Result | Commit |
+| --- | --- | --- | --- |
+| codex-1 | wrote `round-05/codex-1.md` (ten numbered parts: six from its block, four new) | exit code 0 | `aed205f` |
+| codex-1 | wrote consensus draft 3 (977 lines, 41 marks for hermes-1) and signed | `ACCEPT` | `f256705` |
+| hermes-1 | wrote `round-05/hermes-1.md` | accepts the ten parts; states that it will sign `RESERVE` with three rules for the implementer | this commit series |
+| hermes-1 | signoff | not filed | none |
+
+`PRIMARY` The log `round-05-hermes-1.log` ends with `Provider said: HTTP 422: Budget has been exceeded! Key=tf (key fragment removed) Current cost: 200.0659179100002, Max budget: 200.0` and `This turn did not complete.`
+`PRIMARY` A read-only query of the gateway gave for the key with alias `tf`: spend `200.0659179100002`, `max_budget` `200.0`, `budget_duration` `30d`, `budget_reset_at` `2027-01-01T00:00:00Z`.
+`PRIMARY` `parley consensus status --dir . excluded-known-signer` gives `Consensus: partial`, `Missing signoffs: hermes-1`.
+
+The facilitator did not start hermes-1 again and did not change the roster, the model, the key, or the budget.
+The idea has no recorded quota policy, and a gateway budget stop gives no automatic dropout under section 9.0. The owner decides.
+The facilitator filed `parley-deck/inbox/claude-1-to-user_excluded-known-signer_hermes-budget.md` and paused the idea.
+
+The owner's answer for round 05 is quoted in both round-05 files. The escalation `claude-1-to-user_excluded-known-signer_round-limit.md` moved to `parley-deck/inbox/archived/`.
