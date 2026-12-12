@@ -234,3 +234,15 @@ Phase 5 starts. Codex-1 implements on the branch `excluded-known-signer` in this
 
 The owner wrote in the chat: "ked to mas hotove, tak do deployni cez vsetky kanaly". The relay is `parley-deck/inbox/user-to-claude-1_excluded-known-signer_release-approval.md`.
 The facilitator reads it as the release approval that `FINAL.md` requires, valid after the idea is complete. The gates that only the owner can pass stay: npm, `parley protocol publish`, and the held CLI package for WinGet.
+
+## Phase 5, run 1: codex-1 stopped with a question on veto identity (2026-12-13)
+
+`PRIMARY` The run of codex-1 ended with exit code 0 and no provider stop. `IMPLEMENTATION.md` has `status: blocked`. One of six checklist items is done (the shared signoff parser).
+`PRIMARY` Codex-1 filed `parley-deck/inbox/codex-1-to-user_excluded-known-signer_veto-identity.md` (`blocking: yes`). The facilitator recorded the three handoff commits unchanged.
+
+The question: a signer leaves, returns with valid authority, files a `BLOCK` with identical bytes in the same decision, and leaves again. The two filings get the same obligation ID. `FINAL.md` refuses a second disposition with the same ID, and it does not let the second veto use the first disposition.
+Codex-1 gives two options and recommends option 1 (a new ID for a later distinct filing, derived from its filing evidence).
+
+Reading of the facilitator, not a verdict: `FINAL.md` as written gives a third path. The second veto stays open and has no disposition in version 1. That result fails closed, and it leaves the idea blocked in that case.
+The question is about the exact design, and the first idea does not have this case. Under section 4 the participants try to resolve such a question before the owner decides.
+The facilitator asks hermes-1 for its position. If the two participants agree, codex-1 can withdraw the escalation, record the rule as a deviation from `FINAL.md`, and continue. If they do not agree, the facilitator asks the owner.
