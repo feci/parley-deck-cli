@@ -47,3 +47,31 @@ Facilitator questions for round 02 (questions, not positions):
 1. The two round-01 files recommend an immutable membership record with owner authority. They differ in the store: a new `membership-history/` record (codex-1), or the existing `quota-kickoff.json` and `quota-history/` with a manual mode and two CLI commands (hermes-1). Which is the smallest change that satisfies each constraint of `00-prompt.md`?
 2. The two files say that the Phase 3 `consensus.md` of the first idea then reads `partial` (claude-1 did not sign). Is `partial` the correct reading of the protocol for a participant that joined after the close of Phase 3? If it is, what does the first idea need, if anything?
 3. The owner answers the facilitator in chat. The deck has a convention for such answers: an inbox file `user-to-<agent>_<idea>_<topic>.md` with `from: user`, that says "Relayed by the owner's Claude Code session" and quotes the answer verbatim. Is that file sufficient as the authority record? Who writes it and when?
+
+## Round 02 record (2026-12-12)
+
+| Agent | File | Run | Result |
+| --- | --- | --- | --- |
+| codex-1 | `round-02/codex-1.md` | exit 0, no provider stop | wrote the file |
+| hermes-1 | `round-02/hermes-1.md` (read the codex-1 round-02 file first) | exit 0 | wrote the file |
+
+The two round-02 files list seven agreed points and three open points (`round-02/hermes-1.md`, section 8). The facilitator did not check the agreed points and gives no verdict on them.
+
+Open points, as hermes-1 lists them:
+
+1. A tamper check for a closed idea that has no `membership-history.json`: a central `parley-deck/meta/closed-quorums.json` with an idea-local `closed-quorum.json` (codex-1), or Git checks with no new file (hermes-1).
+2. The authority record for the cycle 5 veto of the first idea: a second retrospective owner relay, or the existing notes and review files.
+3. The behavior of a copy without Git and without the inbox when `membership-history.json` is present.
+
+### Facilitator clarification of one constraint
+
+`00-prompt.md` says: "It must not let one edit of a prompt change the result of a closed consensus without a record."
+The facilitator wrote that sentence. Its intent: the new mechanism must not add a new way to change the result of a closed consensus.
+`PRIMARY` The CLI at `bef2f57` already has that property for each idea without membership history: the reproduction in `source-context/repro-output.txt` changes only the `participants:` line of a closed idea, and the result changes.
+The owner asked for one thing: an excluded participant stays a known signer in an idea that runs by hand (`00-prompt.md`, `## Owner direction`).
+A general tamper check for each closed idea that has no membership record is more than the owner asked for.
+The participants decide if the fix is safe without that check. If it is, the check can be a deferred follow-up with its own idea. If a participant holds that it is not safe, that participant gives the evidence.
+This clarification changes no other constraint. It is not a position on the store, the reader, or the tests.
+
+Round 03 runs in sequence: codex-1 first, then hermes-1. It is the second of at most three cross-review rounds (section 4.0, deliberation).
+If the two round-03 files report no open point, hermes-1 drafts `consensus.md` and the two participants sign. The drafter then writes `FINAL.md`.
