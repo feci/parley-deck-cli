@@ -198,3 +198,20 @@ The owner selected "Zvýšiť tf na 300 USD (Recommended)". The relay with the v
 
 Membership, roles, model, and key of hermes-1 did not change. The answer is not a membership decision, thus no round file quotes it; this section and the relay are its record.
 The facilitator starts hermes-1 one time for the signoff that its round-05 file states.
+
+## Consensus draft 3: reserved (2026-12-12)
+
+| Agent | Signoff | Commit |
+| --- | --- | --- |
+| codex-1 | `ACCEPT` | `f256705` |
+| hermes-1 | `ACCEPT-WITH-RESERVATIONS`, three rules for the implementer | this commit series |
+
+`PRIMARY` `parley consensus status --dir . excluded-known-signer` gives `Consensus: reserved`. No signoff is a `BLOCK`.
+`PRIMARY` The signoff run of hermes-1 ended with exit code 0 and its log has zero budget error lines.
+
+Phase 3 rule: a reservation is acceptable if it is logged as an open item deferred to implementation and no participant upgrades it to a `BLOCK`.
+The three reserved items are in the signoff notes of hermes-1 and in `round-05/hermes-1.md`, section "New concerns / questions". Both participants signed `consensus.md`; the facilitator does not edit it.
+`FINAL.md` must carry the three items under `### Open items deferred to implementation`. Codex-1 records its decision for each item in `IMPLEMENTATION.md`. If codex-1 finds that an item is wrong, it stops and escalates.
+
+Phase 4: the author is `user` and the idea designates codex-1 as the implementer. The protocol prefers a drafter that is not the designee. Hermes-1 drafts `FINAL.md`.
+The facilitator closes the idea with `parley consensus finalize`, which validates `FINAL.md` before it sets `status: final`.
