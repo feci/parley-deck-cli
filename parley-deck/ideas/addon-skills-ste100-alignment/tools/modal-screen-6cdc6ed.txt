@@ -1,0 +1,64 @@
+PERMIT design-check design-check-010
+    B:L16 It validates against no vendored schema either — the token checks are structural — so there is nothing to fetch and nothing that can fall out of step with a copy upstream.
+    C:L14 It checks token structure without a vendored schema.
+PERMIT design-check design-check-046..design-check-047
+    B:L50 Paths may be files or directories; directories are walked, and hidden directories, `node_modules` and build output are skipped.
+    C:L54 Supply files or directories. C:L54 The checker walks directories and skips hidden directories, `node_modules`, and build output.
+PERMIT design-check design-check-095..design-check-099
+    B:L102 When two of them read one token, they can disagree — and they did: the pre-pass had its own string reader that skipped one code point after a backslash where §4.3.7 takes up to six hexadecimal digits and the whitespace after them, so a hexadecimal escape swallowing a newline ended the string in one pass and not the other, a real comment fell inside a string one of them had invented, and the run certified L3 with `PAS
+    C:L87 An earlier comment pass skipped one code point after a backslash. C:L87 Section 4.3.7 consumes up to six hexadecimal digits and the whitespace after them. C:L87 A hexadecimal escape consumed a newline. C:L87 The passes then disagreed about the string boundary and one missed a real comment. C:L87 The checker certified L3 with `PASS` and exit 0 while the browser applied the colour.
+PERMIT design-check design-check-127
+    B:L136 A hand-rolled scanner has no upper bound on that family, so the scanner also reports what it could not read.
+    C:L99 The scanner marks a file unreadable for any open comment, string, or URL at end of input.
+PERMIT design-check design-check-132..design-check-133
+    B:L143 - every rule whose detector reads stylesheets is `UNJUDGEABLE` against that file, so none of them can report a pass over it, and a `system` rule among them leaves an L3 claim unverified;
+    C:L102 - Each stylesheet detector reports `UNJUDGEABLE` for its rule against that file. C:L102 An affected `system` rule leaves L3 unverified.
+PERMIT design-check design-check-218..design-check-220
+    B:L223 | the waiver file a CONTRACT names | the file being there and readable; naming a file nobody can read is not the state of naming no file, and it is reported rather than read as one |
+    C:L152 Named waiver file C:L152 Report a missing or unreadable file when a CONTRACT names it. C:L152 Never treat a missing or unreadable named waiver file as an omitted file.
+PERMIT design design-031
+    B:L28 Greenfield work can never use the fast path.
+    C:L32 Greenfield work requires the full process.
+PERMIT design design-065..design-067
+    B:L72 Durable per-deck decisions are written as **Named Rules** — `**The <Name> Rule.**` plus one forceful sentence — because a named rule can be cited, contested and violated by name.
+    C:L55 Record each durable deck decision as a **Named Rule**. C:L55 Use `**The <Name> Rule.**` and one forceful sentence. C:L55 A name lets readers cite or contest a rule or identify a violation.
+PERMIT tracker-epic tracker-epic-042
+    B:L48 Do: keep child tickets' `files` sets disjoint so they can be built in parallel.
+    C:L38 Keep child tickets' `files` sets disjoint for parallel work.
+PERMIT tracker-story tracker-story-027..tracker-story-029
+    B:L31 An author claims a ready ticket and no second implementer can pick up the same work · scope = one claim operation that runs the gap-scan and writes status + assignee · done when a second claim on an in-progress ticket is refused with a non-zero exit.
+    C:L27 The author must be able to claim a ready ticket without duplicate work. C:L28 One claim runs the gap-scan and records the status and assignee. C:L29 A second claim on an in-progress ticket must fail with a non-zero exit.
+PERMIT tracker tracker-029
+    B:L36 A tracker comment, status flip, or hand-edited acceptance criterion can never silently change a requirement.
+    C:L24 A tracker comment, status change, or acceptance edit cannot silently change a requirement.
+PERMIT tracker tracker-051
+    B:L51 - Multiple implementers will pick up work in parallel and you need each item's scope (its `files` set) to be explicit so work can be split without collisions.
+    C:L45 - Parallel implementers need an explicit `files` boundary for each ticket to avoid collisions.
+PERMIT tracker tracker-191..tracker-192
+    B:L252 - **Parent resolution** is only cross-checked when `validate` can see the sibling tickets, i.e. in directory mode: run `validate --strict --dir <tickets-dir>` (or `--strict <glob>`) for the whole-tree gap-scan that resolves every `parent:` against the other files.
+    C:L187 - For a whole-tree scan, run `validate --strict --dir <tickets-dir>` or `--strict <glob>` with the sibling tickets. C:L187 This checks each parent against an existing file.
+PERMIT tracker tracker-240
+    B:L304 Disjoint `files` sets are what make parallel implementation safe by construction: two subtasks that never touch the same file can be built concurrently with zero merge conflict.
+    C:L222 Give each subtask a disjoint `files` set to prevent conflicts during parallel work.
+PERMIT worktrees worktrees-002..worktrees-003
+    B:L3 description: >- Allocate, name, isolate, merge, and clean up git worktrees so multiple Parley Deck sessions or parallel Phase-5 implementers can work over one repository without collisions.
+    C:L3 description: >- C:L4 Allocate, name, isolate, merge, and clean up git worktrees so multiple Parley Deck
+PERMIT worktrees worktrees-013..worktrees-014
+    B:L17 A narrow, **operational** add-on for the `parley-deck` cooperation protocol. / It teaches an agent how to **allocate, name, isolate, merge, and clean up isolated git worktrees** for Parley sessions and Phase-5 implementers, so that several sessions or implementers can work over one repository at the same time without trampling each other.
+    C:L16 Use this add-on with `parley-deck` to allocate, name, isolate, merge, and remove Git worktrees. C:L16 It supports concurrent Parley sessions and Phase 5 implementers in one repository.
+PERMIT worktrees worktrees-015..worktrees-018
+    B:L22 It is the exact **branch + worktree + file-set discipline** that turns invisible, concurrent-write corruption into ordinary git merge conflicts, and that prevents two agents from checking out the same branch, trampling each other's untracked runtime state, or merging half-tested parallel work straight to the default branch. / Its highest-value contribution is not "agents can use worktrees" in the abstract.
+    C:L18 In this worktree procedure, each implementer has a separate branch, worktree, and file boundary. C:L18 This isolates untracked runtime files and exposes concurrent edits as ordinary merge conflicts. C:L18 The integration branch owner tests the merged changes before they reach the default branch.
+PERMIT worktrees worktrees-208
+    B:L283 # Delete the local branch from a worktree where integration/<slug> is checked out, # so `-d` can confirm the feature branch is merged into integration:
+    C:L248 # Confirm that integration/<slug> contains the feature branch tip before either deletion.
+PERMIT worktrees worktrees-209
+    B:L284 # so `-d` can confirm the feature branch is merged into integration:
+    C:L249 # Proceed only after exit 0. On a non-zero exit, stop and keep both branches.
+PERMIT worktrees worktrees-278
+    B:L386 > **Two boundaries that share no files can run in separate worktrees with zero merge > conflict, by construction.
+    C:L323 > Separate worktrees with disjoint file sets have no file merge conflicts.
+RECOMMEND worktrees worktrees-361
+    B:L494 **Do not edit the core protocol from this add-on.** The seam below documents what the core says (or should say) so this skill stays aligned with it; changing the core is a separate, meta-protocol-change idea.
+    C:L395 Never edit the core protocol from this add-on.
+TOTAL groups: 21
