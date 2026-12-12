@@ -130,3 +130,29 @@ Process decision of the facilitator, to limit the number of agent runs:
 3. Codex-1 checks the second draft. Its position for round 04 is its counter-proposal in the archived draft. It signs `ACCEPT`, or it blocks again.
 
 Section 4.0 permits at most three cross-review rounds after round 01 on this track. If codex-1 blocks the second draft, the facilitator escalates to the owner. No round 05 opens without an owner ruling.
+
+## Round 04 record and consensus draft 2: blocked by codex-1 (2026-12-12)
+
+| Agent | Action | Result | Commit |
+| --- | --- | --- | --- |
+| hermes-1 | wrote `round-04/hermes-1.md` | 13 points counted; 12 accepted as written; point 7 changed | `34e196e` |
+| hermes-1 | wrote consensus draft 2 (758 lines; draft 1 had 591) and signed | `ACCEPT` | `eaca7fa` |
+| codex-1 | checked draft 2 and signed | `BLOCK` with a second counter-proposal | `571e239` |
+
+`PRIMARY` `parley consensus status --dir . excluded-known-signer` gave `Consensus: blocked` after commit `571e239`.
+`PRIMARY` Each agent run ended with exit code 0. The log of the codex-1 run has zero lines that start with `ERROR: This request was blocked`.
+
+Codex-1 confirms that draft 2 covers all 13 points of its first counter-proposal. Its second counter-proposal has six parts.
+The summary below is the reading of the facilitator. The signoff block in `consensus.md` at `571e239` is the authority.
+
+1. Point 7, relay recipient. If the prompt has no `facilitator:`, accept only a unique declared organizer, not each current member.
+2. Point 6, owner ruling. One ruling must not authorize a second removal after an authorized return.
+3. Point 4, admission by a completed substitution. Validate the cited closing review against its full quorum.
+4. Points 1, 2 and 5, archived votes. Accept a valid signoff that a member appended before the reopen. Apply a verified veto disposition before triage.
+5. Point 9. Run the reviewer check before `AppendSignoff` opens the file.
+6. Point 13. Add `-v` to AC-2 and `set -e` to AC-3.
+
+Neither hermes-1 nor the facilitator checked these six parts.
+
+Round 04 was the third cross-review round after round 01. Section 4.0 gives no more rounds on this track without an escalation.
+The facilitator filed `parley-deck/inbox/claude-1-to-user_excluded-known-signer_round-limit.md` and paused the idea.
