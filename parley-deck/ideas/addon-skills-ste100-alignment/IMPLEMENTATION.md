@@ -1,12 +1,12 @@
 ---
 idea: addon-skills-ste100-alignment
-status: fix-up-cycle-4
+status: fix-up-cycle-5
 review-status: ready for re-review
-implementer: codex-1
+implementer: claude-1
 started: 2026-12-11
 completed: 2026-12-11
 branch: ../addons-ste100-skill#addons-ste100
-head-commit: pending
+head-commit: 6cdc6ed99831ffd4fbc27509a4663aff73d5ba43
 design-pr: n/a
 implementation-pr: n/a
 ---
@@ -4050,3 +4050,252 @@ Final deck commit
 ```
 
 - `parley-deck/ideas/addon-skills-ste100-alignment/IMPLEMENTATION.md`
+
+## Fix-up cycle 5
+
+status: complete
+completed: 2026-12-12
+head-commit: 6cdc6ed99831ffd4fbc27509a4663aff73d5ba43
+reviewed-commit: 6bbf452693424d431d9b68c7c019d2d56b7e9b29
+base-commit: 47f021549cc0f9ccbda0a9918c574361b3376d8a
+review-status: ready for re-review
+implementer: claude-1
+
+### Change of implementer
+
+Codex-1 wrote each section above this one. Claude-1 did not change those sections.
+The provider of codex-1 stopped codex-1 on 2026-12-12, before it wrote the cycle 5 review consensus.
+The facilitator asked the owner who completes fix-up cycle 5. `organizer-notes.md` records the answer:
+
+> The owner answered: "Claude dokončí (Recommended)". Translation: "Claude completes it (recommended)."
+
+Codex-1 is released from this idea. Claude-1 is the implementer from this cycle and stays the facilitator.
+Claude-1 gives no review and no verdict on this work (§15). Hermes-1 examines it in review round 07.
+Claude-1 changed three keys of the frontmatter of this file: `status`, `implementer`, and `head-commit`.
+
+The owner authorized this cycle for one defect. `organizer-notes.md` records that answer too:
+
+> The owner answered: "Opraviť v 2.22.0 (Recommended)". Translation: "Fix it in 2.22.0 (recommended)."
+
+### Fixes applied
+
+The agreed text is in the third draft of the cycle 5 review consensus. Both participants signed it with `ACCEPT`.
+The tool `tools/apply-consensus-cycle5.py` copied the three replacement blocks from that file into the skill worktree.
+No replacement text was typed by hand. C identifies a line of `skills/parley-worktrees/SKILL.md` at the new commit.
+
+| Agreed item | Map row or file | Edit | Commit |
+| --- | --- | --- | --- |
+| Fix 1, span 1 | `worktrees-208` to `worktrees-212` | C248 to C253: the ancestry check, the local deletion, and the remote deletion are one `&&` chain. Two comment lines state the condition. | Skill `6cdc6ed`, deck `cbbbe56` |
+| Fix 1, span 1 | `worktrees-213` to `worktrees-216` | C256 and C258: the explanation names the ref that `git branch -d` checks, with an upstream and without one. C260 keeps the `-D` rule. | Skill `6cdc6ed`, deck `cbbbe56` |
+| Fix 1, span 2 | `worktrees-385` | C421 to C422: the quick reference has the ancestry check and the local deletion in one `&&` chain. It deletes no remote branch, as at `47f0215`. | Skill `6cdc6ed`, deck `cbbbe56` |
+| Manifest step | `skills/parley-worktrees/parley-addon.json` | Regenerated with `npm run manifest:addons`. | Skill `6cdc6ed` |
+| Clause map | `rule-maps/worktrees.md` | New blob. Ten rows have new text and the status `fixed-R06`. In the other rows, 170 candidate line references moved by 2 or by 3. | Deck `cbbbe56` |
+| Restriction record | `rule-maps/restriction-screen.md` | New blob. Two restriction entries and two modal entries have new evidence. One modal entry is new. Two modal entries moved by 2 lines. 41 candidate line references of the restriction entries moved by 2. A `Cycle 5 results` section gives the totals. | Deck `cbbbe56` and the final deck commit |
+| Fix 2 | `CHANGELOG.md` | The entry for `2.22.0` has the date `2026-12-12` and one new line for this fix. The five earlier lines are byte-identical. | Skill `6cdc6ed` |
+
+```text
+CHANGELOG.md                              |  3 ++-
+ skills/parley-worktrees/SKILL.md          | 19 +++++++++++--------
+ skills/parley-worktrees/parley-addon.json |  4 ++--
+ 3 files changed, 15 insertions(+), 11 deletions(-)
+```
+
+[Signed fixes and signoffs](review/consensus.md) · [Cycle 5 screen results](rule-maps/restriction-screen.md#cycle-5-results)
+
+### Deviations from agreed fixes
+
+None in the skill text: the blob of `skills/parley-worktrees/SKILL.md` at `6cdc6ed` is `19e288f1909ad58196ceac8bc89950b7fa8518e5`, as the consensus states.
+
+Four items are not in the list of the consensus. The reviewer can reject each of them.
+
+- `rule-maps/restriction-screen.md`: the title line now says "fix-up cycles 2 to 5".
+- `rule-maps/worktrees.md`: a short section `Cycle 5 fix (review round 06)` explains the ten rows.
+- The modal entry `worktrees-208` gives the candidate lines 248 to 253. The consensus names C248.
+- `tools/` has two new tools and three one-time scripts of the implementer (list below).
+
+### Deviation from FINAL.md section 5
+
+`FINAL.md` section 5 permits 14 `Status` values. None of them is correct for a fix that the owner authorized after `FINAL.md`.
+The ten changed rows have the status `fixed-R06` (the finding of review round 06).
+Authority: the owner ruling of 2026-12-12 on fix-up cycle 5, and the signed cycle 5 review consensus (resolution of point 2).
+`tools/map-check.py` accepts the status. Each of the ten rows has a base quote and a candidate quote.
+
+### Validation evidence
+
+Protocol context for Phase 8
+
+```text
+context_mode: full
+source_sha256: 92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15
+packet_sha256: 92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15
+fallback_reason: ""
+```
+
+Each block below is a copy from a saved output file. A tool made the copy.
+
+`PRIMARY` The cleanup commands at `6cdc6ed`, copied from the skill file by `tools/cleanup-cases.py` and run in temporary repositories ([output](tools/cleanup-cases-6cdc6ed.txt)):
+
+```text
+# cleanup-cases.py on skills/parley-worktrees/SKILL.md at 6cdc6ed (blob 19e288f1909ad58196ceac8bc89950b7fa8518e5); the working file is the committed file
+git version 2.56.1
+
+=== span section (L243-L253) ===
+    git -C "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-impl-<agent-id>" status --short
+    git worktree list
+    
+    git worktree remove "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-impl-<agent-id>"
+    
+    # Confirm that integration/<slug> contains the feature branch tip before either deletion.
+    # Proceed only after exit 0. On a non-zero exit, stop and keep both branches.
+    git merge-base --is-ancestor feature/<slug>/<agent-id> integration/<slug> \
+      && git -C "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-integration" \
+        branch -d feature/<slug>/<agent-id> \
+      && git push origin --delete feature/<slug>/<agent-id>
+merged   upstream    script   exit=0              local=deleted remote=deleted no-loss
+merged   upstream    stepwise exit=0,0,0,0        local=deleted remote=deleted no-loss
+merged   no-upstream script   exit=0              local=deleted remote=deleted no-loss
+merged   no-upstream stepwise exit=0,0,0,0        local=deleted remote=deleted no-loss
+unmerged upstream    script   exit=1              local=kept    remote=kept    no-loss
+unmerged upstream    stepwise exit=0,0,0,1        local=kept    remote=kept    no-loss
+unmerged no-upstream script   exit=1              local=kept    remote=kept    no-loss
+unmerged no-upstream stepwise exit=0,0,0,1        local=kept    remote=kept    no-loss
+ahead    upstream    script   exit=0              local=deleted remote=deleted UNMERGED-COMMITS-LOST
+ahead    upstream    stepwise exit=0,0,0,0        local=deleted remote=deleted UNMERGED-COMMITS-LOST
+
+=== span quick (L420-L422) ===
+    git worktree remove ../worktrees/<slug>-impl-<agent-id>
+    git merge-base --is-ancestor feature/<slug>/<agent-id> integration/<slug> \
+      && git -C ../worktrees/<slug>-integration branch -d feature/<slug>/<agent-id>   # -d checks upstream when set; -D only after merge verified
+merged   upstream    script   exit=0              local=deleted remote=kept    no-loss
+merged   upstream    stepwise exit=0,0            local=deleted remote=kept    no-loss
+merged   no-upstream script   exit=0              local=deleted remote=kept    no-loss
+merged   no-upstream stepwise exit=0,0            local=deleted remote=kept    no-loss
+unmerged upstream    script   exit=1              local=kept    remote=kept    no-loss
+unmerged upstream    stepwise exit=0,1            local=kept    remote=kept    no-loss
+unmerged no-upstream script   exit=1              local=kept    remote=kept    no-loss
+unmerged no-upstream stepwise exit=0,1            local=kept    remote=kept    no-loss
+ahead    upstream    script   exit=0              local=deleted remote=kept    no-loss
+ahead    upstream    stepwise exit=0,0            local=deleted remote=kept    no-loss
+
+runs that lost commits that are not merged: 2
+UNMERGED-COMMITS-LOST: after the run, no branch ref in this repository or on the remote points to a commit
+  that integration/<slug> does not contain. In the 'ahead' case, the clone that pushed the commit still has it.
+one-ref-deleted: the branch is not merged and one of its two refs is gone; the other ref keeps the commits.
+```
+
+The two `ahead` runs of the section span lose the commit on the remote branch. The consensus records this case as a limit and a deferred follow-up. This cycle does not fix it.
+The same tool at `6bbf452` gives four such runs, and three more runs where one ref of a branch that is not merged is deleted ([output](tools/cleanup-cases-6bbf452.txt)).
+
+`PRIMARY` The evidence script at `6cdc6ed`, one run, two outer Node workers ([output](tools/ac-evidence-6cdc6ed.txt)). All 14 commands exit 0.
+
+```text
+skill HEAD: 6cdc6ed99831ffd4fbc27509a4663aff73d5ba43
+skill tree clean: 0 changed paths
+deck HEAD: cbbbe560a8fa08dc21a1074635b4e1df706f582b
+date: 2026-12-12T14:14:48Z
+node: v26.15.0  python3: Python 3.15.3
+python3 path: /opt/homebrew/bin/python3
+```
+
+```text
+   22267 skills/parley-design-check/SKILL.md
+   19366 skills/parley-tracker/SKILL.md
+   23945 skills/parley-worktrees/SKILL.md
+   14418 skills/parley-bidding/SKILL.md
+   79996 total
+[exit 0]
+```
+
+```text
+2.22.0 2.22.0 2.22.0 2.22.0 >=1.57.0
+[exit 0]
+```
+
+```text
+ℹ tests 406
+ℹ pass 406
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+[exit 0]
+```
+
+```text
+python 3.15: 54 tests OK across 7 files
+[exit 0]
+```
+
+```text
+parley-bidding: ok (47 files, sha256:6c3fbe0e6f3cc922910e2c95af31d119946d3a2ed277b7f4a2660f32a62feeaa)
+parley-deck: ok (11 files, sha256:d54558dc7fca11022543b91dc7943fa39ecd15e092c2ace8c303425e489e9192)
+parley-design: ok (4 files, sha256:1cf3b42132026874858e598505e9fa737916face3268d155e2873b3dfdf27de1)
+parley-design-check: ok (126 files, sha256:c1471e8e450b388d31e229440cfb39c095b85b8d3ea13b3e2f0f00be2045ce3f)
+parley-tracker: ok (8 files, sha256:b8f79b4a3d93ba36728df984eeeee6c17270fe382a737e8b832d4a8a0707ca8c)
+parley-worktrees: ok (1 files, sha256:65d675b3084240f024f7c458a2f60392ca91c66403b754bd79439e0db08aab7c)
+[exit 0]
+```
+
+```text
+TOTAL integrity problems (mismatches + unparsed + fragment quotes + uncovered changed lines): 0
+[exit 0]
+```
+
+The frozen files have the hashes of `FINAL.md`: the three `COOPERATION.md` lines and the three design reference lines of the output are identical to the output at `6bbf452`.
+The STE measure line for `skills/parley-worktrees/SKILL.md` has zero sentences above 20 words and zero paragraphs above six sentences:
+
+```text
+file                                                        sent  >20w  >25w  %>25  max par>6 emdash  semi  pass ing/100w
+skills/parley-worktrees/SKILL.md                             198     0     0     0   19     0      0     0     4      1.6
+```
+
+`PRIMARY` The three screens on the changed maps, and the quote check of the restriction record:
+
+```text
+restriction screen: TOTAL tier-1 groups: 117; tier-2 groups: 50
+modal screen:       TOTAL groups: 21
+token screen:       TOTAL entries: 42
+quote check:        TOTAL quote mismatches: 0; sections with a stale blob: 0
+```
+
+These totals are the totals that the consensus expects. The screens and the checks give no verdict on meaning.
+
+Limits of this evidence:
+
+- Claude-1 did not consult the ASD-STE100 Issue 9 dictionary.
+- Claude-1 ran the cleanup commands with git 2.56.1 only. Hermes-1 used Apple git 2.54.0 too, in review round 06 and in the consensus.
+- Claude-1 ran no other shell example of the six skills. The consensus defers that work to `addon-skills-shell-examples-audit`.
+- The release checks AC-10a to AC-10e are for the release phase.
+
+### Files and commits
+
+Skill commit `6cdc6ed`
+
+```text
+[claude-1] addon-skills-ste100-alignment: guard the branch cleanup with an ancestry check (fix-up cycle 5)
+```
+
+- `CHANGELOG.md`
+- `skills/parley-worktrees/SKILL.md`
+- `skills/parley-worktrees/parley-addon.json`
+
+Deck commit `cbbbe56`
+
+```text
+[claude-1] addon-skills-ste100-alignment: record cycle 5 clause evidence and screen results
+```
+
+- `rule-maps/worktrees.md`
+- `rule-maps/restriction-screen.md`
+- `tools/apply-consensus-cycle5.py`, `tools/cycle5-update-worktrees-map.py`, `tools/cycle5-update-restriction-screen.py` (one-time scripts of the implementer)
+- `tools/cleanup-cases.py`, `tools/screen-quotes-check.py` (mechanical tools, also in earlier facilitator commits)
+- `tools/*-6cdc6ed.txt` (saved outputs)
+
+Final deck commit
+
+```text
+[claude-1] addon-skills-ste100-alignment: IMPLEMENTATION.md fix-up cycle 5 — ready for re-review
+```
+
+- `IMPLEMENTATION.md`
+- `rule-maps/restriction-screen.md` (one modal entry aligned with the consensus: `worktrees-215`, candidate lines 258 to 260)
+- `tools/ac-evidence-6cdc6ed.txt`, `tools/screen-quotes-check-6cdc6ed.txt`

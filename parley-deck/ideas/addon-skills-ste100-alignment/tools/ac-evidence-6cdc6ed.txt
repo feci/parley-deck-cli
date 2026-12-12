@@ -1,0 +1,128 @@
+# AC evidence
+skill HEAD: 6cdc6ed99831ffd4fbc27509a4663aff73d5ba43
+skill tree clean: 0 changed paths
+deck HEAD: cbbbe560a8fa08dc21a1074635b4e1df706f582b
+date: 2026-12-12T14:14:48Z
+node: v26.15.0  python3: Python 3.15.3
+python3 path: /opt/homebrew/bin/python3
+
+$ shasum -a 256 skills/parley-deck/references/COOPERATION.md ../addons-ste100/parley-deck/COOPERATION.md ../addons-ste100/internal/protocol/defaults/COOPERATION.md
+92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15  skills/parley-deck/references/COOPERATION.md
+92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15  ../addons-ste100/parley-deck/COOPERATION.md
+a89e3c55fcd4754892868fa67cb44ba145200eba2dd1bfd2222186b53d7a3fd4  ../addons-ste100/internal/protocol/defaults/COOPERATION.md
+[exit 0]
+
+$ shasum -a 256 skills/parley-design/references/PDS.md skills/parley-design/references/RULES.md skills/parley-design/references/WEB-ANNEX.md
+20745260c7c1afb05e6b20c90ee41f598ae029fd032db861d21acfc3fda4383c  skills/parley-design/references/PDS.md
+b49ff596451f68746460316abe00da390d4ef7ab680c941f82eaf286b2718574  skills/parley-design/references/RULES.md
+e09db667517dddfbe747509507c22f4b4117cba2358cf185c523829966cb01ce  skills/parley-design/references/WEB-ANNEX.md
+[exit 0]
+
+$ grep -n registry-digest skills/parley-design/references/PDS.md
+6:registry-digest: b49ff596451f
+273:| `implements` / `registry-digest` | `PDS/1.0`; digest of the registry read (§11 rule 3). |
+282:registry-digest: 9f2c41ab77de
+504:3. **Digest maintenance.** `registry-digest` is the first twelve hex characters of sha256
+[exit 0]
+
+$ wc -c skills/parley-deck/SKILL.md skills/parley-design/SKILL.md skills/parley-design/references/PDS.md skills/parley-design/references/RULES.md skills/parley-design/references/WEB-ANNEX.md
+   19966 skills/parley-deck/SKILL.md
+    6691 skills/parley-design/SKILL.md
+   25594 skills/parley-design/references/PDS.md
+   23225 skills/parley-design/references/RULES.md
+   10022 skills/parley-design/references/WEB-ANNEX.md
+   85498 total
+[exit 0]
+
+$ wc -c skills/parley-design-check/SKILL.md skills/parley-tracker/SKILL.md skills/parley-worktrees/SKILL.md skills/parley-bidding/SKILL.md
+   22267 skills/parley-design-check/SKILL.md
+   19366 skills/parley-tracker/SKILL.md
+   23945 skills/parley-worktrees/SKILL.md
+   14418 skills/parley-bidding/SKILL.md
+   79996 total
+[exit 0]
+
+$ node -e 'const p=require("./package.json"),l=require("./package-lock.json"),c=require("./skills/parley-deck/references/compatibility.json"); console.log(p.version,l.version,l.packages[""].version,c.skillVersion,c.recommendedCli)'
+2.22.0 2.22.0 2.22.0 2.22.0 >=1.57.0
+[exit 0]
+
+$ node skills/parley-tracker/bin/validate.js --strict --dir skills/parley-tracker/templates 2>&1 | sed 's|.*/skills/|skills/|'
+skills/parley-tracker/templates/epic.md
+skills/parley-tracker/templates/story.md
+skills/parley-tracker/templates/subtask.md
+
+All 3 ticket(s) passed validation.
+[exit 0]
+
+$ python3 -I ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/source-context/ste-measure.py skills/parley-design/SKILL.md skills/parley-design-check/SKILL.md skills/parley-tracker/SKILL.md skills/parley-tracker/templates/*.md skills/parley-worktrees/SKILL.md skills/parley-bidding/SKILL.md skills/parley-bidding/assets/templates/*.md
+file                                                        sent  >20w  >25w  %>25  max par>6 emdash  semi  pass ing/100w
+skills/parley-design/SKILL.md                                 84     0     0     0   19     0      0     0     0      1.8
+skills/parley-design-check/SKILL.md                          238     1     0     0   21     0      0     0     1      2.1
+skills/parley-tracker/SKILL.md                               215     0     0     0   20     0      3     0     0      0.8
+skills/parley-tracker/templates/epic.md                       43     2     0     0   23     0      4     0     0      1.5
+skills/parley-tracker/templates/story.md                      52     3     0     0   24     0      3     0     1      1.8
+skills/parley-tracker/templates/subtask.md                    48     1     0     0   22     0      3     0     1      2.7
+skills/parley-worktrees/SKILL.md                             198     0     0     0   19     0      0     0     4      1.6
+skills/parley-bidding/SKILL.md                               166     1     0     0   24     0      7    12     1      1.3
+skills/parley-bidding/assets/templates/bid-book.md            16     0     0     0    7     0      0     0     0      2.4
+lls/parley-bidding/assets/templates/qualification-brief.md    12     0     0     0   15     0      0     0     0      1.7
+[exit 0]
+
+$ node --test --test-concurrency=1 test/ste100.test.js 2>&1 | tail -9
+✔ bidding uses a neutral trigger and worktrees uses the package version (0.184375ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109.846667
+[exit 0]
+
+$ node --test --test-concurrency=2 2>&1 | grep -E '^ℹ (tests|pass|fail|cancelled|skipped)'
+ℹ tests 406
+ℹ pass 406
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+[exit 0]
+
+$ npm run -s test:python 2>&1 | tail -8
+  test_adapter_validate.py: 4 tests OK
+  test_bid_state.py: 20 tests OK
+  test_end_to_end.py: 2 tests OK
+  test_init_workspace.py: 3 tests OK
+  test_linters.py: 15 tests OK
+  test_manifest.py: 3 tests OK
+  test_skill_structure.py: 7 tests OK
+python 3.15: 54 tests OK across 7 files
+[exit 0]
+
+$ npm run -s manifest:check 2>&1
+parley-bidding: ok (47 files, sha256:6c3fbe0e6f3cc922910e2c95af31d119946d3a2ed277b7f4a2660f32a62feeaa)
+parley-deck: ok (11 files, sha256:d54558dc7fca11022543b91dc7943fa39ecd15e092c2ace8c303425e489e9192)
+parley-design: ok (4 files, sha256:1cf3b42132026874858e598505e9fa737916face3268d155e2873b3dfdf27de1)
+parley-design-check: ok (126 files, sha256:c1471e8e450b388d31e229440cfb39c095b85b8d3ea13b3e2f0f00be2045ce3f)
+parley-tracker: ok (8 files, sha256:b8f79b4a3d93ba36728df984eeeee6c17270fe382a737e8b832d4a8a0707ca8c)
+parley-worktrees: ok (1 files, sha256:65d675b3084240f024f7c458a2f60392ca91c66403b754bd79439e0db08aab7c)
+[exit 0]
+
+$ find skills/parley-bidding -name __pycache__ -o -name '*.pyc' | wc -l
+       0
+[exit 0]
+
+$ python3 -I ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/tools/map-check.py . 47f0215 HEAD ../addons-ste100/parley-deck/ideas/addon-skills-ste100-alignment/rule-maps
+bid-book.md: path=skills/parley-bidding/assets/templates/bid-book.md rows=71 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 fragment-cand-quotes=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+bidding.md: path=skills/parley-bidding/SKILL.md rows=193 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=25 rows-without-cand=0 fragment-cand-quotes=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+deck.md: path=skills/parley-deck/SKILL.md rows=244 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=7 rows-without-cand=0 fragment-cand-quotes=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=24/24
+design-check.md: path=skills/parley-design-check/SKILL.md rows=379 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=20 rows-without-cand=0 fragment-cand-quotes=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+design.md: path=skills/parley-design/SKILL.md rows=113 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=20 rows-without-cand=0 fragment-cand-quotes=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+qualification-brief.md: path=skills/parley-bidding/assets/templates/qualification-brief.md rows=30 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 fragment-cand-quotes=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker-epic.md: path=skills/parley-tracker/templates/epic.md rows=78 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 fragment-cand-quotes=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker-story.md: path=skills/parley-tracker/templates/story.md rows=88 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 fragment-cand-quotes=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker-subtask.md: path=skills/parley-tracker/templates/subtask.md rows=79 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=0 rows-without-cand=0 fragment-cand-quotes=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+tracker.md: path=skills/parley-tracker/SKILL.md rows=322 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=20 rows-without-cand=0 fragment-cand-quotes=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+worktrees.md: path=skills/parley-worktrees/SKILL.md rows=387 unparsed=0 base-mismatch=0 cand-mismatch=0 rows-without-base=18 rows-without-cand=1 fragment-cand-quotes=0 changed-base-lines-uncovered=0 changed-cand-lines-uncovered=0 identical-lines-uncovered=0/0
+TOTAL integrity problems (mismatches + unparsed + fragment quotes + uncovered changed lines): 0
+[exit 0]

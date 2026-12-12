@@ -65,7 +65,7 @@ modal = {
  "| `worktrees-208` | PERMIT | 283–286 / 248–251 | kept |":
    "| `worktrees-208` | PERMIT | 283–286 / 248–253 | fixed-R06 | The base comment said that `-d` can confirm the merge. That is false for a branch with an upstream (review round 06). C248 says “Confirm that integration/<slug> contains the feature branch tip before either deletion.” The command at C250 does that check. |",
  "| `worktrees-215` | RECOMMEND | 292–299 / 256–258 | repaired |":
-   "| `worktrees-215` | RECOMMEND | 292–299 / 256–260 | fixed-R06 | C256 requires the ancestry check before either deletion. C258 says “After exit 0, prefer `git branch -d` from the integration worktree”. The preference stays a preference. C258 limits the base repository failure to a branch without an upstream. C260 keeps the rule for `-D`. |",
+   "| `worktrees-215` | RECOMMEND | 292–299 / 258–260 | fixed-R06 | C258 says “After exit 0, prefer `git branch -d` from the integration worktree”. The preference stays a preference. C258 limits the base repository failure to a branch without an upstream. C260 keeps the rule for `-D`. |",
  "| `worktrees-278` | PERMIT | 386–387 / 321 | kept |": None,
  "| `worktrees-361` | RECOMMEND | 493–496 / 393–395 | rationale |": None,
 }

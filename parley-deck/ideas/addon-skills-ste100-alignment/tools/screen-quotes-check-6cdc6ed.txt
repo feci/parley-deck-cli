@@ -1,0 +1,10 @@
+skills/parley-bidding/SKILL.md: blob 8954dcfd6a5c current; quotes=13 mismatches=0
+skills/parley-deck/SKILL.md: blob b813d83b4c56 current; quotes=4 mismatches=0
+skills/parley-design-check/SKILL.md: blob ee14b48160e4 current; quotes=98 mismatches=0
+skills/parley-design/SKILL.md: blob b1533cc6d2e6 current; quotes=17 mismatches=0
+skills/parley-tracker/templates/epic.md: blob 17ef10a96b47 current; quotes=9 mismatches=0
+skills/parley-tracker/templates/story.md: blob 4571ec612b5e current; quotes=8 mismatches=0
+skills/parley-tracker/templates/subtask.md: blob dd1dab86f128 current; quotes=15 mismatches=0
+skills/parley-tracker/SKILL.md: blob d32537df7fe0 current; quotes=47 mismatches=0
+skills/parley-worktrees/SKILL.md: blob 19e288f1909a current; quotes=68 mismatches=0
+TOTAL quote mismatches: 0; sections with a stale blob: 0
