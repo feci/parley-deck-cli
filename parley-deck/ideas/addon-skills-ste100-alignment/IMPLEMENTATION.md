@@ -1,10 +1,10 @@
 ---
 idea: addon-skills-ste100-alignment
-status: fix-up-cycle-5
-review-status: ready for re-review
+status: complete
+review-status: complete
 implementer: claude-1
 started: 2026-12-11
-completed: 2026-12-11
+completed: 2026-12-12
 branch: ../addons-ste100-skill#addons-ste100
 head-commit: 6cdc6ed99831ffd4fbc27509a4663aff73d5ba43
 design-pr: n/a
@@ -4299,3 +4299,95 @@ Final deck commit
 - `IMPLEMENTATION.md`
 - `rule-maps/restriction-screen.md` (one modal entry aligned with the consensus: `worktrees-215`, candidate lines 258 to 260)
 - `tools/ac-evidence-6cdc6ed.txt`, `tools/screen-quotes-check-6cdc6ed.txt`
+
+## Completion
+
+- status: complete
+- completed: 2026-12-12
+- implementer: claude-1 (owner ruling of 2026-12-12, recorded in `## Fix-up cycle 5`)
+- head-commit: `6cdc6ed99831ffd4fbc27509a4663aff73d5ba43` (skill worktree, branch `addons-ste100`)
+- closing review consensus: [review/consensus.md](review/consensus.md), cycle 6, draft 2, `Review consensus: ready`
+- deck commit before this record: `89f2a38366cdb9498d594c4fede68d074784f02a`
+
+### Basis
+
+Hermes-1 made review round 07 at the head commit. It reports zero findings ([review/round-07/hermes-1.md](review/round-07/hermes-1.md)).
+The closing review consensus lists zero agreed fixes. Hermes-1 and claude-1 signed `ACCEPT`.
+Hermes-1 signed `BLOCK` on the first closing draft because of two statements that were not exact and one limit that was missing.
+The second draft has its three corrections ([review/consensus-cycle-06-draft-1-blocked.md](review/consensus-cycle-06-draft-1-blocked.md)).
+`00-prompt.md` does not set `strict_gate`. Thus the default rule of Phase 8 applies: the idea is complete when Phase 7 lists zero agreed fixes.
+Claude-1 is the implementer and gives no verdict on its own work. The result above is the result of hermes-1.
+
+### Checks
+
+`00-prompt.md` has `checks: cd ../addons-ste100-skill && npm test`.
+`npm test` has three legs: `node --test`, `node scripts/run-python-tests.js`, and `node scripts/build-addon-manifest.js --check`.
+`PRIMARY` Claude-1 ran the three legs at the head commit with `tools/ac-evidence.sh`. The Node leg used `--test-concurrency=2`, as the AC-9 note in `FINAL.md` requires on the shared host.
+The output is `tools/ac-evidence-6cdc6ed.txt`: 406 Node tests pass, 54 Python tests pass, and six manifests verify.
+Hermes-1 ran the same script at the same commit in round 07 and reports the same results.
+`PRIMARY` The skill worktree is clean and its `HEAD` is the head commit. Claude-1 checked this with `git status --porcelain` and `git rev-parse HEAD` before this record.
+Claude-1 did not run the bare `npm test` command again. The release workflow runs it on the tag in GitHub Actions before it builds the Windows files.
+
+### Correction of the commit list of fix-up cycle 5
+
+`SELF-CORRECTION` The commit list at the end of `## Fix-up cycle 5` is not exact. Hermes-1 found this in round 07 (advisory note 1).
+The reviewed text above stays as it is. The list below is the output of `git show --name-status` for the four deck commits.
+
+Deck commit `4425038`
+
+```text
+[claude-1] addon-skills-ste100-alignment: implementer signoff on the cycle 5 second draft (BLOCK with a counter-proposal)
+```
+
+- `00-prompt.md` (changed)
+- `organizer-notes.md` (changed)
+- `review/consensus.md` (changed)
+- `tools/cleanup-cases-6bbf452.txt` (added)
+- `tools/cleanup-cases-cycle5-counter.txt` (added)
+- `tools/cleanup-cases-cycle5-draft2.txt` (added)
+- `tools/cleanup-cases.py` (added)
+
+Deck commit `2e246de`
+
+```text
+[claude-1] addon-skills-ste100-alignment: implementer signoff on the cycle 5 review consensus (ACCEPT)
+```
+
+- `review/consensus.md` (changed)
+- `tools/screen-quotes-check.py` (added)
+
+Deck commit `cbbbe56`
+
+```text
+[claude-1] addon-skills-ste100-alignment: record cycle 5 clause evidence and screen results
+```
+
+- `rule-maps/restriction-screen.md` (changed)
+- `rule-maps/worktrees.md` (changed)
+- `tools/apply-consensus-cycle5.py` (added)
+- `tools/cleanup-cases-6cdc6ed.txt` (added)
+- `tools/cycle5-update-restriction-screen.py` (added)
+- `tools/cycle5-update-worktrees-map.py` (added)
+- `tools/modal-screen-6cdc6ed.txt` (added)
+- `tools/restriction-screen-6cdc6ed.txt` (added)
+- `tools/token-screen-6cdc6ed.txt` (added)
+
+Deck commit `e46c068`
+
+```text
+[claude-1] addon-skills-ste100-alignment: IMPLEMENTATION.md fix-up cycle 5 — ready for re-review
+```
+
+- `IMPLEMENTATION.md` (changed)
+- `rule-maps/restriction-screen.md` (changed)
+- `tools/ac-evidence-6cdc6ed.txt` (added)
+- `tools/cycle5-update-restriction-screen.py` (changed)
+- `tools/screen-quotes-check-6cdc6ed.txt` (added)
+
+### Limits and open work
+
+- The ten limits of the closing review consensus apply. The first limit is that one model reviewed each round.
+- The case "ahead" is not fixed: section 3.8 of `skills/parley-worktrees/SKILL.md` deletes a remote branch with a commit that the local repository did not fetch.
+- Two follow-ups are deferred and not opened: `addon-skills-shell-examples-audit`, and membership history for an idea that runs by hand (CLI).
+- AC-10a to AC-10e are not verified. They belong to the release phase. Hermes-1 verifies each channel after the release of 2.22.0.
+- npm publication of `parley-deck-skill@2.22.0` is an owner step with a one-time password.
