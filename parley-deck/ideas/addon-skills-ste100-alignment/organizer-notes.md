@@ -50,6 +50,38 @@ The classifier gives `deliberation`: the change touches more than 15 files and m
   fix-up cycle 5 (codex-1), review round 07, closing consensus. The blocked first draft of the cycle 5 consensus
   is `review/consensus-cycle-05-blocked.md`.
 
+## Facilitator observation after review round 06 (2026-12-12)
+
+`PRIMARY` The facilitator ran the round-06 replacement block for section 3.8 as one script (`bash block.sh`), in
+a temporary repository under `/tmp`, with git 2.56.1. The feature branch was not merged and had an upstream from
+`git push -u`. The temporary repository was removed after the test.
+
+```text
+warning: deleting branch 'feature/demo/agent-a' that has been merged to
+         'refs/remotes/origin/feature/demo/agent-a', but not yet merged to HEAD
+Deleted branch feature/demo/agent-a (was 3562e15).
+To /tmp/claude1-r06-paste.Txl1dk/origin.git
+ - [deleted]         feature/demo/agent-a
+script exit=0
+```
+
+After the run, the local repository and the remote had no `feature/demo/agent-a` ref. The exit status 1 of
+`git merge-base --is-ancestor` does not stop a script, because the block has no `set -e` and no `&&`.
+
+`PRIMARY` In the same repository, a second unmerged branch with an upstream went through this chain:
+
+```text
+git merge-base --is-ancestor feature/demo/agent-b integration/demo \
+  && git -C ../worktrees/demo-integration branch -d feature/demo/agent-b \
+  && git push origin --delete feature/demo/agent-b
+chain exit=1
+```
+
+After the chain, the local ref and the remote ref `feature/demo/agent-b` were both there.
+
+This is evidence for the participants. It is not a finding and not a vote. The participants decide in the
+cycle 5 consensus if the guard stays a comment or becomes part of the command.
+
 ## Review record
 
 | Round | Skill commit | Findings | Mechanical tool added by the facilitator after the round |
@@ -59,5 +91,6 @@ The classifier gives `deliberation`: the change touches more than 15 files and m
 | 03 | `975e6b9` | 2 MINOR, 2 NIT | `tools/token-screen.py` |
 | 04 | `210bfc5` | 2 NIT | `tools/modal-screen.py`, fragment-quote check in `map-check.py` |
 | 05 | `6bbf452` | none | none |
+| 06 | `6bbf452` | 1 MAJOR, 1 MINOR (defect from base 2.21.0, owner ruling) | none (one manual test, recorded above) |
 
 The tools give mechanical evidence. They give no verdict on meaning. The facilitator has no vote.
