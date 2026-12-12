@@ -156,3 +156,16 @@ Neither hermes-1 nor the facilitator checked these six parts.
 
 Round 04 was the third cross-review round after round 01. Section 4.0 gives no more rounds on this track without an escalation.
 The facilitator filed `parley-deck/inbox/claude-1-to-user_excluded-known-signer_round-limit.md` and paused the idea.
+
+## Owner ruling on the round limit and round 05 (2026-12-12)
+
+The owner selected "Kolo 05, píše codex-1 (Recommended)". The relay with the verbatim answer is `parley-deck/inbox/user-to-claude-1_excluded-known-signer_round-05-ruling.md`.
+
+The facilitator ran `parley consensus reopen`. The command moved the blocked draft 2 to `round-04-consensus-aborted-01.md` and appended the reason. The facilitator then set `status: round-05`.
+
+Round 05, two agent runs in sequence:
+
+1. Codex-1 writes `round-05/codex-1.md`, writes consensus draft 3 from draft 2 and its six parts, and signs.
+2. Hermes-1 writes `round-05/hermes-1.md` with its own check of each of the six parts, and signs draft 3.
+
+If a third `BLOCK` occurs, the facilitator returns to the owner. No round 06 opens without an owner ruling.
