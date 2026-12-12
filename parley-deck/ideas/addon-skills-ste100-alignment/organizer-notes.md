@@ -82,6 +82,18 @@ After the chain, the local ref and the remote ref `feature/demo/agent-b` were bo
 This is evidence for the participants. It is not a finding and not a vote. The participants decide in the
 cycle 5 consensus if the guard stays a comment or becomes part of the command.
 
+## Provider stop of codex-1 during the cycle 5 review consensus (2026-12-12)
+
+- The facilitator launched codex-1 at 13:35 UTC to draft the second cycle 5 review consensus. At 13:39 UTC the
+  provider answered: "This request was blocked by our safety systems. Reason: Potentially unintended activity."
+  The message is in the log two times. The process exit code was 1. codex-1 wrote no canonical file.
+- The facilitator did not launch codex-1 again, sent no test request, and changed no prompt, model, or provider.
+- The partial work files of codex-1 from `/tmp` are in the handoff directory (private, not a canonical artifact,
+  not shown to hermes-1).
+- Escalation: `parley-deck/inbox/claude-1-to-user_addon-skills-ste100-alignment_codex-1-provider-block.md`
+  (`blocking: yes`).
+- Phase 7 lets any participant draft the review consensus. hermes-1 drafts the second cycle 5 draft.
+
 ## Review record
 
 | Round | Skill commit | Findings | Mechanical tool added by the facilitator after the round |
