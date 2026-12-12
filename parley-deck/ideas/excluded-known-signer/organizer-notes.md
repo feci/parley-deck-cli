@@ -96,3 +96,11 @@ Codex-1 estimates 400 to 650 production lines and 250 to 400 test lines (`round-
 The facilitator described this idea to the owner as a fix in the CLI. The size above is larger than that description.
 The implementation and its review cycles use many tokens of the two participants. Thus the facilitator asks the owner before the consensus phase.
 The answer goes into the next artifact with its exact text.
+
+## Owner ruling on the scope (2026-12-12)
+
+> The owner answered: "Plný návrh". Translation: "Full design."
+
+The inbox file `parley-deck/inbox/user-to-claude-1_excluded-known-signer_scope-ruling.md` has the question, the selected option, and the two options that the owner did not select.
+The facilitator recommended a lean variant. The owner selected the full design that the two participants agreed in round 03.
+Thus no fourth round runs. Hermes-1 drafts `consensus.md`. Codex-1 checks it and signs. The drafter then writes `FINAL.md`.
