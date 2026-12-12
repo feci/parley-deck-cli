@@ -229,3 +229,8 @@ Hermes-1 reports these differences from the consensus: the Phase 4 section order
 `PRIMARY` `parley consensus finalize --dir . --by hermes-1 excluded-known-signer` printed `Finalized consensus and closed the idea using parley-deck/ideas/excluded-known-signer/FINAL.md` with exit code 0 and set `status: final`.
 
 Phase 5 starts. Codex-1 implements on the branch `excluded-known-signer` in this worktree.
+
+## Owner approval of the release (2026-12-13)
+
+The owner wrote in the chat: "ked to mas hotove, tak do deployni cez vsetky kanaly". The relay is `parley-deck/inbox/user-to-claude-1_excluded-known-signer_release-approval.md`.
+The facilitator reads it as the release approval that `FINAL.md` requires, valid after the idea is complete. The gates that only the owner can pass stay: npm, `parley protocol publish`, and the held CLI package for WinGet.
