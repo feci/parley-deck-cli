@@ -37,3 +37,27 @@ The classifier gives `deliberation`: the change touches more than 15 files and m
   the other participant's round-01 file.
 - The participants do not commit. The `workspace-write` sandbox cannot write to the Git directory of a worktree.
   The facilitator records each artifact in a commit that names its author.
+
+## Owner ruling at the fifth fix-up cycle (2026-12-12)
+
+- Escalation: `parley-deck/inbox/claude-1-to-user_addon-skills-ste100-alignment_cycle-5-branch-delete.md`.
+- The facilitator asked the owner in chat (in Slovak) how to continue with the `git branch -d` defect in
+  `skills/parley-worktrees/SKILL.md`. The two options were "Opraviť v 2.22.0 (Recommended)" and "Vydať teraz,
+  opraviť neskôr".
+- The owner answered: "Opraviť v 2.22.0 (Recommended)". Translation: "Fix it in 2.22.0 (recommended)."
+- Effect: fix-up cycle 5 is authorized for this defect only. The release of 2.22.0 follows the clean review.
+- Sequence: review round 06 (hermes-1, the finding and the exact fix), review consensus cycle 5 (second draft),
+  fix-up cycle 5 (codex-1), review round 07, closing consensus. The blocked first draft of the cycle 5 consensus
+  is `review/consensus-cycle-05-blocked.md`.
+
+## Review record
+
+| Round | Skill commit | Findings | Mechanical tool added by the facilitator after the round |
+| --- | --- | --- | --- |
+| 01 | `e2e58c5` | 2 MAJOR, 5 MINOR, 3 NIT | `tools/map-check.py`, `tools/ac-evidence.sh` |
+| 02 | `888e2bb` | 2 MINOR, 1 NIT | `tools/restriction-screen.py` |
+| 03 | `975e6b9` | 2 MINOR, 2 NIT | `tools/token-screen.py` |
+| 04 | `210bfc5` | 2 NIT | `tools/modal-screen.py`, fragment-quote check in `map-check.py` |
+| 05 | `6bbf452` | none | none |
+
+The tools give mechanical evidence. They give no verdict on meaning. The facilitator has no vote.
