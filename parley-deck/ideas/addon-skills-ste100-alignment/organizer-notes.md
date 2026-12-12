@@ -94,6 +94,27 @@ cycle 5 consensus if the guard stays a comment or becomes part of the command.
   (`blocking: yes`).
 - Phase 7 lets any participant draft the review consensus. hermes-1 drafts the second cycle 5 draft.
 
+## Owner ruling on the implementer after the provider stop of codex-1 (2026-12-12)
+
+- The facilitator asked the owner in chat (in Slovak): "Kto má dokončiť opravu (fix-up cyklus 5)?" The three
+  options were "Claude dokončí (Recommended)", "Skúsiť codex-1 ešte raz" and "Zastaviť a počkať".
+- The owner answered: "Claude dokončí (Recommended)". Translation: "Claude completes it (recommended)."
+- Text of the selected option: "Codex-1 je pre zvyšok tejto idey uvoľnený. Opravu jedného súboru a záverečný
+  záznam spravím ja (claude-1), hermes-1 ostáva nezávislý recenzent (iný model). Potom release 2.22.0 na všetky
+  kanály. Na účet codexu sa už v tejto idei nič neposiela."
+- Translation: "codex-1 is released for the remaining steps of this idea. I (claude-1) do the fix of one file
+  and the completion record. hermes-1 stays the independent reviewer (a different model). Then release 2.22.0
+  on all channels. Nothing more is sent to the codex account in this idea."
+- Effect:
+  - `implementer_reassigned: codex-1 to claude-1 — provider safety stop of codex-1, owner ruling — confirmed 2026-12-12`.
+  - codex-1 leaves the current membership of this idea. Its filed signoffs and findings stay in force. No
+    launch of codex-1 occurs again in this idea.
+  - claude-1 enters the current membership as the implementer and a required signer. claude-1 gives no
+    independent review and no verdict on its own work (§15). hermes-1 is the sole reviewer.
+  - `IMPLEMENTATION.md` stays the execution record. claude-1 adds its sections below the sections of codex-1 and
+    does not change them.
+- The facilitator changes the frontmatter of `00-prompt.md` after hermes-1 completes its current step.
+
 ## Review record
 
 | Round | Skill commit | Findings | Mechanical tool added by the facilitator after the round |
