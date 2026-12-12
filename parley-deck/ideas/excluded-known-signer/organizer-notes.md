@@ -188,3 +188,13 @@ The idea has no recorded quota policy, and a gateway budget stop gives no automa
 The facilitator filed `parley-deck/inbox/claude-1-to-user_excluded-known-signer_hermes-budget.md` and paused the idea.
 
 The owner's answer for round 05 is quoted in both round-05 files. The escalation `claude-1-to-user_excluded-known-signer_round-limit.md` moved to `parley-deck/inbox/archived/`.
+
+## Owner ruling on the gateway budget of hermes-1 (2026-12-12)
+
+The owner selected "Zvýšiť tf na 300 USD (Recommended)". The relay with the verbatim answer is `parley-deck/inbox/user-to-claude-1_excluded-known-signer_hermes-budget-ruling.md`.
+
+`PRIMARY` The facilitator changed `max_budget` of the key with alias `tf` on `litellm.marao.sk` from `200.0` to `300.0` (`POST /key/update`, HTTP 200).
+`PRIMARY` A read after the change gave `max_budget` `300.0`, spend `200.0659179100002`, `budget_duration` `30d`, `budget_reset_at` `2027-01-01T00:00:00Z`. The other fields of the key did not change.
+
+Membership, roles, model, and key of hermes-1 did not change. The answer is not a membership decision, thus no round file quotes it; this section and the relay are its record.
+The facilitator starts hermes-1 one time for the signoff that its round-05 file states.
