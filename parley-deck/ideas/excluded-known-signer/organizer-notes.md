@@ -104,3 +104,29 @@ The answer goes into the next artifact with its exact text.
 The inbox file `parley-deck/inbox/user-to-claude-1_excluded-known-signer_scope-ruling.md` has the question, the selected option, and the two options that the owner did not select.
 The facilitator recommended a lean variant. The owner selected the full design that the two participants agreed in round 03.
 Thus no fourth round runs. Hermes-1 drafts `consensus.md`. Codex-1 checks it and signs. The drafter then writes `FINAL.md`.
+
+## Consensus draft 1: blocked by codex-1 (2026-12-12)
+
+| Agent | Action | Result |
+| --- | --- | --- |
+| hermes-1 | drafted `consensus.md` (591 lines) and signed | `ACCEPT` |
+| codex-1 | checked the draft and signed | `BLOCK` with a counter-proposal |
+
+`PRIMARY` `parley consensus status --dir . excluded-known-signer` gave `Consensus: blocked`.
+Codex-1 reports a gap: the veto predicate at `internal/protocol/quota_retained.go:78` does not find a signoff with the plain form `Status: block`. Under the draft, a replacement consensus could then become `ready` while that veto is open.
+The counter-proposal also changes the order rules for relay, transition and publication commits, the rule for merge commits, the check of each vote against the membership at the time of the vote, the reviewer rule for recorded standard and fast reviews, and several acceptance commands.
+The facilitator did not check these claims and gives no verdict on them.
+
+The facilitator ran `parley consensus reopen --dir . --reason "…" excluded-known-signer`. The command moved the blocked draft to `round-03-consensus-aborted-01.md`, appended the reason, and set `status: round-03`.
+The facilitator then set `status: round-04`.
+
+### Round 04 (the third and last cross-review round)
+
+A `BLOCK` opens a new round, and the counter-proposal of the blocker is its starting point (Phase 3 rules).
+Process decision of the facilitator, to limit the number of agent runs:
+
+1. Hermes-1 writes `round-04/hermes-1.md`. It decides each point of the counter-proposal with its own check.
+2. In the same run, hermes-1 writes the second draft of `consensus.md` and signs it.
+3. Codex-1 checks the second draft. Its position for round 04 is its counter-proposal in the archived draft. It signs `ACCEPT`, or it blocks again.
+
+Section 4.0 permits at most three cross-review rounds after round 01 on this track. If codex-1 blocks the second draft, the facilitator escalates to the owner. No round 05 opens without an owner ruling.
