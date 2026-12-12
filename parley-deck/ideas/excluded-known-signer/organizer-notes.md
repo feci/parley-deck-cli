@@ -75,3 +75,24 @@ This clarification changes no other constraint. It is not a position on the stor
 
 Round 03 runs in sequence: codex-1 first, then hermes-1. It is the second of at most three cross-review rounds (section 4.0, deliberation).
 If the two round-03 files report no open point, hermes-1 drafts `consensus.md` and the two participants sign. The drafter then writes `FINAL.md`.
+
+## Round 03 record (2026-12-12)
+
+| Agent | File | Run | Result |
+| --- | --- | --- | --- |
+| codex-1 | `round-03/codex-1.md` | exit 0, no provider stop | wrote the file; two open points for hermes-1 |
+| hermes-1 | `round-03/hermes-1.md` (read the codex-1 round-03 file first) | exit 0 | wrote the file; reports "No open point." |
+
+Hermes-1 accepted the two open points of codex-1 (strict Git ancestry, and the check of the decision text above a filed vote).
+Hermes-1 added details that codex-1 did not see: a `prior_ruling` binding for a retrospective relay, and a rule for merge commits with two parents.
+Codex-1 checks these in the consensus phase.
+
+Size of the design in `round-03/hermes-1.md`, section 5 (estimate of hermes-1, not checked by the facilitator):
+seven production files with 400 to 620 lines, two new test files with 260 to 400 lines, and a change of the CI checkout depth to 0 on macOS and Ubuntu.
+Codex-1 estimates 400 to 650 production lines and 250 to 400 test lines (`round-03/codex-1.md:152`).
+
+### Scope question to the owner
+
+The facilitator described this idea to the owner as a fix in the CLI. The size above is larger than that description.
+The implementation and its review cycles use many tokens of the two participants. Thus the facilitator asks the owner before the consensus phase.
+The answer goes into the next artifact with its exact text.
