@@ -334,3 +334,12 @@ Validator output for the skill at `c9b6ebb` (file `checks-skill-c9b6ebb.txt` in 
 - `PRIMARY` The manifests hold file hashes and no version field. Only `skills/parley-deck/parley-addon.json` changed, because only `references/compatibility.json` changed in a skill directory. The version step 2.22.0 (`e2e58c5`) changed six manifests because that release changed skill text.
 
 Review round 03 by hermes-1 starts.
+
+## Review cycle 3: round 03 record (2026-12-13)
+
+`PRIMARY` Hermes-1 reviewed `fdc653e` (code commits `85cb8df` and `373b147`; skill commit `c9b6ebb`) and wrote `review/round-03/hermes-1.md`. It reports F-12 as fixed, with its three round-02 reproductions, the two replacement directions, and an overlay check of the three regression cases.
+`PRIMARY` It reports zero new findings of each severity. Verdict: approve.
+`PRIMARY` F-02 as measured by hermes-1: 3 Git subprocesses and 0.134 s to 0.279 s with zero records; 13 Git subprocesses and 0.337 s to 0.387 s with one record. The target holds. Its three runs do not repeat the 1.01 s first run of the validator.
+`PRIMARY` It reviewed the skill version step 2.23.0 (`c9b6ebb`) and the release preparation 1.58.0 (version, changelog, documentation, ten error texts) and reports no defect.
+
+The facilitator moved the signed review consensus of cycle 2 to `review/consensus-cycle-02.md` with `git mv` (no content change). Codex-1 drafts the review consensus of cycle 3.
