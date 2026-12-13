@@ -148,6 +148,13 @@ func ReadQuotaState(ideaDir string) (*quota.Kickoff, error) {
 
 // QuotaMembers is the signoff/close read gate. It never repairs a pending commit.
 func QuotaMembers(ideaDir string, fallback []string) (current, known []string, err error) {
+	m, err := ReadManualMembership(ideaDir)
+	if err != nil {
+		return nil, nil, err
+	}
+	if m != nil {
+		return m.Current, m.Known, nil
+	}
 	v, err := InspectQuota(ideaDir)
 	if os.IsNotExist(err) && v.History == nil {
 		return fallback, fallback, nil

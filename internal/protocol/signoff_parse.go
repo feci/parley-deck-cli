@@ -97,11 +97,16 @@ func ArchivedDecision(filename, previous, archive string) (string, bool) {
 	}
 	if cliArchiveName.MatchString(path.Base(filename)) {
 		const marker = "\n\n## Reopen reason\n\n"
-		tail, reason, found := strings.Cut(added, marker)
-		if !found || !strings.HasSuffix(reason, "\n") || strings.TrimSpace(reason) == "" {
+		additions, reason, found := strings.Cut(added, marker)
+		if !found || !strings.HasSuffix(reason, "\n") || strings.TrimSpace(reason) == "" || reason != strings.TrimSpace(reason)+"\n" {
 			return "", false
 		}
-		added = tail
+		// Without an append the pinned base fixes the only possible boundary.
+		// With an append, a second delimiter could be inside either signed text or the reason.
+		if strings.TrimSpace(additions) != "" && strings.Contains(reason, marker) {
+			return "", false
+		}
+		added = additions
 	}
 	if added != "" {
 		if !strings.HasSuffix(previous, "\n") && !strings.HasPrefix(added, "\n") {

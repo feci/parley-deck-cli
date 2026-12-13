@@ -30,7 +30,9 @@ type WorkspaceStatus struct {
 }
 
 type IdeaStatus struct {
-	QuotaPending string `json:"quota_pending,omitempty"`
+	Manual       *ManualMembership `json:"-"`
+	Recorded     bool              `json:"-"`
+	QuotaPending string            `json:"quota_pending,omitempty"`
 	Slug         string
 	Status       string
 	Participants []string
@@ -340,6 +342,10 @@ func readIdeas(path string) ([]IdeaStatus, error) {
 		return nil, err
 	}
 
+	records, err := manualRecords(path)
+	if err != nil {
+		return nil, err
+	}
 	var ideas []IdeaStatus
 	for _, entry := range entries {
 		if !entry.IsDir() {
@@ -347,15 +353,28 @@ func readIdeas(path string) ([]IdeaStatus, error) {
 		}
 		prompt := filepath.Join(path, entry.Name(), "00-prompt.md")
 		meta, err := ReadFrontmatter(prompt)
-		if errors.Is(err, os.ErrNotExist) {
+		recorded := manualPresent(filepath.Dir(prompt), records)
+		if errors.Is(err, os.ErrNotExist) && !recorded {
 			continue
 		}
-		if err != nil {
+		if err != nil && !recorded {
 			return nil, fmt.Errorf("%s: %w", prompt, err)
 		}
 		current := parseList(meta["participants"])
 		pending := ""
-		if v, e := InspectQuota(filepath.Dir(prompt)); e != nil {
+		var manual *ManualMembership
+		slug := first(meta["idea"], entry.Name())
+		if recorded {
+			delete(records, entry.Name())
+			slug = entry.Name()
+			manual, err = readRecordedMembership(filepath.Dir(prompt))
+			if err != nil {
+				pending = err.Error()
+				current = nil
+			} else {
+				current = manual.Current
+			}
+		} else if v, e := InspectQuota(filepath.Dir(prompt)); e != nil {
 			pending = e.Error()
 		} else {
 			pending = v.Pending
@@ -364,7 +383,9 @@ func readIdeas(path string) ([]IdeaStatus, error) {
 			}
 		}
 		ideas = append(ideas, IdeaStatus{
-			Slug:            first(meta["idea"], entry.Name()),
+			Slug:            slug,
+			Manual:          manual,
+			Recorded:        recorded,
 			Status:          first(meta["status"], "unknown"),
 			Participants:    current,
 			QuotaPending:    pending,
@@ -373,7 +394,14 @@ func readIdeas(path string) ([]IdeaStatus, error) {
 		})
 	}
 
+	// A removed or aliased recorded directory still owns its slug.
+	for slug := range records {
+		ideas = append(ideas, IdeaStatus{Slug: slug, Path: filepath.Join(path, slug), Recorded: true, QuotaPending: manualChanged.Error()})
+	}
 	sort.Slice(ideas, func(i, j int) bool {
+		if ideas[i].Slug == ideas[j].Slug {
+			return ideas[i].Recorded && !ideas[j].Recorded
+		}
 		return ideas[i].Slug < ideas[j].Slug
 	})
 	return ideas, nil
