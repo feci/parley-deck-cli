@@ -1,10 +1,10 @@
 ---
 idea: excluded-known-signer
-status: in-progress
+status: fix-up-cycle-1
 implementer: codex-1
 started: 2026-12-12
 branch: .#excluded-known-signer
-head-commit: 602c7da4f16c7d47bbbc49d5b5296bc735932add
+head-commit: 94940795041e6a66fc09927ceaa8985a39b445b0
 design-pr: n/a
 implementation-pr: n/a
 context_mode: full
@@ -30,15 +30,15 @@ Codex-1 drafted consensus version 3 and implemented it. Hermes-1 owns the indepe
 
 ## Deviations from FINAL.md
 
-**Reviewer check 1. Returned signers.** FINAL.md lines 419 to 425 require a fresh vote and preserve each open veto and reservation. An old acceptance could satisfy quorum after a return. The reader counts votes from the current membership period. An earlier open veto still blocks. An earlier reservation still applies after quorum is complete. `TestManualApprovalAfterReturn` and `TestManualVetoOccurrenceAndReturn` cover these cases.
+**Reviewer check 1. Returned signers.** Cycle 1 corrects the earlier interpretation. An eligible acceptance or reservation still counts after return. Only the disposed veto occurrence requires a fresh vote. The Phase 5 tests below record the earlier behavior. See F-07.
 
 **Reviewer check 2. Archive delimiter.** FINAL.md lines 342 to 349 require a single boundary. A combined append and reopen can contain two possible delimiters after the committed base. The reader refuses that archive. A delimiter already inside the committed base stays part of the decision. `TestManualOpaqueReasonAndAmbiguousBoundary` and `TestManualSignoffArchiveBoundary` check both cases.
 
-**Reviewer check 3. Removed directory.** FINAL.md lines 165 to 171 and 175 to 179 require directory lookup after record detection. A deleted directory has no live prompt row. The workspace reports the recorded basename with empty participants and a history error. A legacy alias cannot take its place. `TestManualRecordedSlugAfterDirectoryRemoval` covers this case.
+**Reviewer check 3. Removed directory.** FINAL.md lines 165 to 171 and 175 to 179 require directory lookup after record detection. A deleted directory has no live prompt row. The workspace reports the recorded basename with empty participants and a history error. A legacy alias cannot take its place. `TestManualRecordedSlugAfterDirectoryRemoval` covers this case. Cycle 1 applies the same error to draft, append, finalize, and reopen. See F-06.
 
 **Reviewer check 4. Merge evidence.** FINAL.md lines 284 to 289 require one pre-change evidence tree and one publication history. On equal transition lists, the reader refuses a merge transition if the candidate idea trees differ. It also refuses identical entries first published at different commits on separate parents. Such an entry has two publication deadlines. Check `TestManualMergeParents` and `TestManualSeparateRecordPrefixes`.
 
-**Reviewer check 5. Strict review evidence.** FINAL.md lines 236 to 240 require full-scope evidence at the reviewed revision. The reader checks the latest round, its independent reviewers, their scope, their findings, and the closing decision. A declared limited scope takes precedence over a reference to a future full review. The strict cases in `TestManualCompletedSubstitution` cover complete, limited-scope, stale-round, and unresolved-finding outcomes.
+**Reviewer check 5. Strict review evidence.** FINAL.md lines 236 to 240 require full-scope evidence at the reviewed revision. The reader checks the latest round, its independent reviewers, their scope, their findings, and the closing decision. A declared limited scope takes precedence over a reference to a future full review. The strict cases in `TestManualCompletedSubstitution` cover complete, limited-scope, stale-round, and unresolved-finding outcomes. Cycle 1 accepts explicit clean sections in the closing review. See F-10.
 
 **Reviewer check 6. Obligation evidence.** FINAL.md lines 400 to 415 bind the ruling, quote, and repair to one issue. The reader checks committed passages, reviewer identity, issue references, and the recorded result. Independent review must still check the meaning of the selected option and evidence. See FINAL.md lines 155 to 157 and 866 to 868. The section 12 veto and dispute IDs keep their original values.
 
@@ -1408,7 +1408,7 @@ FAIL
 
 The local changes are ready for independent review. The historical check uses the section 12 obligation IDs. AC-2 still needs the Darwin host result. AC-4 still needs the Ubuntu and macOS results. The implementer brief reserves `status: implemented` for pre-release acceptance. The facilitator can record the five commits below and run those checks.
 
-## Commit handoff
+## Phase 5 commit handoff
 
 The facilitator can record these commits in order. Each file occurs once.
 
@@ -1428,4 +1428,1568 @@ The facilitator can record these commits in order. Each file occurs once.
 4. `[codex-1] excluded-known-signer: check full Git history on macOS and Ubuntu`
    - `.github/workflows/tests.yml`
 5. `[codex-1] excluded-known-signer: IMPLEMENTATION.md — ready for review`
+   - `parley-deck/ideas/excluded-known-signer/IMPLEMENTATION.md`
+
+## Fix-up cycle 1
+
+Codex-1 applied fix-up cycle 1 on 2026-12-13.
+
+Codex-1 used the signed cycle 1 review. Both participants signed ACCEPT. The worktree starts at `94940795041e6a66fc09927ceaa8985a39b445b0`. The facilitator records the commits after handoff.
+
+The Phase 8 protocol packet used `context_mode: full`. Both hashes equal `92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15`. The fallback reason is empty.
+
+### Fixes applied
+
+**F-01. Retain obligations at merges.** The reader compares each parent roster with the child roster. Both parent orders retain the same veto and finding. The test checks both IDs and paths.
+
+Code and tests appear at `internal/protocol/manual_membership.go:1998`, `internal/consensus/manual_membership_test.go:1019`.
+
+```text
+manual_membership_test.go:1022: status: ready errors=[] missing=[] retained=[], err=<nil>; want blocked
+ok  	parley-deck-cli/internal/consensus	1.101s
+```
+
+**F-02. Read membership once per status sweep.** Workspace status supplies the same membership to consensus, run lookup, and the next-action planner. A new read checks Git and the working files again. Git supplies changed paths and modes. A separate parent graph preserves every edge. The reader batches blob reads.
+
+Code and tests appear at `internal/protocol/workspace.go:341`, `internal/protocol/manual_membership.go:468`, `internal/consensus/consensus.go:94`, `internal/runstate/runstate.go:320`, `internal/runplan/runplan.go:55`, `internal/app/app_test.go:1854`, `internal/consensus/manual_membership_test.go:1054`, `internal/consensus/manual_membership_test.go:1373`.
+
+```text
+app_test.go:1883: status [] started 29 Git processes, want at most 3
+ok  	parley-deck-cli/internal/app	0.452s
+ok  	parley-deck-cli/internal/protocol	14.732s
+ok  	parley-deck-cli/internal/consensus	1.272s
+```
+
+**F-03. Check every appended field.** The reader checks each suffix line in active and archived decisions. It rejects extra prose, headings, duplicate fields, and incomplete votes. An append refusal preserves both files.
+
+Code and tests appear at `internal/protocol/signoff_parse.go:139`, `internal/protocol/manual_membership_test.go:649`, `internal/consensus/manual_membership_test.go:1083`.
+
+```text
+manual_membership_test.go:667: consensus.md suffix "\n### Signoff: b - 2026-12-12\nStatus: accept\n## Addendum\n": valid=true
+ok  	parley-deck-cli/internal/protocol	0.347s
+ok  	parley-deck-cli/internal/consensus	2.766s
+```
+
+**F-04. Accept separator whitespace.** The reader accepts spaces, tabs, LF, and normalized CRLF at a line boundary. CLI archives require the exact reason delimiter.
+
+Code and tests appear at `internal/protocol/signoff_parse.go:95`, `internal/protocol/manual_membership_test.go:673`, `internal/consensus/manual_membership_test.go:1108`.
+
+```text
+manual_membership_test.go:683: end "\n" suffix "\n": valid=false
+ok  	parley-deck-cli/internal/protocol	0.380s
+ok  	parley-deck-cli/internal/consensus	0.738s
+```
+
+**F-05. Report the affected decision and vote.** The requested decision supplies its current signoff syntax errors. The reader checks each protected occurrence and reports the affected voter. A lost vote still takes precedence over a missing target.
+
+Code and tests appear at `internal/protocol/manual_membership.go:1811`, `internal/consensus/consensus.go:153`, `internal/consensus/manual_membership_test.go:1122`, `internal/consensus/manual_membership_test.go:1163`.
+
+```text
+manual_membership_test.go:1128: [line 11: unknown signoff status "bogus" line 8: unrecorded historical signoff for codex-1 line 11: unrecorded historical signoff for hermes-1]
+ok  	parley-deck-cli/internal/consensus	2.760s
+```
+
+**F-06. Check manual membership before mutation.** Quota import, the projection lock, and finalize use the manual store gate. All four mutations return the status error for a missing prompt or directory. The test compares the tree after each refusal.
+
+Code and tests appear at `internal/protocol/manual_membership.go:2386`, `internal/membership/revision.go:19`, `internal/membership/lock.go:89`, `internal/consensus/consensus.go:426`, `internal/consensus/manual_membership_test.go:1193`.
+
+```text
+manual_membership_test.go:1200: draft: open /var/folders/5c/z7k7jrsn7wj6dz706tjj1xzm0000gn/T/TestManualMutationWithMissingSource00-prompt.md97884894/001/parley-deck/ideas/addon-skills-ste100-alignment/00-prompt.md: no such file or directory, want manual membership: prompt differs from recorded membership and identical tree
+ok  	parley-deck-cli/internal/consensus	1.463s
+```
+
+**F-07. Preserve an eligible vote after return.** The reader removes only a disposed veto from effective votes. A duplicate append leaves the file intact. The veto control also checks a second veto at a new position.
+
+Code and tests appear at `internal/protocol/manual_membership.go:1700`, `internal/consensus/manual_membership_test.go:997`, `internal/consensus/manual_membership_test.go:710`.
+
+```text
+manual_membership_test.go:991: status: partial errors=[] missing=[codex-1] retained=[], err=<nil>; want ready
+ok  	parley-deck-cli/internal/consensus	8.471s
+```
+
+**F-08. Identify duplicate committed role keys.** The committed parser returns the key name. A duplicate key in the working file returns the prompt drift error.
+
+Code and tests appear at `internal/protocol/manual_membership.go:1361`, `internal/consensus/manual_membership_test.go:1229`.
+
+```text
+manual_membership_test.go:1217: manual membership: prompt differs from recorded membership
+ok  	parley-deck-cli/internal/consensus	1.453s
+```
+
+**F-09. Prove the CLI archive boundary.** The reader carries the source decision through the replacement edge, including an unsigned source or an archive before kickoff. A reason supplies no votes. An ambiguous vote produces a diagnostic at its header.
+
+Code and tests appear at `internal/protocol/manual_membership.go:1811`, `internal/protocol/manual_membership.go:1998`, `internal/consensus/manual_membership_test.go:1248`, `internal/consensus/manual_membership_test.go:985`.
+
+```text
+manual_membership_test.go:1267: status: blocked errors=[] missing=[] retained=[obligation-e392204423de3fd98677bdfced88f8cbc6db59229ff7d39a1ecf3af9dbcba172: veto from round-01-consensus-aborted-01.md], err=<nil>; want ready
+ok  	parley-deck-cli/internal/consensus	10.033s
+```
+
+**F-10. Accept explicit clean review sections.** The strict close check accepts the four historical clean sections and an empty template. A real finding, a contradictory body, or an empty severity title prevents admission.
+
+Code and tests appear at `internal/protocol/manual_membership.go:2041`, `internal/consensus/manual_membership_test.go:146`.
+
+```text
+manual_membership_test.go:375: status:  errors=[] missing=[] retained=[], err=manual membership: invalid admission for claude-1; want partial
+ok  	parley-deck-cli/internal/consensus	4.966s
+```
+
+**Size item 2. Remove the free-text departure rule.** The reader checks prior quota snapshots for the same idea. It applies the quota history validator and History.Dropped to the named agent. An incomplete history prevents admission. A ruling about another agent permits an authorized return.
+
+Code and tests appear at `internal/protocol/manual_membership.go:1245`, `internal/quota/history.go:170`, `internal/consensus/manual_membership_test.go:1300`, `internal/consensus/manual_membership_test.go:762`.
+
+```text
+manual_membership_test.go:1355: accepted return
+ok  	parley-deck-cli/internal/consensus	7.310s
+ok  	parley-deck-cli/internal/quota	0.442s
+```
+
+**F-11. Pin the closing review at execution.** The test changes only review prose at execution. The original closing review remains valid. The mutant disabled only the pinned-byte comparison. The production comparison and its identical-blob control passed.
+
+Code and tests appear at `internal/protocol/manual_membership.go:1461`, `internal/consensus/manual_membership_test.go:309`.
+
+```text
+manual_membership_test.go:363: accepted invalid evidence
+ok  	parley-deck-cli/internal/consensus	1.621s
+```
+
+### F-02 measurements
+
+A wrapper on `PATH` counted each Git invocation. Each cell has three serial runs in fresh CLI processes. Each figure gives elapsed seconds and Git calls. Both binaries used the same wrapper, checkout, and output destination. The baseline binary includes F-01. It predates the status changes.
+
+The zero-record deck has 111 idea directories. The one-record fixture uses `7231049e6ce59f43075d3ef546450b41a925bd19` and the two section 12 fixture commits. The fixture has its own index, branches, and working files.
+
+| Records | Status format | Before, seconds / calls | After, seconds / calls |
+|---:|---|---|---|
+| 0 | human | 14.483 / 1393, 12.534 / 1393, 12.382 / 1393 | 0.537 / 3, 0.129 / 3, 0.131 / 3 |
+| 0 | json | 1.502 / 157, 1.525 / 157, 1.535 / 157 | 0.126 / 3, 0.125 / 3, 0.128 / 3 |
+| 1 | human | 47.263 / 2749, 50.078 / 2749, 54.925 / 2749 | 0.428 / 13, 0.374 / 13, 0.372 / 13 |
+| 1 | json | 7.003 / 311, 7.625 / 311, 6.602 / 311 | 0.369 / 13, 0.371 / 13, 0.348 / 13 |
+
+
+The full status JSON matched after exclusion of `last_event_age`. The human output matched after exclusion of elapsed event ages. The single-idea results matched for both decisions on each deck. Each of the four JSON summaries preserved both signoffs and all error fields.
+
+```text
+zero False {'triage': 'reserved', 'missing': None, 'errors': None, 'participants': ['codex-1', 'hermes-1'], 'retained_obligations': None}
+zero True {'triage': 'ready', 'missing': None, 'errors': None, 'participants': ['codex-1', 'hermes-1'], 'retained_obligations': None}
+one False {'triage': 'partial', 'missing': ['claude-1'], 'errors': None, 'participants': ['hermes-1', 'claude-1'], 'retained_obligations': None}
+one True {'triage': 'ready', 'missing': None, 'errors': None, 'participants': ['hermes-1', 'claude-1'], 'retained_obligations': None}
+```
+
+### Scope and size
+
+Cycle 1 removes the binary Git tree decoder, HEAD cache, admission-period vote filter, and English permanent-departure rule. The run planner also needed the workspace result. It previously opened consensus again for each completed round. The trajectory verifier uses the shared workspace lookup.
+
+`internal/protocol/manual_membership.go` has 2,404 lines. The reviewed file had 2,437 lines. The code and test diff against the handoff HEAD follows.
+
+```text
+14	23	internal/app/app.go
+43	0	internal/app/app_test.go
+1	1	internal/app/trajectory_verify.go
+25	35	internal/consensus/consensus.go
+454	18	internal/consensus/manual_membership_test.go
+1	1	internal/membership/lock.go
+2	8	internal/membership/revision.go
+276	309	internal/protocol/manual_membership.go
+43	1	internal/protocol/manual_membership_test.go
+35	4	internal/protocol/signoff_parse.go
+179	55	internal/protocol/workspace.go
+7	2	internal/quota/history.go
+21	16	internal/runplan/runplan.go
+38	35	internal/runstate/runstate.go
+```
+
+### Validation evidence for cycle 1
+
+Go commands ran one at a time with `GOCACHE=$PWD/.gocache`, `GOMAXPROCS=2`, and `GOFLAGS=-p=2`. The host checks reported load below 18 and available memory. The sandbox refused `sysctl vm.swapusage` with `sysctl: sysctl fmt -1 1024 1: Operation not permitted`.
+
+**AC-1.** Build and vet each exited 0 with empty output.
+
+```sh
+go build ./...
+go vet ./internal/consensus/... ./internal/protocol/... ./internal/quota/... ./internal/membership/... ./internal/app/... ./internal/runstate/... ./internal/runplan/...
+```
+
+**AC-2.** The protocol, consensus, and quota packages passed. Both corpus tests passed. The membership package needs the host process check. The package command exited 1.
+
+```sh
+go test -v ./internal/protocol ./internal/consensus ./internal/quota ./internal/membership -count=1 -p 2
+```
+
+```text
+ok  	parley-deck-cli/internal/protocol	19.913s
+--- PASS: TestLiveDeckConsensusCorpusMalformedNotAboveBase (8.69s)
+--- PASS: TestLiveDeckConsensusCorpusNoStatusErrors (8.20s)
+ok  	parley-deck-cli/internal/consensus	98.638s
+ok  	parley-deck-cli/internal/quota	1.565s
+    cycle2_test.go:213: unsettled writer for idea native-crash: c10ad9d8-3d2c-4b97-b614-59f3d8f49de2: only proven-dead local supervisor, writer and process group may be settled; stop/verify the original host's supervisor and writer, then run parley quota recover; legacy or unknown identity requires restoration of authentic terminal evidence, never a fabricated settlement
+--- FAIL: TestQuotaCycle2NativeCrashWriter (0.24s)
+FAIL	parley-deck-cli/internal/membership	27.368s
+```
+
+<details>
+<summary>Full AC-2 command output</summary>
+
+```text
+=== RUN   TestEmbeddedDefaultMatchesLiveDeck
+--- PASS: TestEmbeddedDefaultMatchesLiveDeck (0.00s)
+=== RUN   TestDefaultCooperationForInit
+--- PASS: TestDefaultCooperationForInit (0.00s)
+=== RUN   TestNoSection2AsAStoreInstructions
+    drift_test.go:346: skipping bundled skill protocol: open ../../../parley-deck-skill/skills/parley-deck/references/COOPERATION.md: no such file or directory (sibling checkout not present)
+    drift_test.go:346: skipping skill SKILL.md: open ../../../parley-deck-skill/skills/parley-deck/SKILL.md: no such file or directory (sibling checkout not present)
+    drift_test.go:355: NOTE: checked 2 of 4 surfaces — the bundled skill protocol and SKILL.md live in the sibling parley-deck-skill checkout and were not readable here; they are NOT enforced by this run
+--- PASS: TestNoSection2AsAStoreInstructions (0.00s)
+=== RUN   TestDriftAnchorsAcceptTheGeneratedRosterTable
+=== RUN   TestDriftAnchorsAcceptTheGeneratedRosterTable/the_hand-written_literal
+=== RUN   TestDriftAnchorsAcceptTheGeneratedRosterTable/what_roster_render_emits
+=== RUN   TestDriftAnchorsAcceptTheGeneratedRosterTable/tight_padding,_no_State
+=== RUN   TestDriftAnchorsAcceptTheGeneratedRosterTable/wildly_padded
+=== RUN   TestDriftAnchorsAcceptTheGeneratedRosterTable/a_renamed_column_is_NOT_this_table
+=== RUN   TestDriftAnchorsAcceptTheGeneratedRosterTable/a_shorter_header_is_NOT_this_table
+=== RUN   TestDriftAnchorsAcceptTheGeneratedRosterTable/prose_that_mentions_the_columns
+=== RUN   TestDriftAnchorsAcceptTheGeneratedRosterTable/the_host-handle_table_is_a_different_table
+--- PASS: TestDriftAnchorsAcceptTheGeneratedRosterTable (0.00s)
+    --- PASS: TestDriftAnchorsAcceptTheGeneratedRosterTable/the_hand-written_literal (0.00s)
+    --- PASS: TestDriftAnchorsAcceptTheGeneratedRosterTable/what_roster_render_emits (0.00s)
+    --- PASS: TestDriftAnchorsAcceptTheGeneratedRosterTable/tight_padding,_no_State (0.00s)
+    --- PASS: TestDriftAnchorsAcceptTheGeneratedRosterTable/wildly_padded (0.00s)
+    --- PASS: TestDriftAnchorsAcceptTheGeneratedRosterTable/a_renamed_column_is_NOT_this_table (0.00s)
+    --- PASS: TestDriftAnchorsAcceptTheGeneratedRosterTable/a_shorter_header_is_NOT_this_table (0.00s)
+    --- PASS: TestDriftAnchorsAcceptTheGeneratedRosterTable/prose_that_mentions_the_columns (0.00s)
+    --- PASS: TestDriftAnchorsAcceptTheGeneratedRosterTable/the_host-handle_table_is_a_different_table (0.00s)
+=== RUN   TestActiveExecutionHistoryChainAndCorruption
+--- PASS: TestActiveExecutionHistoryChainAndCorruption (0.03s)
+=== RUN   TestDraftRecoveryIntegrityAndExactBinding
+=== RUN   TestDraftRecoveryIntegrityAndExactBinding/consensus.md
+=== RUN   TestDraftRecoveryIntegrityAndExactBinding/FINAL.md
+=== RUN   TestDraftRecoveryIntegrityAndExactBinding/review/consensus.md
+--- PASS: TestDraftRecoveryIntegrityAndExactBinding (0.00s)
+    --- PASS: TestDraftRecoveryIntegrityAndExactBinding/consensus.md (0.00s)
+    --- PASS: TestDraftRecoveryIntegrityAndExactBinding/FINAL.md (0.00s)
+    --- PASS: TestDraftRecoveryIntegrityAndExactBinding/review/consensus.md (0.00s)
+=== RUN   TestImplementerDesignationFourStates
+=== RUN   TestImplementerDesignationFourStates/key_absent
+=== RUN   TestImplementerDesignationFourStates/present_empty
+=== RUN   TestImplementerDesignationFourStates/present_whitespace
+=== RUN   TestImplementerDesignationFourStates/none
+=== RUN   TestImplementerDesignationFourStates/none_any_casing
+=== RUN   TestImplementerDesignationFourStates/none_padded
+=== RUN   TestImplementerDesignationFourStates/id
+=== RUN   TestImplementerDesignationFourStates/double-quoted_id
+=== RUN   TestImplementerDesignationFourStates/single-quoted_id
+=== RUN   TestImplementerDesignationFourStates/malformed_inline_comment_never_repaired
+--- PASS: TestImplementerDesignationFourStates (0.00s)
+    --- PASS: TestImplementerDesignationFourStates/key_absent (0.00s)
+    --- PASS: TestImplementerDesignationFourStates/present_empty (0.00s)
+    --- PASS: TestImplementerDesignationFourStates/present_whitespace (0.00s)
+    --- PASS: TestImplementerDesignationFourStates/none (0.00s)
+    --- PASS: TestImplementerDesignationFourStates/none_any_casing (0.00s)
+    --- PASS: TestImplementerDesignationFourStates/none_padded (0.00s)
+    --- PASS: TestImplementerDesignationFourStates/id (0.00s)
+    --- PASS: TestImplementerDesignationFourStates/double-quoted_id (0.00s)
+    --- PASS: TestImplementerDesignationFourStates/single-quoted_id (0.00s)
+    --- PASS: TestImplementerDesignationFourStates/malformed_inline_comment_never_repaired (0.00s)
+=== RUN   TestReadImplementerDesignationBareKeyIsPresentEmpty
+--- PASS: TestReadImplementerDesignationBareKeyIsPresentEmpty (0.00s)
+=== RUN   TestResolveImplementerChain
+--- PASS: TestResolveImplementerChain (0.00s)
+=== RUN   TestImplementerSourceDistinctions
+--- PASS: TestImplementerSourceDistinctions (0.00s)
+=== RUN   TestDesignationRecordsRequireConfirmation
+--- PASS: TestDesignationRecordsRequireConfirmation (0.00s)
+=== RUN   TestConfirmationRecordsAreFailClosed
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/control:_confirmed_waiver
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/control:_marker_any_casing
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/zcode_case:_negated_marker
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/negated_reason_with_valid_tail
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/unconfirmed_reason_with_valid_tail
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/claude_MAJOR-3:_waiver_naming_kimi-10_against_kimi-1
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/claude_B5:_prefix_collision_zz-impl-2_vs_zz-impl
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/VC-D:_invalid_calendar_date
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/missing_reason_segment
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/empty_reason_segment
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/AF-15:_hyphenated_not-yet-confirmed
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/AF-15:_hyphenated_not-confirmed
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/AF-15_(a):_hyphenated_un-confirmed
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/AF-15_(a):_space-separated_un_confirmed
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/AF-15_(a):_cased_UN-Confirmed
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/AF-15_boundary:_cannot-confirmed_is_not_a_negation
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/AF-15_boundary:_unconfirmedness_is_not_the_enumerated_negation
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/AF-15_boundary:_run_confirmed_stays_a_plain_reason
+=== RUN   TestConfirmationRecordsAreFailClosed/waiver/AF-15_boundary:_em-dash_detail_is_not_a_separator_(NIT-2(a))
+=== RUN   TestConfirmationRecordsAreFailClosed/reassignment/control:_confirmed_pair
+=== RUN   TestConfirmationRecordsAreFailClosed/reassignment/zcode_case:_negated_marker
+=== RUN   TestConfirmationRecordsAreFailClosed/reassignment/VC-D:_invalid_calendar_date
+=== RUN   TestConfirmationRecordsAreFailClosed/reassignment/missing_reason_segment
+=== RUN   TestConfirmationRecordsAreFailClosed/reassignment/same-id_tier_change_(the_documented_exit)
+=== RUN   TestConfirmationRecordsAreFailClosed/reassignment/AF-15:_hyphenated_not-yet-confirmed
+=== RUN   TestConfirmationRecordsAreFailClosed/reassignment/AF-15:_hyphenated_not-confirmed
+=== RUN   TestConfirmationRecordsAreFailClosed/reassignment/AF-15_(a):_hyphenated_un-confirmed
+=== RUN   TestConfirmationRecordsAreFailClosed/reassignment/AF-15_(a):_space-separated_un_confirmed
+=== RUN   TestConfirmationRecordsAreFailClosed/reassignment/AF-15_boundary:_cannot-confirmed_is_not_a_negation
+--- PASS: TestConfirmationRecordsAreFailClosed (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/control:_confirmed_waiver (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/control:_marker_any_casing (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/zcode_case:_negated_marker (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/negated_reason_with_valid_tail (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/unconfirmed_reason_with_valid_tail (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/claude_MAJOR-3:_waiver_naming_kimi-10_against_kimi-1 (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/claude_B5:_prefix_collision_zz-impl-2_vs_zz-impl (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/VC-D:_invalid_calendar_date (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/missing_reason_segment (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/empty_reason_segment (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/AF-15:_hyphenated_not-yet-confirmed (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/AF-15:_hyphenated_not-confirmed (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/AF-15_(a):_hyphenated_un-confirmed (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/AF-15_(a):_space-separated_un_confirmed (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/AF-15_(a):_cased_UN-Confirmed (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/AF-15_boundary:_cannot-confirmed_is_not_a_negation (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/AF-15_boundary:_unconfirmedness_is_not_the_enumerated_negation (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/AF-15_boundary:_run_confirmed_stays_a_plain_reason (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/waiver/AF-15_boundary:_em-dash_detail_is_not_a_separator_(NIT-2(a)) (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/reassignment/control:_confirmed_pair (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/reassignment/zcode_case:_negated_marker (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/reassignment/VC-D:_invalid_calendar_date (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/reassignment/missing_reason_segment (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/reassignment/same-id_tier_change_(the_documented_exit) (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/reassignment/AF-15:_hyphenated_not-yet-confirmed (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/reassignment/AF-15:_hyphenated_not-confirmed (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/reassignment/AF-15_(a):_hyphenated_un-confirmed (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/reassignment/AF-15_(a):_space-separated_un_confirmed (0.00s)
+    --- PASS: TestConfirmationRecordsAreFailClosed/reassignment/AF-15_boundary:_cannot-confirmed_is_not_a_negation (0.00s)
+=== RUN   TestInitFillsWorkspaceAndCreatedDate
+--- PASS: TestInitFillsWorkspaceAndCreatedDate (0.00s)
+=== RUN   TestStaticBootstrapTemplateKeepsItsPlaceholders
+--- PASS: TestStaticBootstrapTemplateKeepsItsPlaceholders (0.00s)
+=== RUN   TestManualSignoffArchiveBoundary
+--- PASS: TestManualSignoffArchiveBoundary (0.00s)
+=== RUN   TestManualReplay
+=== RUN   TestManualReplay/facilitator
+=== RUN   TestManualReplay/organizer
+=== RUN   TestManualReplay/no_authority
+=== RUN   TestManualReplay/different_facilitator
+=== RUN   TestManualReplay/wrong_organizer
+=== RUN   TestManualReplay/nonparticipant_organizer
+=== RUN   TestManualReplay/duplicate_facilitator
+=== RUN   TestManualReplay/conflicting_roles
+=== RUN   TestManualReplay/lenses
+=== RUN   TestManualReplay/bad_role
+=== RUN   TestManualReplay/duplicate_roster
+=== RUN   TestManualReplay/no-op
+=== RUN   TestManualReplay/extra_admission
+=== RUN   TestManualReplay/outsider_initial
+=== RUN   TestManualReplay/outsider_after
+=== RUN   TestManualReplay/omitted_reversal
+=== RUN   TestManualReplay/track_drift
+=== RUN   TestManualReplay/wrong_kickoff
+=== RUN   TestManualReplay/worktree_edit
+=== RUN   TestManualReplay/worktree_delete
+=== RUN   TestManualReplay/committed_delete
+=== RUN   TestManualReplay/symlink
+=== RUN   TestManualReplay/index_only
+=== RUN   TestManualReplay/retry
+=== RUN   TestManualReplay/unrelated_commit
+=== RUN   TestManualReplay/wrong_selection
+=== RUN   TestManualReplay/same_P
+=== RUN   TestManualReplay/relay_after_T
+=== RUN   TestManualReplay/relay_at_T
+=== RUN   TestManualReplay/escape
+=== RUN   TestManualReplay/wrong_mode
+=== RUN   TestManualReplay/wrong_blob
+=== RUN   TestManualReplay/bad_digest
+=== RUN   TestManualReplay/alias
+=== RUN   TestManualReplay/non-Git
+=== RUN   TestManualReplay/shallow
+=== RUN   TestManualReplay/live_roster
+=== RUN   TestManualReplay/live_track
+=== RUN   TestManualReplay/committed_roster_divergence
+=== RUN   TestManualReplay/unknown_key
+=== RUN   TestManualReplay/malformed_predecessor
+=== RUN   TestManualReplay/truncation
+=== RUN   TestManualReplay/rewrite
+=== RUN   TestManualReplay/wrong_from
+=== RUN   TestManualReplay/wrong_to
+=== RUN   TestManualReplay/wrong_idea
+=== RUN   TestManualReplay/mismatched_JSON
+--- PASS: TestManualReplay (9.84s)
+    --- PASS: TestManualReplay/facilitator (0.20s)
+    --- PASS: TestManualReplay/organizer (0.20s)
+    --- PASS: TestManualReplay/no_authority (0.22s)
+    --- PASS: TestManualReplay/different_facilitator (0.20s)
+    --- PASS: TestManualReplay/wrong_organizer (0.19s)
+    --- PASS: TestManualReplay/nonparticipant_organizer (0.20s)
+    --- PASS: TestManualReplay/duplicate_facilitator (0.18s)
+    --- PASS: TestManualReplay/conflicting_roles (0.18s)
+    --- PASS: TestManualReplay/lenses (0.20s)
+    --- PASS: TestManualReplay/bad_role (0.18s)
+    --- PASS: TestManualReplay/duplicate_roster (0.18s)
+    --- PASS: TestManualReplay/no-op (0.17s)
+    --- PASS: TestManualReplay/extra_admission (0.20s)
+    --- PASS: TestManualReplay/outsider_initial (0.18s)
+    --- PASS: TestManualReplay/outsider_after (0.18s)
+    --- PASS: TestManualReplay/omitted_reversal (0.24s)
+    --- PASS: TestManualReplay/track_drift (0.21s)
+    --- PASS: TestManualReplay/wrong_kickoff (0.18s)
+    --- PASS: TestManualReplay/worktree_edit (0.18s)
+    --- PASS: TestManualReplay/worktree_delete (0.22s)
+    --- PASS: TestManualReplay/committed_delete (0.27s)
+    --- PASS: TestManualReplay/symlink (0.19s)
+    --- PASS: TestManualReplay/index_only (0.21s)
+    --- PASS: TestManualReplay/retry (0.23s)
+    --- PASS: TestManualReplay/unrelated_commit (0.21s)
+    --- PASS: TestManualReplay/wrong_selection (0.20s)
+    --- PASS: TestManualReplay/same_P (0.23s)
+    --- PASS: TestManualReplay/relay_after_T (0.25s)
+    --- PASS: TestManualReplay/relay_at_T (0.24s)
+    --- PASS: TestManualReplay/escape (0.18s)
+    --- PASS: TestManualReplay/wrong_mode (0.21s)
+    --- PASS: TestManualReplay/wrong_blob (0.18s)
+    --- PASS: TestManualReplay/bad_digest (0.18s)
+    --- PASS: TestManualReplay/alias (0.25s)
+    --- PASS: TestManualReplay/non-Git (0.21s)
+    --- PASS: TestManualReplay/shallow (0.32s)
+    --- PASS: TestManualReplay/live_roster (0.21s)
+    --- PASS: TestManualReplay/live_track (0.21s)
+    --- PASS: TestManualReplay/committed_roster_divergence (0.21s)
+    --- PASS: TestManualReplay/unknown_key (0.21s)
+    --- PASS: TestManualReplay/malformed_predecessor (0.21s)
+    --- PASS: TestManualReplay/truncation (0.21s)
+    --- PASS: TestManualReplay/rewrite (0.21s)
+    --- PASS: TestManualReplay/wrong_from (0.23s)
+    --- PASS: TestManualReplay/wrong_to (0.24s)
+    --- PASS: TestManualReplay/wrong_idea (0.23s)
+    --- PASS: TestManualReplay/mismatched_JSON (0.23s)
+=== RUN   TestManualStrictJSON
+--- PASS: TestManualStrictJSON (0.11s)
+=== RUN   TestManualMergeParents
+=== RUN   TestManualMergeParents/false/compatible
+=== RUN   TestManualMergeParents/false/second_parent
+=== RUN   TestManualMergeParents/false/divergent
+=== RUN   TestManualMergeParents/false/rewritten
+=== RUN   TestManualMergeParents/false/record_loss
+=== RUN   TestManualMergeParents/false/incomparable
+=== RUN   TestManualMergeParents/false/new_transition
+=== RUN   TestManualMergeParents/false/ambiguous_evidence
+=== RUN   TestManualMergeParents/true/compatible
+=== RUN   TestManualMergeParents/true/second_parent
+=== RUN   TestManualMergeParents/true/divergent
+=== RUN   TestManualMergeParents/true/rewritten
+=== RUN   TestManualMergeParents/true/record_loss
+=== RUN   TestManualMergeParents/true/incomparable
+=== RUN   TestManualMergeParents/true/new_transition
+=== RUN   TestManualMergeParents/true/ambiguous_evidence
+--- PASS: TestManualMergeParents (4.02s)
+    --- PASS: TestManualMergeParents/false/compatible (0.24s)
+    --- PASS: TestManualMergeParents/false/second_parent (0.29s)
+    --- PASS: TestManualMergeParents/false/divergent (0.25s)
+    --- PASS: TestManualMergeParents/false/rewritten (0.26s)
+    --- PASS: TestManualMergeParents/false/record_loss (0.23s)
+    --- PASS: TestManualMergeParents/false/incomparable (0.26s)
+    --- PASS: TestManualMergeParents/false/new_transition (0.24s)
+    --- PASS: TestManualMergeParents/false/ambiguous_evidence (0.26s)
+    --- PASS: TestManualMergeParents/true/compatible (0.24s)
+    --- PASS: TestManualMergeParents/true/second_parent (0.25s)
+    --- PASS: TestManualMergeParents/true/divergent (0.25s)
+    --- PASS: TestManualMergeParents/true/rewritten (0.26s)
+    --- PASS: TestManualMergeParents/true/record_loss (0.24s)
+    --- PASS: TestManualMergeParents/true/incomparable (0.27s)
+    --- PASS: TestManualMergeParents/true/new_transition (0.23s)
+    --- PASS: TestManualMergeParents/true/ambiguous_evidence (0.26s)
+=== RUN   TestManualPublicationBoundary
+--- PASS: TestManualPublicationBoundary (0.17s)
+=== RUN   TestManualSnapshotsWithCompatibleThirdParent
+--- PASS: TestManualSnapshotsWithCompatibleThirdParent (0.56s)
+=== RUN   TestManualSeparateRecordPrefixes
+--- PASS: TestManualSeparateRecordPrefixes (0.30s)
+=== RUN   TestManualStoreInPinnedTree
+--- PASS: TestManualStoreInPinnedTree (0.21s)
+=== RUN   TestManualRecordedSlugAfterDirectoryRemoval
+--- PASS: TestManualRecordedSlugAfterDirectoryRemoval (0.18s)
+=== RUN   TestManualDiscoveryAfterUnshallow
+--- PASS: TestManualDiscoveryAfterUnshallow (0.35s)
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors/extra_admission
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors/missing_admission
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors/unrelated_evidence
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors/missing_blob
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors/path_traversal
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors/late_authority
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors/same_transition
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors/unpublished_prior
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors/retro_without_prior
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors/copied_original
+=== RUN   TestManualOwnerAuthorityAndAdmissionErrors/symlinked_prior
+--- PASS: TestManualOwnerAuthorityAndAdmissionErrors (3.72s)
+    --- PASS: TestManualOwnerAuthorityAndAdmissionErrors/extra_admission (0.33s)
+    --- PASS: TestManualOwnerAuthorityAndAdmissionErrors/missing_admission (0.37s)
+    --- PASS: TestManualOwnerAuthorityAndAdmissionErrors/unrelated_evidence (0.38s)
+    --- PASS: TestManualOwnerAuthorityAndAdmissionErrors/missing_blob (0.34s)
+    --- PASS: TestManualOwnerAuthorityAndAdmissionErrors/path_traversal (0.31s)
+    --- PASS: TestManualOwnerAuthorityAndAdmissionErrors/late_authority (0.27s)
+    --- PASS: TestManualOwnerAuthorityAndAdmissionErrors/same_transition (0.27s)
+    --- PASS: TestManualOwnerAuthorityAndAdmissionErrors/unpublished_prior (0.37s)
+    --- PASS: TestManualOwnerAuthorityAndAdmissionErrors/retro_without_prior (0.34s)
+    --- PASS: TestManualOwnerAuthorityAndAdmissionErrors/copied_original (0.33s)
+    --- PASS: TestManualOwnerAuthorityAndAdmissionErrors/symlinked_prior (0.43s)
+=== RUN   TestManualProtectedSuffixFields
+--- PASS: TestManualProtectedSuffixFields (0.00s)
+=== RUN   TestManualProtectedSeparator
+--- PASS: TestManualProtectedSeparator (0.00s)
+=== RUN   TestReadRosterIDs
+--- PASS: TestReadRosterIDs (0.00s)
+=== RUN   TestReadRosterIDsMissing
+--- PASS: TestReadRosterIDsMissing (0.00s)
+=== RUN   TestCreateIdeaFullProvenanceOutsideFence
+--- PASS: TestCreateIdeaFullProvenanceOutsideFence (0.00s)
+=== RUN   TestValidateRoundOneArtifactRequiresExistingAlternatives
+--- PASS: TestValidateRoundOneArtifactRequiresExistingAlternatives (0.00s)
+=== RUN   TestValidateRoundOneArtifactUnreadable
+--- PASS: TestValidateRoundOneArtifactUnreadable (0.00s)
+=== RUN   TestReadFrontmatter
+--- PASS: TestReadFrontmatter (0.00s)
+=== RUN   TestInitWorkspaceAndStatus
+--- PASS: TestInitWorkspaceAndStatus (0.01s)
+=== RUN   TestInitWorkspaceWritesConsumerVersionMeta
+--- PASS: TestInitWorkspaceWritesConsumerVersionMeta (0.00s)
+=== RUN   TestCreateIdeaWithExclusionsRecordsExcluded
+--- PASS: TestCreateIdeaWithExclusionsRecordsExcluded (0.00s)
+=== RUN   TestCreateIdeaNoExclusionsOmitsExcludedLine
+--- PASS: TestCreateIdeaNoExclusionsOmitsExcludedLine (0.00s)
+=== RUN   TestTimestampedSlugShortensLongTask
+--- PASS: TestTimestampedSlugShortensLongTask (0.00s)
+=== RUN   TestTimestampedSlugFallsBackForEmptyTask
+--- PASS: TestTimestampedSlugFallsBackForEmptyTask (0.00s)
+=== RUN   TestInitWorkspaceWithTransportSeedsTransport
+--- PASS: TestInitWorkspaceWithTransportSeedsTransport (0.01s)
+PASS
+ok  	parley-deck-cli/internal/protocol	19.913s
+=== RUN   TestQuotaCycle3PendingDeclineDoesNotGrantMembership
+--- PASS: TestQuotaCycle3PendingDeclineDoesNotGrantMembership (0.27s)
+=== RUN   TestQuotaCycle3PendingDeclineBoundaries
+=== RUN   TestQuotaCycle3PendingDeclineBoundaries/accept
+=== RUN   TestQuotaCycle3PendingDeclineBoundaries/reserve
+=== RUN   TestQuotaCycle3PendingDeclineBoundaries/ordinary-block
+=== RUN   TestQuotaCycle3PendingDeclineBoundaries/quoted-note
+=== RUN   TestQuotaCycle3PendingDeclineBoundaries/mentioned-note
+=== RUN   TestQuotaCycle3PendingDeclineBoundaries/missing-counter
+=== RUN   TestQuotaCycle3PendingDeclineBoundaries/literal-status
+=== RUN   TestQuotaCycle3PendingDeclineBoundaries/outsider
+=== RUN   TestQuotaCycle3PendingDeclineBoundaries/review
+=== RUN   TestQuotaCycle3PendingDeclineBoundaries/policy-on
+--- PASS: TestQuotaCycle3PendingDeclineBoundaries (0.57s)
+    --- PASS: TestQuotaCycle3PendingDeclineBoundaries/accept (0.06s)
+    --- PASS: TestQuotaCycle3PendingDeclineBoundaries/reserve (0.06s)
+    --- PASS: TestQuotaCycle3PendingDeclineBoundaries/ordinary-block (0.06s)
+    --- PASS: TestQuotaCycle3PendingDeclineBoundaries/quoted-note (0.06s)
+    --- PASS: TestQuotaCycle3PendingDeclineBoundaries/mentioned-note (0.06s)
+    --- PASS: TestQuotaCycle3PendingDeclineBoundaries/missing-counter (0.05s)
+    --- PASS: TestQuotaCycle3PendingDeclineBoundaries/literal-status (0.05s)
+    --- PASS: TestQuotaCycle3PendingDeclineBoundaries/outsider (0.05s)
+    --- PASS: TestQuotaCycle3PendingDeclineBoundaries/review (0.06s)
+    --- PASS: TestQuotaCycle3PendingDeclineBoundaries/policy-on (0.05s)
+=== RUN   TestProtocolPhaseThreeTemplateConsensusReady
+--- PASS: TestProtocolPhaseThreeTemplateConsensusReady (0.01s)
+=== RUN   TestLiveDeckConsensusCorpusMalformedNotAboveBase
+    consensus_gate_regression_test.go:106: malformed: integrate-parley-bidding-addon ([line 163: notes are required for 🟡 ACCEPT-WITH-RESERVATIONS])
+    consensus_gate_regression_test.go:106: malformed: loop-engineering-research ([line 135: notes are required for 🟡 ACCEPT-WITH-RESERVATIONS line 149: notes are required for 🟡 ACCEPT-WITH-RESERVATIONS])
+    consensus_gate_regression_test.go:106: malformed: meta-protocol-change-devx-speed ([line 121: unknown signoff status "✅ ACCEPT — design is unanimous (✅ ×4, zero reservations). Owner approved the"])
+    consensus_gate_regression_test.go:106: malformed: parley-design-skills ([line 405: duplicate signoff for codex-1 line 444: duplicate signoff for codex-1])
+    consensus_gate_regression_test.go:106: malformed: protocol-restructure-appendices ([line 74: unknown signoff status "✅ ACCEPT — unanimous ✅ ×4. Proceeding to Phase 6 review of the reorder."])
+    consensus_gate_regression_test.go:106: malformed: readme-skill-catalogue ([line 152: notes are required for 🟡 ACCEPT-WITH-RESERVATIONS])
+    consensus_gate_regression_test.go:106: malformed: skills-cli-install-path ([line 151: notes are required for 🟡 ACCEPT-WITH-RESERVATIONS line 156: notes are required for 🟡 ACCEPT-WITH-RESERVATIONS])
+    consensus_gate_regression_test.go:106: malformed: sync-skill-protocol-fallback ([line 84: unknown signoff status "✅ ACCEPT — body verbatim + patch bump as I proposed; I accept the neutral-header" line 89: unknown signoff status "✅ ACCEPT — this is exactly the narrow hybrid I recommended (body verbatim, neutral" line 93: unknown signoff status "🟡 ACCEPT-WITH-RESERVATIONS — agrees body-verbatim + neutral header + patch. Reserves" line 99: unknown signoff status "✅ ACCEPT — recommended pure (A); the neutral-header exception is within my \"placeholder"])
+    consensus_gate_regression_test.go:106: malformed: track-aware-driver ([line 108: unknown signoff status "✅ ACCEPT — unanimous on substance (2×✅, 1×🟡 whose reservation the test plan resolves)."])
+    consensus_gate_regression_test.go:112: corpus: 89 consensus.md checked, 9 malformed (base 9)
+--- PASS: TestLiveDeckConsensusCorpusMalformedNotAboveBase (8.69s)
+=== RUN   TestDraftAndAppendSignoffTriage
+--- PASS: TestDraftAndAppendSignoffTriage (0.11s)
+=== RUN   TestMalformedSignoffs
+--- PASS: TestMalformedSignoffs (0.01s)
+=== RUN   TestManualStatusAliasesAffectTriage
+--- PASS: TestManualStatusAliasesAffectTriage (0.01s)
+=== RUN   TestFinalizeCreatesFinalAndUpdatesStatus
+--- PASS: TestFinalizeCreatesFinalAndUpdatesStatus (0.15s)
+=== RUN   TestReservedFinalizeRequiresOpenItems
+--- PASS: TestReservedFinalizeRequiresOpenItems (0.08s)
+=== RUN   TestReservedFinalizeSucceedsWithOpenItems
+--- PASS: TestReservedFinalizeSucceedsWithOpenItems (0.11s)
+=== RUN   TestReopenBlockedConsensus
+--- PASS: TestReopenBlockedConsensus (0.02s)
+=== RUN   TestReviewDraftUsesReviewPath
+--- PASS: TestReviewDraftUsesReviewPath (0.02s)
+=== RUN   TestDraftSelectsLatestRoundNumerically
+--- PASS: TestDraftSelectsLatestRoundNumerically (0.03s)
+=== RUN   TestFinalizeRejectsASubstantiveFinalWithTheWrongSlugOrStatus
+=== RUN   TestFinalizeRejectsASubstantiveFinalWithTheWrongSlugOrStatus/another_idea's_FINAL
+=== RUN   TestFinalizeRejectsASubstantiveFinalWithTheWrongSlugOrStatus/status_is_not_final
+=== RUN   TestFinalizeRejectsASubstantiveFinalWithTheWrongSlugOrStatus/no_idea_slug_at_all
+--- PASS: TestFinalizeRejectsASubstantiveFinalWithTheWrongSlugOrStatus (0.35s)
+    --- PASS: TestFinalizeRejectsASubstantiveFinalWithTheWrongSlugOrStatus/another_idea's_FINAL (0.11s)
+    --- PASS: TestFinalizeRejectsASubstantiveFinalWithTheWrongSlugOrStatus/status_is_not_final (0.11s)
+    --- PASS: TestFinalizeRejectsASubstantiveFinalWithTheWrongSlugOrStatus/no_idea_slug_at_all (0.12s)
+=== RUN   TestReviewExclusionReadsThePinNotTheDesignation
+--- PASS: TestReviewExclusionReadsThePinNotTheDesignation (0.00s)
+=== RUN   TestExpectedRoundParticipantsUnaffectedByDesignation
+=== RUN   TestExpectedRoundParticipantsUnaffectedByDesignation/design_round
+=== RUN   TestExpectedRoundParticipantsUnaffectedByDesignation/review_round,_unresolvable
+=== RUN   TestExpectedRoundParticipantsUnaffectedByDesignation/review_round,_FINAL_drafter
+=== RUN   TestExpectedRoundParticipantsUnaffectedByDesignation/review_round,_pin
+--- PASS: TestExpectedRoundParticipantsUnaffectedByDesignation (0.00s)
+    --- PASS: TestExpectedRoundParticipantsUnaffectedByDesignation/design_round (0.00s)
+    --- PASS: TestExpectedRoundParticipantsUnaffectedByDesignation/review_round,_unresolvable (0.00s)
+    --- PASS: TestExpectedRoundParticipantsUnaffectedByDesignation/review_round,_FINAL_drafter (0.00s)
+    --- PASS: TestExpectedRoundParticipantsUnaffectedByDesignation/review_round,_pin (0.00s)
+=== RUN   TestDropoutHistoricalBlockAndFindingsStayBinding
+--- PASS: TestDropoutHistoricalBlockAndFindingsStayBinding (0.21s)
+=== RUN   TestManualCompletedSubstitution
+=== RUN   TestManualCompletedSubstitution/complete
+=== RUN   TestManualCompletedSubstitution/review_changed_before_E
+=== RUN   TestManualCompletedSubstitution/blocked
+=== RUN   TestManualCompletedSubstitution/missing_voter
+=== RUN   TestManualCompletedSubstitution/duplicate
+=== RUN   TestManualCompletedSubstitution/fixes
+=== RUN   TestManualCompletedSubstitution/wrong_revision
+=== RUN   TestManualCompletedSubstitution/wrong_draft
+=== RUN   TestManualCompletedSubstitution/no_repair
+=== RUN   TestManualCompletedSubstitution/wrong_recipient
+=== RUN   TestManualCompletedSubstitution/later_quote
+=== RUN   TestManualCompletedSubstitution/missing_original
+=== RUN   TestManualCompletedSubstitution/bad_original
+=== RUN   TestManualCompletedSubstitution/late_evidence
+=== RUN   TestManualCompletedSubstitution/unknown_disposition
+=== RUN   TestManualCompletedSubstitution/quotation_only
+=== RUN   TestManualCompletedSubstitution/unrelated_repair
+=== RUN   TestManualCompletedSubstitution/absent_selection
+=== RUN   TestManualCompletedSubstitution/late_echo
+=== RUN   TestManualCompletedSubstitution/late_change
+=== RUN   TestManualCompletedSubstitution/three_voters
+=== RUN   TestManualCompletedSubstitution/third_voter_missing
+=== RUN   TestManualCompletedSubstitution/standard_complete
+=== RUN   TestManualCompletedSubstitution/fast_complete
+=== RUN   TestManualCompletedSubstitution/successor_absent
+=== RUN   TestManualCompletedSubstitution/independent_absent
+=== RUN   TestManualCompletedSubstitution/strict_complete
+=== RUN   TestManualCompletedSubstitution/strict_empty_placeholder
+=== RUN   TestManualCompletedSubstitution/strict_detailed_placeholder
+=== RUN   TestManualCompletedSubstitution/strict_contradictory
+=== RUN   TestManualCompletedSubstitution/strict_empty_title
+=== RUN   TestManualCompletedSubstitution/strict_unresolved
+=== RUN   TestManualCompletedSubstitution/strict_limited_scope
+=== RUN   TestManualCompletedSubstitution/strict_old_round
+=== RUN   TestManualCompletedSubstitution/malformed_count
+=== RUN   TestManualCompletedSubstitution/duplicate_gate
+=== RUN   TestManualCompletedSubstitution/blocked_gate
+=== RUN   TestManualCompletedSubstitution/absent_count
+=== RUN   TestManualCompletedSubstitution/invalid_status
+=== RUN   TestManualCompletedSubstitution/missing_notes
+=== RUN   TestManualCompletedSubstitution/wrong_original_recipient
+=== RUN   TestManualCompletedSubstitution/repair_by_implementer
+=== RUN   TestManualCompletedSubstitution/unrelated_verified_repair
+=== RUN   TestManualCompletedSubstitution/admission_at_P
+=== RUN   TestManualCompletedSubstitution/wrong_prior_selection
+--- PASS: TestManualCompletedSubstitution (33.35s)
+    --- PASS: TestManualCompletedSubstitution/complete (0.70s)
+    --- PASS: TestManualCompletedSubstitution/review_changed_before_E (0.53s)
+    --- PASS: TestManualCompletedSubstitution/blocked (0.53s)
+    --- PASS: TestManualCompletedSubstitution/missing_voter (0.52s)
+    --- PASS: TestManualCompletedSubstitution/duplicate (0.52s)
+    --- PASS: TestManualCompletedSubstitution/fixes (0.54s)
+    --- PASS: TestManualCompletedSubstitution/wrong_revision (0.53s)
+    --- PASS: TestManualCompletedSubstitution/wrong_draft (0.50s)
+    --- PASS: TestManualCompletedSubstitution/no_repair (0.50s)
+    --- PASS: TestManualCompletedSubstitution/wrong_recipient (0.53s)
+    --- PASS: TestManualCompletedSubstitution/later_quote (0.54s)
+    --- PASS: TestManualCompletedSubstitution/missing_original (0.55s)
+    --- PASS: TestManualCompletedSubstitution/bad_original (0.55s)
+    --- PASS: TestManualCompletedSubstitution/late_evidence (0.57s)
+    --- PASS: TestManualCompletedSubstitution/unknown_disposition (0.54s)
+    --- PASS: TestManualCompletedSubstitution/quotation_only (0.55s)
+    --- PASS: TestManualCompletedSubstitution/unrelated_repair (0.67s)
+    --- PASS: TestManualCompletedSubstitution/absent_selection (0.59s)
+    --- PASS: TestManualCompletedSubstitution/late_echo (0.56s)
+    --- PASS: TestManualCompletedSubstitution/late_change (0.48s)
+    --- PASS: TestManualCompletedSubstitution/three_voters (1.06s)
+    --- PASS: TestManualCompletedSubstitution/third_voter_missing (0.78s)
+    --- PASS: TestManualCompletedSubstitution/standard_complete (1.11s)
+    --- PASS: TestManualCompletedSubstitution/fast_complete (1.30s)
+    --- PASS: TestManualCompletedSubstitution/successor_absent (1.07s)
+    --- PASS: TestManualCompletedSubstitution/independent_absent (0.95s)
+    --- PASS: TestManualCompletedSubstitution/strict_complete (1.12s)
+    --- PASS: TestManualCompletedSubstitution/strict_empty_placeholder (1.04s)
+    --- PASS: TestManualCompletedSubstitution/strict_detailed_placeholder (0.92s)
+    --- PASS: TestManualCompletedSubstitution/strict_contradictory (0.94s)
+    --- PASS: TestManualCompletedSubstitution/strict_empty_title (0.97s)
+    --- PASS: TestManualCompletedSubstitution/strict_unresolved (0.96s)
+    --- PASS: TestManualCompletedSubstitution/strict_limited_scope (0.85s)
+    --- PASS: TestManualCompletedSubstitution/strict_old_round (0.64s)
+    --- PASS: TestManualCompletedSubstitution/malformed_count (0.59s)
+    --- PASS: TestManualCompletedSubstitution/duplicate_gate (0.58s)
+    --- PASS: TestManualCompletedSubstitution/blocked_gate (0.52s)
+    --- PASS: TestManualCompletedSubstitution/absent_count (0.71s)
+    --- PASS: TestManualCompletedSubstitution/invalid_status (0.87s)
+    --- PASS: TestManualCompletedSubstitution/missing_notes (0.93s)
+    --- PASS: TestManualCompletedSubstitution/wrong_original_recipient (1.04s)
+    --- PASS: TestManualCompletedSubstitution/repair_by_implementer (0.94s)
+    --- PASS: TestManualCompletedSubstitution/unrelated_verified_repair (0.71s)
+    --- PASS: TestManualCompletedSubstitution/admission_at_P (0.67s)
+    --- PASS: TestManualCompletedSubstitution/wrong_prior_selection (1.06s)
+=== RUN   TestManualMixedStoreBeforeMutation
+=== RUN   TestManualMixedStoreBeforeMutation/quota-kickoff.json
+=== RUN   TestManualMixedStoreBeforeMutation/quota-history
+--- PASS: TestManualMixedStoreBeforeMutation (0.24s)
+    --- PASS: TestManualMixedStoreBeforeMutation/quota-kickoff.json (0.13s)
+    --- PASS: TestManualMixedStoreBeforeMutation/quota-history (0.11s)
+=== RUN   TestLiveDeckConsensusCorpusNoStatusErrors
+--- PASS: TestLiveDeckConsensusCorpusNoStatusErrors (8.20s)
+=== RUN   TestManualLegacyExcludedIdeas
+--- PASS: TestManualLegacyExcludedIdeas (1.17s)
+=== RUN   TestManualArchiveAndAppend
+=== RUN   TestManualArchiveAndAppend/active
+=== RUN   TestManualArchiveAndAppend/ordinary
+=== RUN   TestManualArchiveAndAppend/cli
+=== RUN   TestManualArchiveAndAppend/combined_cli
+=== RUN   TestManualArchiveAndAppend/combined_ordinary
+=== RUN   TestManualArchiveAndAppend/crlf
+=== RUN   TestManualArchiveAndAppend/no_final_newline
+=== RUN   TestManualArchiveAndAppend/literal_heading
+=== RUN   TestManualArchiveAndAppend/reason_with_vote
+=== RUN   TestManualArchiveAndAppend/altered_vote
+=== RUN   TestManualArchiveAndAppend/missing_vote
+=== RUN   TestManualArchiveAndAppend/missing_archive
+=== RUN   TestManualArchiveAndAppend/altered_archive
+=== RUN   TestManualArchiveAndAppend/truncated_archive
+=== RUN   TestManualArchiveAndAppend/wrong_archive
+=== RUN   TestManualArchiveAndAppend/extra_former_vote
+=== RUN   TestManualArchiveAndAppend/late_copy
+=== RUN   TestManualArchiveAndAppend/forged_vote
+=== RUN   TestManualArchiveAndAppend/altered_prefix
+=== RUN   TestManualArchiveAndAppend/duplicate
+=== RUN   TestManualArchiveAndAppend/live_append
+=== RUN   TestManualArchiveAndAppend/former_append
+--- PASS: TestManualArchiveAndAppend (8.13s)
+    --- PASS: TestManualArchiveAndAppend/active (0.49s)
+    --- PASS: TestManualArchiveAndAppend/ordinary (0.24s)
+    --- PASS: TestManualArchiveAndAppend/cli (0.23s)
+    --- PASS: TestManualArchiveAndAppend/combined_cli (0.20s)
+    --- PASS: TestManualArchiveAndAppend/combined_ordinary (0.21s)
+    --- PASS: TestManualArchiveAndAppend/crlf (0.24s)
+    --- PASS: TestManualArchiveAndAppend/no_final_newline (0.23s)
+    --- PASS: TestManualArchiveAndAppend/literal_heading (0.26s)
+    --- PASS: TestManualArchiveAndAppend/reason_with_vote (0.23s)
+    --- PASS: TestManualArchiveAndAppend/altered_vote (0.75s)
+    --- PASS: TestManualArchiveAndAppend/missing_vote (0.85s)
+    --- PASS: TestManualArchiveAndAppend/missing_archive (0.27s)
+    --- PASS: TestManualArchiveAndAppend/altered_archive (0.28s)
+    --- PASS: TestManualArchiveAndAppend/truncated_archive (0.27s)
+    --- PASS: TestManualArchiveAndAppend/wrong_archive (0.28s)
+    --- PASS: TestManualArchiveAndAppend/extra_former_vote (0.27s)
+    --- PASS: TestManualArchiveAndAppend/late_copy (0.31s)
+    --- PASS: TestManualArchiveAndAppend/forged_vote (0.21s)
+    --- PASS: TestManualArchiveAndAppend/altered_prefix (0.80s)
+    --- PASS: TestManualArchiveAndAppend/duplicate (0.80s)
+    --- PASS: TestManualArchiveAndAppend/live_append (0.42s)
+    --- PASS: TestManualArchiveAndAppend/former_append (0.30s)
+=== RUN   TestManualPinnedReviewers
+=== RUN   TestManualPinnedReviewers/standard/FINAL.md
+=== RUN   TestManualPinnedReviewers/standard/IMPLEMENTATION.md
+=== RUN   TestManualPinnedReviewers/fast/FINAL.md
+=== RUN   TestManualPinnedReviewers/fast/IMPLEMENTATION.md
+--- PASS: TestManualPinnedReviewers (3.61s)
+    --- PASS: TestManualPinnedReviewers/standard/FINAL.md (0.86s)
+    --- PASS: TestManualPinnedReviewers/standard/IMPLEMENTATION.md (0.89s)
+    --- PASS: TestManualPinnedReviewers/fast/FINAL.md (0.92s)
+    --- PASS: TestManualPinnedReviewers/fast/IMPLEMENTATION.md (0.94s)
+=== RUN   TestManualFinalVotes
+=== RUN   TestManualFinalVotes/collapsed
+=== RUN   TestManualFinalVotes/separate
+=== RUN   TestManualFinalVotes/unsigned_separate
+=== RUN   TestManualFinalVotes/ineligible
+=== RUN   TestManualFinalVotes/changed
+=== RUN   TestManualFinalVotes/lost
+=== RUN   TestManualFinalVotes/archived
+=== RUN   TestManualFinalVotes/missing_consensus
+=== RUN   TestManualFinalVotes/legacy
+--- PASS: TestManualFinalVotes (4.09s)
+    --- PASS: TestManualFinalVotes/collapsed (1.31s)
+    --- PASS: TestManualFinalVotes/separate (0.22s)
+    --- PASS: TestManualFinalVotes/unsigned_separate (0.22s)
+    --- PASS: TestManualFinalVotes/ineligible (0.21s)
+    --- PASS: TestManualFinalVotes/changed (0.22s)
+    --- PASS: TestManualFinalVotes/lost (0.22s)
+    --- PASS: TestManualFinalVotes/archived (0.27s)
+    --- PASS: TestManualFinalVotes/missing_consensus (1.33s)
+    --- PASS: TestManualFinalVotes/legacy (0.09s)
+=== RUN   TestManualVetoOccurrenceAndReturn
+--- PASS: TestManualVetoOccurrenceAndReturn (1.04s)
+=== RUN   TestManualEligibilityAcrossReturn
+=== RUN   TestManualEligibilityAcrossReturn/before_admission
+=== RUN   TestManualEligibilityAcrossReturn/during_absence
+=== RUN   TestManualEligibilityAcrossReturn/fresh_vote
+=== RUN   TestManualEligibilityAcrossReturn/reservation
+=== RUN   TestManualEligibilityAcrossReturn/consensus_reopen
+=== RUN   TestManualEligibilityAcrossReturn/changed_slug
+=== RUN   TestManualEligibilityAcrossReturn/other_dropout
+=== RUN   TestManualEligibilityAcrossReturn/reused_ruling
+=== RUN   TestManualEligibilityAcrossReturn/archived_ruling
+=== RUN   TestManualEligibilityAcrossReturn/copied_ruling
+=== RUN   TestManualEligibilityAcrossReturn/reattested_ruling
+=== RUN   TestManualEligibilityAcrossReturn/fresh_removal
+=== RUN   TestManualEligibilityAcrossReturn/explicit_next_decision
+=== RUN   TestManualEligibilityAcrossReturn/ambiguous_next_decision
+--- PASS: TestManualEligibilityAcrossReturn (6.00s)
+    --- PASS: TestManualEligibilityAcrossReturn/before_admission (0.34s)
+    --- PASS: TestManualEligibilityAcrossReturn/during_absence (0.35s)
+    --- PASS: TestManualEligibilityAcrossReturn/fresh_vote (0.67s)
+    --- PASS: TestManualEligibilityAcrossReturn/reservation (0.22s)
+    --- PASS: TestManualEligibilityAcrossReturn/consensus_reopen (0.52s)
+    --- PASS: TestManualEligibilityAcrossReturn/changed_slug (0.21s)
+    --- PASS: TestManualEligibilityAcrossReturn/other_dropout (0.31s)
+    --- PASS: TestManualEligibilityAcrossReturn/reused_ruling (0.40s)
+    --- PASS: TestManualEligibilityAcrossReturn/archived_ruling (0.46s)
+    --- PASS: TestManualEligibilityAcrossReturn/copied_ruling (0.47s)
+    --- PASS: TestManualEligibilityAcrossReturn/reattested_ruling (0.47s)
+    --- PASS: TestManualEligibilityAcrossReturn/fresh_removal (0.43s)
+    --- PASS: TestManualEligibilityAcrossReturn/explicit_next_decision (0.57s)
+    --- PASS: TestManualEligibilityAcrossReturn/ambiguous_next_decision (0.58s)
+=== RUN   TestManualFindingDisposition
+=== RUN   TestManualFindingDisposition/open
+=== RUN   TestManualFindingDisposition/resolved
+=== RUN   TestManualFindingDisposition/independent
+=== RUN   TestManualFindingDisposition/execution_implementer
+=== RUN   TestManualFindingDisposition/unsupported
+=== RUN   TestManualFindingDisposition/negated
+=== RUN   TestManualFindingDisposition/other_finding
+--- PASS: TestManualFindingDisposition (2.00s)
+    --- PASS: TestManualFindingDisposition/open (0.24s)
+    --- PASS: TestManualFindingDisposition/resolved (0.32s)
+    --- PASS: TestManualFindingDisposition/independent (0.32s)
+    --- PASS: TestManualFindingDisposition/execution_implementer (0.30s)
+    --- PASS: TestManualFindingDisposition/unsupported (0.25s)
+    --- PASS: TestManualFindingDisposition/negated (0.27s)
+    --- PASS: TestManualFindingDisposition/other_finding (0.30s)
+=== RUN   TestManualValidCollapsedFinalize
+--- PASS: TestManualValidCollapsedFinalize (0.64s)
+=== RUN   TestManualDuplicateOwnerAndKickoffDrop
+--- PASS: TestManualDuplicateOwnerAndKickoffDrop (0.23s)
+=== RUN   TestManualOpaqueReasonAndAmbiguousBoundary
+--- PASS: TestManualOpaqueReasonAndAmbiguousBoundary (0.27s)
+=== RUN   TestManualApprovalAfterReturn
+=== RUN   TestManualApprovalAfterReturn/accept
+=== RUN   TestManualApprovalAfterReturn/reserve
+--- PASS: TestManualApprovalAfterReturn (1.49s)
+    --- PASS: TestManualApprovalAfterReturn/accept (0.75s)
+    --- PASS: TestManualApprovalAfterReturn/reserve (0.75s)
+=== RUN   TestManualMergeRetainsParentObligations
+=== RUN   TestManualMergeRetainsParentObligations/departure_first
+=== RUN   TestManualMergeRetainsParentObligations/review_first
+--- PASS: TestManualMergeRetainsParentObligations (0.62s)
+    --- PASS: TestManualMergeRetainsParentObligations/departure_first (0.33s)
+    --- PASS: TestManualMergeRetainsParentObligations/review_first (0.29s)
+=== RUN   TestManualWorkspaceRefresh
+--- PASS: TestManualWorkspaceRefresh (0.36s)
+=== RUN   TestManualProtectedSuffixRefusesAppend
+=== RUN   TestManualProtectedSuffixRefusesAppend/consensus.md/##_Addendum
+=== RUN   TestManualProtectedSuffixRefusesAppend/consensus.md/Extra_text.
+=== RUN   TestManualProtectedSuffixRefusesAppend/consensus.md/Status:_accept
+=== RUN   TestManualProtectedSuffixRefusesAppend/round-01-consensus-aborted-01.md/##_Addendum
+=== RUN   TestManualProtectedSuffixRefusesAppend/round-01-consensus-aborted-01.md/Extra_text.
+=== RUN   TestManualProtectedSuffixRefusesAppend/round-01-consensus-aborted-01.md/Status:_accept
+--- PASS: TestManualProtectedSuffixRefusesAppend (2.55s)
+    --- PASS: TestManualProtectedSuffixRefusesAppend/consensus.md/##_Addendum (0.42s)
+    --- PASS: TestManualProtectedSuffixRefusesAppend/consensus.md/Extra_text. (0.42s)
+    --- PASS: TestManualProtectedSuffixRefusesAppend/consensus.md/Status:_accept (0.41s)
+    --- PASS: TestManualProtectedSuffixRefusesAppend/round-01-consensus-aborted-01.md/##_Addendum (0.44s)
+    --- PASS: TestManualProtectedSuffixRefusesAppend/round-01-consensus-aborted-01.md/Extra_text. (0.43s)
+    --- PASS: TestManualProtectedSuffixRefusesAppend/round-01-consensus-aborted-01.md/Status:_accept (0.43s)
+=== RUN   TestManualBlankLineAfterVote
+--- PASS: TestManualBlankLineAfterVote (0.26s)
+=== RUN   TestManualSyntaxOnRequestedDecision
+=== RUN   TestManualSyntaxOnRequestedDecision/false_false
+=== RUN   TestManualSyntaxOnRequestedDecision/false_true
+=== RUN   TestManualSyntaxOnRequestedDecision/true_false
+=== RUN   TestManualSyntaxOnRequestedDecision/true_true
+--- PASS: TestManualSyntaxOnRequestedDecision (2.04s)
+    --- PASS: TestManualSyntaxOnRequestedDecision/false_false (0.53s)
+    --- PASS: TestManualSyntaxOnRequestedDecision/false_true (0.51s)
+    --- PASS: TestManualSyntaxOnRequestedDecision/true_false (0.51s)
+    --- PASS: TestManualSyntaxOnRequestedDecision/true_true (0.49s)
+=== RUN   TestManualSecondProtectedVote
+--- PASS: TestManualSecondProtectedVote (0.36s)
+=== RUN   TestManualMutationWithMissingSource
+=== RUN   TestManualMutationWithMissingSource/00-prompt.md
+=== RUN   TestManualMutationWithMissingSource/directory
+--- PASS: TestManualMutationWithMissingSource (0.94s)
+    --- PASS: TestManualMutationWithMissingSource/00-prompt.md (0.47s)
+    --- PASS: TestManualMutationWithMissingSource/directory (0.48s)
+=== RUN   TestManualDuplicateReviewerRole
+=== RUN   TestManualDuplicateReviewerRole/IMPLEMENTATION.md/implementer
+=== RUN   TestManualDuplicateReviewerRole/IMPLEMENTATION.md/drafted-by
+=== RUN   TestManualDuplicateReviewerRole/FINAL.md/implementer
+=== RUN   TestManualDuplicateReviewerRole/FINAL.md/drafted-by
+--- PASS: TestManualDuplicateReviewerRole (1.01s)
+    --- PASS: TestManualDuplicateReviewerRole/IMPLEMENTATION.md/implementer (0.27s)
+    --- PASS: TestManualDuplicateReviewerRole/IMPLEMENTATION.md/drafted-by (0.26s)
+    --- PASS: TestManualDuplicateReviewerRole/FINAL.md/implementer (0.24s)
+    --- PASS: TestManualDuplicateReviewerRole/FINAL.md/drafted-by (0.25s)
+=== RUN   TestManualReopenReasonAtFirstAppearance
+=== RUN   TestManualReopenReasonAtFirstAppearance/unsigned
+=== RUN   TestManualReopenReasonAtFirstAppearance/before_kickoff
+=== RUN   TestManualReopenReasonAtFirstAppearance/unknown_source
+=== RUN   TestManualReopenReasonAtFirstAppearance/signed_veto
+--- PASS: TestManualReopenReasonAtFirstAppearance (1.04s)
+    --- PASS: TestManualReopenReasonAtFirstAppearance/unsigned (0.24s)
+    --- PASS: TestManualReopenReasonAtFirstAppearance/before_kickoff (0.27s)
+    --- PASS: TestManualReopenReasonAtFirstAppearance/unknown_source (0.27s)
+    --- PASS: TestManualReopenReasonAtFirstAppearance/signed_veto (0.25s)
+=== RUN   TestManualReturnAfterQuotaHistory
+=== RUN   TestManualReturnAfterQuotaHistory/kickoff
+=== RUN   TestManualReturnAfterQuotaHistory/downgrade
+=== RUN   TestManualReturnAfterQuotaHistory/incomplete
+=== RUN   TestManualReturnAfterQuotaHistory/unrelated_identity
+=== RUN   TestManualReturnAfterQuotaHistory/missing_authority
+--- PASS: TestManualReturnAfterQuotaHistory (1.96s)
+    --- PASS: TestManualReturnAfterQuotaHistory/kickoff (0.37s)
+    --- PASS: TestManualReturnAfterQuotaHistory/downgrade (0.46s)
+    --- PASS: TestManualReturnAfterQuotaHistory/incomplete (0.38s)
+    --- PASS: TestManualReturnAfterQuotaHistory/unrelated_identity (0.37s)
+    --- PASS: TestManualReturnAfterQuotaHistory/missing_authority (0.37s)
+=== RUN   TestManualStatusDiscovery
+=== RUN   TestManualStatusDiscovery/index_only
+=== RUN   TestManualStatusDiscovery/index_mixed
+=== RUN   TestManualStatusDiscovery/deleted
+=== RUN   TestManualStatusDiscovery/unshallow
+=== RUN   TestManualStatusDiscovery/third_parent
+=== RUN   TestManualStatusDiscovery/subdirectory
+--- PASS: TestManualStatusDiscovery (1.59s)
+    --- PASS: TestManualStatusDiscovery/index_only (0.21s)
+    --- PASS: TestManualStatusDiscovery/index_mixed (0.22s)
+    --- PASS: TestManualStatusDiscovery/deleted (0.25s)
+    --- PASS: TestManualStatusDiscovery/unshallow (0.38s)
+    --- PASS: TestManualStatusDiscovery/third_parent (0.30s)
+    --- PASS: TestManualStatusDiscovery/subdirectory (0.24s)
+=== RUN   TestQuotaExcludedVetoRemainsBlockedKnownAndAppendGateNarrow
+--- PASS: TestQuotaExcludedVetoRemainsBlockedKnownAndAppendGateNarrow (0.21s)
+=== RUN   TestQuotaPendingBlocksSignoffAndCloseWithoutRewritingArtifacts
+--- PASS: TestQuotaPendingBlocksSignoffAndCloseWithoutRewritingArtifacts (0.16s)
+=== RUN   TestQuotaKickoffExcludedIdentityNeverKnown
+--- PASS: TestQuotaKickoffExcludedIdentityNeverKnown (0.02s)
+=== RUN   TestQuotaRetainedVetoOnlyOwnerRulingCanDispose
+--- PASS: TestQuotaRetainedVetoOnlyOwnerRulingCanDispose (0.28s)
+=== RUN   TestQuotaFixupReincludeWithdrawThenAppendSignoff
+--- PASS: TestQuotaFixupReincludeWithdrawThenAppendSignoff (1.87s)
+=== RUN   TestQuotaFixupOffModeReturnCannotAuthorizeWithdrawal
+    quota_test.go:268: ordinary off-mode return imported without extra record; manual revision cannot authorize retained-veto withdrawal; original bytes preserved
+--- PASS: TestQuotaFixupOffModeReturnCannotAuthorizeWithdrawal (0.24s)
+=== RUN   TestQuotaFixupWithdrawalMatchesBlankLineSignoffAndNotNewVeto
+--- PASS: TestQuotaFixupWithdrawalMatchesBlankLineSignoffAndNotNewVeto (1.16s)
+=== RUN   TestBlankRoundArtifactDoesNotCountAsFiled
+--- PASS: TestBlankRoundArtifactDoesNotCountAsFiled (0.00s)
+=== RUN   TestFrontmatterOnlyArtifactDoesNotCountAsFiled
+--- PASS: TestFrontmatterOnlyArtifactDoesNotCountAsFiled (0.00s)
+=== RUN   TestHeadinglessArtifactDoesNotCountAsFiled
+--- PASS: TestHeadinglessArtifactDoesNotCountAsFiled (0.00s)
+=== RUN   TestAbsentArtifactStillReportsAsMissing
+--- PASS: TestAbsentArtifactStillReportsAsMissing (0.00s)
+=== RUN   TestWellFormedArtifactCounts
+--- PASS: TestWellFormedArtifactCounts (0.00s)
+=== RUN   TestReviewRoundDoesNotExpectTheImplementersFile
+--- PASS: TestReviewRoundDoesNotExpectTheImplementersFile (0.00s)
+=== RUN   TestUnresolvableImplementerExpectsEveryone
+--- PASS: TestUnresolvableImplementerExpectsEveryone (0.00s)
+=== RUN   TestFinalDrafterIsTheFallbackImplementer
+--- PASS: TestFinalDrafterIsTheFallbackImplementer (0.00s)
+=== RUN   TestSignoffsBeforeTheSignoffsHeadingDoNotCount
+--- PASS: TestSignoffsBeforeTheSignoffsHeadingDoNotCount (0.00s)
+=== RUN   TestSignoffsUnderLaterHeadingsStillCount
+--- PASS: TestSignoffsUnderLaterHeadingsStillCount (0.00s)
+=== RUN   TestFinalizeRejectsANonParticipantDrafter
+--- PASS: TestFinalizeRejectsANonParticipantDrafter (0.09s)
+=== RUN   TestReservationMustBeNamedInDeferredItems
+--- PASS: TestReservationMustBeNamedInDeferredItems (0.00s)
+=== RUN   TestConsensusDeclaringAnotherIdeaIsReported
+--- PASS: TestConsensusDeclaringAnotherIdeaIsReported (0.00s)
+=== RUN   TestStandardReviewConsensusDoesNotAwaitTheImplementersSignoff
+--- PASS: TestStandardReviewConsensusDoesNotAwaitTheImplementersSignoff (0.08s)
+=== RUN   TestReviewConsensusTemplateMatchesTheDriverSchema
+--- PASS: TestReviewConsensusTemplateMatchesTheDriverSchema (0.03s)
+=== RUN   TestTheImplementerMaySignAReviewConsensusEvenThoughItIsNotAwaited
+--- PASS: TestTheImplementerMaySignAReviewConsensusEvenThoughItIsNotAwaited (0.10s)
+=== RUN   TestManualReviewDraftRejectsAnArtifactWithNoReviewedCommit
+--- PASS: TestManualReviewDraftRejectsAnArtifactWithNoReviewedCommit (0.02s)
+=== RUN   TestManualReviewDraftRejectsAnArtifactWithNoRefutationSection
+--- PASS: TestManualReviewDraftRejectsAnArtifactWithNoRefutationSection (0.02s)
+=== RUN   TestDeliberationReviewConsensusStillAwaitsTheImplementersSignoff
+--- PASS: TestDeliberationReviewConsensusStillAwaitsTheImplementersSignoff (0.11s)
+=== RUN   TestAbsentTrackReviewConsensusUsesTheStandardQuorum
+--- PASS: TestAbsentTrackReviewConsensusUsesTheStandardQuorum (0.08s)
+PASS
+ok  	parley-deck-cli/internal/consensus	98.638s
+=== RUN   TestDropoutPolicyLegacyBytesAndStrictExtension
+--- PASS: TestDropoutPolicyLegacyBytesAndStrictExtension (0.00s)
+=== RUN   TestDropoutProofAndEvidenceBackedImplementerFloor
+--- PASS: TestDropoutProofAndEvidenceBackedImplementerFloor (0.00s)
+=== RUN   TestDropoutPermanentAcrossPolicyDowngradeAndKickoff
+--- PASS: TestDropoutPermanentAcrossPolicyDowngradeAndKickoff (0.00s)
+=== RUN   TestExhaustionPolicyDoesNotWidenSavedBytes
+--- PASS: TestExhaustionPolicyDoesNotWidenSavedBytes (0.00s)
+=== RUN   TestOptionalParticipantPolicyIsNewAndExplicit
+--- PASS: TestOptionalParticipantPolicyIsNewAndExplicit (0.00s)
+=== RUN   TestQuotaBatchCommitFaultsAndTruncation
+=== RUN   TestQuotaBatchCommitFaultsAndTruncation/create
+=== RUN   TestQuotaBatchCommitFaultsAndTruncation/write
+=== RUN   TestQuotaBatchCommitFaultsAndTruncation/sync
+=== RUN   TestQuotaBatchCommitFaultsAndTruncation/publish
+=== RUN   TestQuotaBatchCommitFaultsAndTruncation/directory-sync
+--- PASS: TestQuotaBatchCommitFaultsAndTruncation (0.11s)
+    --- PASS: TestQuotaBatchCommitFaultsAndTruncation/create (0.03s)
+    --- PASS: TestQuotaBatchCommitFaultsAndTruncation/write (0.02s)
+    --- PASS: TestQuotaBatchCommitFaultsAndTruncation/sync (0.02s)
+    --- PASS: TestQuotaBatchCommitFaultsAndTruncation/publish (0.03s)
+    --- PASS: TestQuotaBatchCommitFaultsAndTruncation/directory-sync (0.02s)
+=== RUN   TestQuotaPolicyJSONRequiresPresenceAndHistoryRejectsDuplicateKeys
+--- PASS: TestQuotaPolicyJSONRequiresPresenceAndHistoryRejectsDuplicateKeys (0.01s)
+=== RUN   TestQuotaNewScopeAndOldScopeImmutable
+--- PASS: TestQuotaNewScopeAndOldScopeImmutable (0.02s)
+=== RUN   TestQuotaBatchPermutations
+--- PASS: TestQuotaBatchPermutations (0.00s)
+=== RUN   TestQuotaFloorRolesAndSuccess
+=== RUN   TestQuotaFloorRolesAndSuccess/three-to-one
+=== RUN   TestQuotaFloorRolesAndSuccess/two
+=== RUN   TestQuotaFloorRolesAndSuccess/duplicate
+=== RUN   TestQuotaFloorRolesAndSuccess/unresolved
+=== RUN   TestQuotaFloorRolesAndSuccess/facilitator
+=== RUN   TestQuotaFloorRolesAndSuccess/designee
+=== RUN   TestQuotaFloorRolesAndSuccess/pin
+=== RUN   TestQuotaFloorRolesAndSuccess/drafter
+=== RUN   TestQuotaFloorRolesAndSuccess/global-default-unpinned
+--- PASS: TestQuotaFloorRolesAndSuccess (0.00s)
+    --- PASS: TestQuotaFloorRolesAndSuccess/three-to-one (0.00s)
+    --- PASS: TestQuotaFloorRolesAndSuccess/two (0.00s)
+    --- PASS: TestQuotaFloorRolesAndSuccess/duplicate (0.00s)
+    --- PASS: TestQuotaFloorRolesAndSuccess/unresolved (0.00s)
+    --- PASS: TestQuotaFloorRolesAndSuccess/facilitator (0.00s)
+    --- PASS: TestQuotaFloorRolesAndSuccess/designee (0.00s)
+    --- PASS: TestQuotaFloorRolesAndSuccess/pin (0.00s)
+    --- PASS: TestQuotaFloorRolesAndSuccess/drafter (0.00s)
+    --- PASS: TestQuotaFloorRolesAndSuccess/global-default-unpinned (0.00s)
+=== RUN   TestQuotaFrozenKickoffAndTruncation
+--- PASS: TestQuotaFrozenKickoffAndTruncation (0.01s)
+=== RUN   TestQuotaPolicyAndHints
+--- PASS: TestQuotaPolicyAndHints (0.00s)
+=== RUN   TestOwnerSuccessionOrder
+=== RUN   TestOwnerSuccessionOrder/participant
+=== RUN   TestOwnerSuccessionOrder/organizer
+=== RUN   TestOwnerSuccessionOrder/implementer
+=== RUN   TestOwnerSuccessionOrder/both
+=== RUN   TestOwnerSuccessionOrder/simultaneous_third_loss
+=== RUN   TestOwnerSuccessionOrder/do_not_skip_first_survivor
+=== RUN   TestOwnerSuccessionOrder/do_not_replace_counterpart
+--- PASS: TestOwnerSuccessionOrder (0.00s)
+    --- PASS: TestOwnerSuccessionOrder/participant (0.00s)
+    --- PASS: TestOwnerSuccessionOrder/organizer (0.00s)
+    --- PASS: TestOwnerSuccessionOrder/implementer (0.00s)
+    --- PASS: TestOwnerSuccessionOrder/both (0.00s)
+    --- PASS: TestOwnerSuccessionOrder/simultaneous_third_loss (0.00s)
+    --- PASS: TestOwnerSuccessionOrder/do_not_skip_first_survivor (0.00s)
+    --- PASS: TestOwnerSuccessionOrder/do_not_replace_counterpart (0.00s)
+=== RUN   TestExhaustionRoleBatchFloorAndExternalFacilitator
+--- PASS: TestExhaustionRoleBatchFloorAndExternalFacilitator (0.00s)
+=== RUN   TestRoleFieldsDoNotChangeLegacySerialization
+--- PASS: TestRoleFieldsDoNotChangeLegacySerialization (0.00s)
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/ordinary_default
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/ordinary_default_and_exhausted_peer
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/exhausted_organizer_and_ordinary_peer
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/both_roles_and_ordinary_first_survivor
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/unusable_ordinary_counterpart
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/ordinary_pinned_implementer
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/ordinary_designated_implementer
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/ordinary_default
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/ordinary_default_and_exhausted_peer
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/exhausted_organizer_and_ordinary_peer
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/both_roles_and_ordinary_first_survivor
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/unusable_ordinary_counterpart
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/ordinary_pinned_implementer
+=== RUN   TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/ordinary_designated_implementer
+--- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/ordinary_default (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/ordinary_default_and_exhausted_peer (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/exhausted_organizer_and_ordinary_peer (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/both_roles_and_ordinary_first_survivor (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/unusable_ordinary_counterpart (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/ordinary_pinned_implementer (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/legacy/ordinary_designated_implementer (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/ordinary_default (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/ordinary_default_and_exhausted_peer (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/exhausted_organizer_and_ordinary_peer (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/both_roles_and_ordinary_first_survivor (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/unusable_ordinary_counterpart (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/ordinary_pinned_implementer (0.00s)
+    --- PASS: TestExhaustionSuccessionUsesNativeRoleLossAndWholeBatch/global-default/ordinary_designated_implementer (0.00s)
+=== RUN   TestOptionalParticipantFloorCountsTheRoleHolder
+--- PASS: TestOptionalParticipantFloorCountsTheRoleHolder (0.00s)
+=== RUN   TestOptionalParticipantFacilitatorWithoutRoleIsNoHolder
+--- PASS: TestOptionalParticipantFacilitatorWithoutRoleIsNoHolder (0.00s)
+=== RUN   TestQuotaCycle4AuthorityWorkingCopiesOnlyGateBinding
+=== RUN   TestQuotaCycle4AuthorityWorkingCopiesOnlyGateBinding/live
+=== RUN   TestQuotaCycle4AuthorityWorkingCopiesOnlyGateBinding/archived
+--- PASS: TestQuotaCycle4AuthorityWorkingCopiesOnlyGateBinding (0.35s)
+    --- PASS: TestQuotaCycle4AuthorityWorkingCopiesOnlyGateBinding/live (0.18s)
+    --- PASS: TestQuotaCycle4AuthorityWorkingCopiesOnlyGateBinding/archived (0.17s)
+=== RUN   TestQuotaCycle4AuthorityImmutableEvidenceStillGates
+=== RUN   TestQuotaCycle4AuthorityImmutableEvidenceStillGates/missing-commit
+=== RUN   TestQuotaCycle4AuthorityImmutableEvidenceStillGates/blob
+=== RUN   TestQuotaCycle4AuthorityImmutableEvidenceStillGates/digest
+=== RUN   TestQuotaCycle4AuthorityImmutableEvidenceStillGates/quote
+=== RUN   TestQuotaCycle4AuthorityImmutableEvidenceStillGates/missing-blob
+--- PASS: TestQuotaCycle4AuthorityImmutableEvidenceStillGates (0.49s)
+    --- PASS: TestQuotaCycle4AuthorityImmutableEvidenceStillGates/missing-commit (0.09s)
+    --- PASS: TestQuotaCycle4AuthorityImmutableEvidenceStillGates/blob (0.10s)
+    --- PASS: TestQuotaCycle4AuthorityImmutableEvidenceStillGates/digest (0.10s)
+    --- PASS: TestQuotaCycle4AuthorityImmutableEvidenceStillGates/quote (0.10s)
+    --- PASS: TestQuotaCycle4AuthorityImmutableEvidenceStillGates/missing-blob (0.10s)
+=== RUN   TestQuotaFixupAuthorityCommittedAttributionAndObjects
+=== RUN   TestQuotaFixupAuthorityCommittedAttributionAndObjects/tree-not-commit
+=== RUN   TestQuotaFixupAuthorityCommittedAttributionAndObjects/committed-self-author
+=== RUN   TestQuotaFixupAuthorityCommittedAttributionAndObjects/committed-wrong-idea
+=== RUN   TestQuotaFixupAuthorityCommittedAttributionAndObjects/fabricated-path
+=== RUN   TestQuotaFixupAuthorityCommittedAttributionAndObjects/unquoted-content
+--- PASS: TestQuotaFixupAuthorityCommittedAttributionAndObjects (0.23s)
+    --- PASS: TestQuotaFixupAuthorityCommittedAttributionAndObjects/tree-not-commit (0.01s)
+    --- PASS: TestQuotaFixupAuthorityCommittedAttributionAndObjects/committed-self-author (0.05s)
+    --- PASS: TestQuotaFixupAuthorityCommittedAttributionAndObjects/committed-wrong-idea (0.05s)
+    --- PASS: TestQuotaFixupAuthorityCommittedAttributionAndObjects/fabricated-path (0.00s)
+    --- PASS: TestQuotaFixupAuthorityCommittedAttributionAndObjects/unquoted-content (0.02s)
+=== RUN   TestQuotaFixupNoticeNamesRemainingGates
+--- PASS: TestQuotaFixupNoticeNamesRemainingGates (0.00s)
+=== RUN   TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots
+=== RUN   TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/valid-recorded-confirmation
+=== RUN   TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/fabricated-body-confirmation
+=== RUN   TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/wrong-current-set
+=== RUN   TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/wrong-idea
+=== RUN   TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/invalid-date
+=== RUN   TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/policy-widening
+--- PASS: TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots (0.00s)
+    --- PASS: TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/valid-recorded-confirmation (0.00s)
+    --- PASS: TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/fabricated-body-confirmation (0.00s)
+    --- PASS: TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/wrong-current-set (0.00s)
+    --- PASS: TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/wrong-idea (0.00s)
+    --- PASS: TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/invalid-date (0.00s)
+    --- PASS: TestQuotaFixupHistoryRevalidatesManualAndCatchupSnapshots/policy-widening (0.00s)
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/round-01/
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/round-01/excluded:_new_—_unavailable_—_confirmed_2026-10-04_
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/round-02/
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/round-02/excluded:_new_—_unavailable_—_confirmed_2026-10-04_
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/consensus/
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/consensus/excluded:_new_—_unavailable_—_confirmed_2026-10-04_
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/final/
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/final/excluded:_new_—_unavailable_—_confirmed_2026-10-04_
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/closed/
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/closed/excluded:_new_—_unavailable_—_confirmed_2026-10-04_
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot//
+=== RUN   TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot//excluded:_new_—_unavailable_—_confirmed_2026-10-04_
+--- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/round-01/ (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/round-01/excluded:_new_—_unavailable_—_confirmed_2026-10-04_ (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/round-02/ (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/round-02/excluded:_new_—_unavailable_—_confirmed_2026-10-04_ (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/consensus/ (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/consensus/excluded:_new_—_unavailable_—_confirmed_2026-10-04_ (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/final/ (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/final/excluded:_new_—_unavailable_—_confirmed_2026-10-04_ (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/closed/ (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot/closed/excluded:_new_—_unavailable_—_confirmed_2026-10-04_ (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot// (0.00s)
+    --- PASS: TestQuotaCycle4ManualRoundOneHistoryUsesOnlySnapshot//excluded:_new_—_unavailable_—_confirmed_2026-10-04_ (0.00s)
+PASS
+ok  	parley-deck-cli/internal/quota	1.565s
+=== RUN   TestQuotaCycle2AppliedEditAndUnknownPendingNeverRewritten
+=== RUN   TestQuotaCycle2AppliedEditAndUnknownPendingNeverRewritten/applied
+=== RUN   TestQuotaCycle2AppliedEditAndUnknownPendingNeverRewritten/missing
+=== RUN   TestQuotaCycle2AppliedEditAndUnknownPendingNeverRewritten/corrupt
+--- PASS: TestQuotaCycle2AppliedEditAndUnknownPendingNeverRewritten (0.50s)
+    --- PASS: TestQuotaCycle2AppliedEditAndUnknownPendingNeverRewritten/applied (0.17s)
+    --- PASS: TestQuotaCycle2AppliedEditAndUnknownPendingNeverRewritten/missing (0.17s)
+    --- PASS: TestQuotaCycle2AppliedEditAndUnknownPendingNeverRewritten/corrupt (0.16s)
+=== RUN   TestQuotaCycle2MissingManifestBeforeManualCommitAndCheckedRecovery
+--- PASS: TestQuotaCycle2MissingManifestBeforeManualCommitAndCheckedRecovery (0.17s)
+=== RUN   TestQuotaCycle2CrashSettlementProofDurabilityAndReplay
+=== RUN   TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/dead
+=== RUN   TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/foreign-host
+=== RUN   TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/foreign-boot
+=== RUN   TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/unknown-host
+=== RUN   TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/unknown-boot
+=== RUN   TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/legacy
+=== RUN   TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/live-writer
+=== RUN   TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/live-supervisor
+=== RUN   TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/live-group
+--- PASS: TestQuotaCycle2CrashSettlementProofDurabilityAndReplay (0.55s)
+    --- PASS: TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/dead (0.12s)
+    --- PASS: TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/foreign-host (0.05s)
+    --- PASS: TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/foreign-boot (0.05s)
+    --- PASS: TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/unknown-host (0.05s)
+    --- PASS: TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/unknown-boot (0.05s)
+    --- PASS: TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/legacy (0.06s)
+    --- PASS: TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/live-writer (0.06s)
+    --- PASS: TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/live-supervisor (0.05s)
+    --- PASS: TestQuotaCycle2CrashSettlementProofDurabilityAndReplay/live-group (0.05s)
+=== RUN   TestQuotaCycle2NativeCrashWriter
+    cycle2_test.go:213: unsettled writer for idea native-crash: c10ad9d8-3d2c-4b97-b614-59f3d8f49de2: only proven-dead local supervisor, writer and process group may be settled; stop/verify the original host's supervisor and writer, then run parley quota recover; legacy or unknown identity requires restoration of authentic terminal evidence, never a fabricated settlement
+--- FAIL: TestQuotaCycle2NativeCrashWriter (0.24s)
+=== RUN   TestQuotaCycle2LegacyManualNoticePreservedWithoutAuthority
+--- PASS: TestQuotaCycle2LegacyManualNoticePreservedWithoutAuthority (0.25s)
+=== RUN   TestQuotaCycle3NoticeDeliveryRecovery
+=== RUN   TestQuotaCycle3NoticeDeliveryRecovery/applied-archive
+=== RUN   TestQuotaCycle3NoticeDeliveryRecovery/applied-delete
+=== RUN   TestQuotaCycle3NoticeDeliveryRecovery/before-receipt-archive
+=== RUN   TestQuotaCycle3NoticeDeliveryRecovery/before-receipt-delete
+=== RUN   TestQuotaCycle3NoticeDeliveryRecovery/before-notice
+quota notice batch-e7b3a5f3cac7a24236787a75b928c81b7ea9e49c95b29b7947191964efc3a3db: publication diagnostic (non-blocking; delivery unconfirmed): checked interruption notice
+=== RUN   TestQuotaCycle3NoticeDeliveryRecovery/corrupt-receipt-archive
+=== RUN   TestQuotaCycle3NoticeDeliveryRecovery/corrupt-receipt-delete
+--- PASS: TestQuotaCycle3NoticeDeliveryRecovery (2.48s)
+    --- PASS: TestQuotaCycle3NoticeDeliveryRecovery/applied-archive (0.32s)
+    --- PASS: TestQuotaCycle3NoticeDeliveryRecovery/applied-delete (0.36s)
+    --- PASS: TestQuotaCycle3NoticeDeliveryRecovery/before-receipt-archive (0.33s)
+    --- PASS: TestQuotaCycle3NoticeDeliveryRecovery/before-receipt-delete (0.35s)
+    --- PASS: TestQuotaCycle3NoticeDeliveryRecovery/before-notice (0.36s)
+    --- PASS: TestQuotaCycle3NoticeDeliveryRecovery/corrupt-receipt-archive (0.40s)
+    --- PASS: TestQuotaCycle3NoticeDeliveryRecovery/corrupt-receipt-delete (0.36s)
+=== RUN   TestQuotaCycle3HistoricalManualClarificationSurvivesInboxActions
+=== RUN   TestQuotaCycle3HistoricalManualClarificationSurvivesInboxActions/archive
+=== RUN   TestQuotaCycle3HistoricalManualClarificationSurvivesInboxActions/delete
+--- PASS: TestQuotaCycle3HistoricalManualClarificationSurvivesInboxActions (0.59s)
+    --- PASS: TestQuotaCycle3HistoricalManualClarificationSurvivesInboxActions/archive (0.32s)
+    --- PASS: TestQuotaCycle3HistoricalManualClarificationSurvivesInboxActions/delete (0.27s)
+=== RUN   TestQuotaCycle4OwnerNoticeCopies
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/applied/live/annotation
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/applied/live/replacement
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/applied/archived/annotation
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/applied/archived/replacement
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/applied/both/annotation
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/applied/both/replacement
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/before-receipt/live/annotation
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/before-receipt/live/replacement
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/before-receipt/archived/annotation
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/before-receipt/archived/replacement
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/before-receipt/both/annotation
+=== RUN   TestQuotaCycle4OwnerNoticeCopies/before-receipt/both/replacement
+--- PASS: TestQuotaCycle4OwnerNoticeCopies (4.26s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/applied/live/annotation (0.36s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/applied/live/replacement (0.35s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/applied/archived/annotation (0.36s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/applied/archived/replacement (0.35s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/applied/both/annotation (0.36s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/applied/both/replacement (0.36s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/before-receipt/live/annotation (0.39s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/before-receipt/live/replacement (0.35s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/before-receipt/archived/annotation (0.35s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/before-receipt/archived/replacement (0.33s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/before-receipt/both/annotation (0.34s)
+    --- PASS: TestQuotaCycle4OwnerNoticeCopies/before-receipt/both/replacement (0.35s)
+=== RUN   TestQuotaCycle4UnsafePublicationIsDiagnostic
+=== RUN   TestQuotaCycle4UnsafePublicationIsDiagnostic/symlink
+=== RUN   TestQuotaCycle4UnsafePublicationIsDiagnostic/directory
+=== RUN   TestQuotaCycle4UnsafePublicationIsDiagnostic/archived-symlink
+=== RUN   TestQuotaCycle4UnsafePublicationIsDiagnostic/inbox-symlink
+=== RUN   TestQuotaCycle4UnsafePublicationIsDiagnostic/archive-dir-symlink
+=== RUN   TestQuotaCycle4UnsafePublicationIsDiagnostic/inbox-file
+=== RUN   TestQuotaCycle4UnsafePublicationIsDiagnostic/write-failure
+--- PASS: TestQuotaCycle4UnsafePublicationIsDiagnostic (1.75s)
+    --- PASS: TestQuotaCycle4UnsafePublicationIsDiagnostic/symlink (0.24s)
+    --- PASS: TestQuotaCycle4UnsafePublicationIsDiagnostic/directory (0.25s)
+    --- PASS: TestQuotaCycle4UnsafePublicationIsDiagnostic/archived-symlink (0.25s)
+    --- PASS: TestQuotaCycle4UnsafePublicationIsDiagnostic/inbox-symlink (0.25s)
+    --- PASS: TestQuotaCycle4UnsafePublicationIsDiagnostic/archive-dir-symlink (0.26s)
+    --- PASS: TestQuotaCycle4UnsafePublicationIsDiagnostic/inbox-file (0.25s)
+    --- PASS: TestQuotaCycle4UnsafePublicationIsDiagnostic/write-failure (0.25s)
+=== RUN   TestQuotaCycle4ReceiptAndHistoryStillGate
+=== RUN   TestQuotaCycle4ReceiptAndHistoryStillGate/symlink-receipt
+=== RUN   TestQuotaCycle4ReceiptAndHistoryStillGate/directory-receipt
+=== RUN   TestQuotaCycle4ReceiptAndHistoryStillGate/changed-receipt
+=== RUN   TestQuotaCycle4ReceiptAndHistoryStillGate/history
+--- PASS: TestQuotaCycle4ReceiptAndHistoryStillGate (0.84s)
+    --- PASS: TestQuotaCycle4ReceiptAndHistoryStillGate/symlink-receipt (0.22s)
+    --- PASS: TestQuotaCycle4ReceiptAndHistoryStillGate/directory-receipt (0.22s)
+    --- PASS: TestQuotaCycle4ReceiptAndHistoryStillGate/changed-receipt (0.23s)
+    --- PASS: TestQuotaCycle4ReceiptAndHistoryStillGate/history (0.18s)
+=== RUN   TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt
+=== RUN   TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/before-live
+=== RUN   TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/before-archive
+=== RUN   TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/after-live
+=== RUN   TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/after-archive
+=== RUN   TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/unsafe-notice
+quota notice batch-601fdc544b1583443834ae1904202f73574cc005dc5ab340d3a0ec35f71a045b-manual-authority: publication diagnostic (non-blocking; delivery unconfirmed): unsafe quota notice destination: /var/folders/5c/z7k7jrsn7wj6dz706tjj1xzm0000gn/T/TestQuotaCycle4ManualClarificationOwnerCopiesAndReceiptunsafe-n3749570593/001/parley-deck/inbox/parley-to-user_batch-601fdc544b1583443834ae1904202f73574cc005dc5ab340d3a0ec35f71a045b-manual-authority.md
+quota notice batch-601fdc544b1583443834ae1904202f73574cc005dc5ab340d3a0ec35f71a045b-manual-authority: publication diagnostic (non-blocking; delivery unconfirmed): unsafe quota notice destination: /var/folders/5c/z7k7jrsn7wj6dz706tjj1xzm0000gn/T/TestQuotaCycle4ManualClarificationOwnerCopiesAndReceiptunsafe-n3749570593/001/parley-deck/inbox/parley-to-user_batch-601fdc544b1583443834ae1904202f73574cc005dc5ab340d3a0ec35f71a045b-manual-authority.md
+=== RUN   TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/unsafe-receipt
+--- PASS: TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt (0.37s)
+    --- PASS: TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/before-live (0.06s)
+    --- PASS: TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/before-archive (0.06s)
+    --- PASS: TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/after-live (0.07s)
+    --- PASS: TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/after-archive (0.07s)
+    --- PASS: TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/unsafe-notice (0.06s)
+    --- PASS: TestQuotaCycle4ManualClarificationOwnerCopiesAndReceipt/unsafe-receipt (0.06s)
+=== RUN   TestQuotaCycle5AliasedScopeRefusesWithoutWrites
+=== RUN   TestQuotaCycle5AliasedScopeRefusesWithoutWrites/deck/broken=false
+=== RUN   TestQuotaCycle5AliasedScopeRefusesWithoutWrites/deck/broken=true
+=== RUN   TestQuotaCycle5AliasedScopeRefusesWithoutWrites/ideas/broken=false
+=== RUN   TestQuotaCycle5AliasedScopeRefusesWithoutWrites/ideas/broken=true
+=== RUN   TestQuotaCycle5AliasedScopeRefusesWithoutWrites/idea/broken=false
+=== RUN   TestQuotaCycle5AliasedScopeRefusesWithoutWrites/idea/broken=true
+--- PASS: TestQuotaCycle5AliasedScopeRefusesWithoutWrites (0.27s)
+    --- PASS: TestQuotaCycle5AliasedScopeRefusesWithoutWrites/deck/broken=false (0.04s)
+    --- PASS: TestQuotaCycle5AliasedScopeRefusesWithoutWrites/deck/broken=true (0.04s)
+    --- PASS: TestQuotaCycle5AliasedScopeRefusesWithoutWrites/ideas/broken=false (0.05s)
+    --- PASS: TestQuotaCycle5AliasedScopeRefusesWithoutWrites/ideas/broken=true (0.05s)
+    --- PASS: TestQuotaCycle5AliasedScopeRefusesWithoutWrites/idea/broken=false (0.05s)
+    --- PASS: TestQuotaCycle5AliasedScopeRefusesWithoutWrites/idea/broken=true (0.04s)
+=== RUN   TestQuotaCycle5AncestorAliasSharesLease
+--- PASS: TestQuotaCycle5AncestorAliasSharesLease (0.07s)
+=== RUN   TestQuotaCycle5AliasedOffScopeDrivingUnchanged
+=== RUN   TestQuotaCycle5AliasedOffScopeDrivingUnchanged/legacy
+=== RUN   TestQuotaCycle5AliasedOffScopeDrivingUnchanged/off
+=== RUN   TestQuotaCycle5AliasedOffScopeDrivingUnchanged/kickoff-only
+--- PASS: TestQuotaCycle5AliasedOffScopeDrivingUnchanged (0.08s)
+    --- PASS: TestQuotaCycle5AliasedOffScopeDrivingUnchanged/legacy (0.00s)
+    --- PASS: TestQuotaCycle5AliasedOffScopeDrivingUnchanged/off (0.04s)
+    --- PASS: TestQuotaCycle5AliasedOffScopeDrivingUnchanged/kickoff-only (0.04s)
+=== RUN   TestQuotaCycle5ManualClarificationUnsafePath
+=== RUN   TestQuotaCycle5ManualClarificationUnsafePath/false
+=== RUN   TestQuotaCycle5ManualClarificationUnsafePath/true
+--- PASS: TestQuotaCycle5ManualClarificationUnsafePath (0.14s)
+    --- PASS: TestQuotaCycle5ManualClarificationUnsafePath/false (0.07s)
+    --- PASS: TestQuotaCycle5ManualClarificationUnsafePath/true (0.07s)
+=== RUN   TestDropoutCrashDerivedProofNeverInventsTerminal
+--- PASS: TestDropoutCrashDerivedProofNeverInventsTerminal (0.02s)
+=== RUN   TestDropoutBlockingDecisionDeduplicatesAcrossRuns
+--- PASS: TestDropoutBlockingDecisionDeduplicatesAcrossRuns (0.04s)
+=== RUN   TestDropoutEveryReturnPathAfterDowngrade
+--- PASS: TestDropoutEveryReturnPathAfterDowngrade (0.76s)
+=== RUN   TestDropoutKickoffNoticeReceiptReplay
+--- PASS: TestDropoutKickoffNoticeReceiptReplay (0.13s)
+=== RUN   TestQuotaFixupProjectionWaitAndProcessExclusivity
+    fixup_test.go:64: /private/var/folders/5c/z7k7jrsn7wj6dz706tjj1xzm0000gn/T/TestQuotaFixupProjectionWaitAndProcessExclusivity140099583/001/.parley-runtime/membership/7021ca2a73250882105a09d0c8c550e3b9b285cbcdac27ecbb79fb8b96261e93/projection.lease: different-process refusal after bounded wait; waiter acquired after release
+--- PASS: TestQuotaFixupProjectionWaitAndProcessExclusivity (2.15s)
+=== RUN   TestQuotaFixupCorruptReceiptRecoveryChecksAllProjections
+=== RUN   TestQuotaFixupCorruptReceiptRecoveryChecksAllProjections/#00
+=== RUN   TestQuotaFixupCorruptReceiptRecoveryChecksAllProjections/wrong-transition_
+--- PASS: TestQuotaFixupCorruptReceiptRecoveryChecksAllProjections (0.68s)
+    --- PASS: TestQuotaFixupCorruptReceiptRecoveryChecksAllProjections/#00 (0.34s)
+    --- PASS: TestQuotaFixupCorruptReceiptRecoveryChecksAllProjections/wrong-transition_ (0.34s)
+=== RUN   TestQuotaFixupReleasedContextCannotBeReused
+--- PASS: TestQuotaFixupReleasedContextCannotBeReused (0.04s)
+=== RUN   TestQuotaFixupLegacyHasNoLifetimeOrProjectionSingleton
+--- PASS: TestQuotaFixupLegacyHasNoLifetimeOrProjectionSingleton (0.01s)
+=== RUN   TestQuotaTransitionReplayHistoryAndIncompletePreservation
+--- PASS: TestQuotaTransitionReplayHistoryAndIncompletePreservation (0.30s)
+=== RUN   TestQuotaProjectionFaultsPendingReadOnlyAndRecovery
+=== RUN   TestQuotaProjectionFaultsPendingReadOnlyAndRecovery/prompt
+=== RUN   TestQuotaProjectionFaultsPendingReadOnlyAndRecovery/manifest
+=== RUN   TestQuotaProjectionFaultsPendingReadOnlyAndRecovery/evaluation
+=== RUN   TestQuotaProjectionFaultsPendingReadOnlyAndRecovery/applied
+--- PASS: TestQuotaProjectionFaultsPendingReadOnlyAndRecovery (1.05s)
+    --- PASS: TestQuotaProjectionFaultsPendingReadOnlyAndRecovery/prompt (0.24s)
+    --- PASS: TestQuotaProjectionFaultsPendingReadOnlyAndRecovery/manifest (0.25s)
+    --- PASS: TestQuotaProjectionFaultsPendingReadOnlyAndRecovery/evaluation (0.27s)
+    --- PASS: TestQuotaProjectionFaultsPendingReadOnlyAndRecovery/applied (0.28s)
+=== RUN   TestQuotaStubSurvivorAndProtectedRolesBlockWholeBatch
+=== RUN   TestQuotaStubSurvivorAndProtectedRolesBlockWholeBatch/stub
+=== RUN   TestQuotaStubSurvivorAndProtectedRolesBlockWholeBatch/designee
+=== RUN   TestQuotaStubSurvivorAndProtectedRolesBlockWholeBatch/pin
+=== RUN   TestQuotaStubSurvivorAndProtectedRolesBlockWholeBatch/drafter
+--- PASS: TestQuotaStubSurvivorAndProtectedRolesBlockWholeBatch (0.48s)
+    --- PASS: TestQuotaStubSurvivorAndProtectedRolesBlockWholeBatch/stub (0.12s)
+    --- PASS: TestQuotaStubSurvivorAndProtectedRolesBlockWholeBatch/designee (0.12s)
+    --- PASS: TestQuotaStubSurvivorAndProtectedRolesBlockWholeBatch/pin (0.12s)
+    --- PASS: TestQuotaStubSurvivorAndProtectedRolesBlockWholeBatch/drafter (0.12s)
+=== RUN   TestQuotaLifetimeLockDifferentRunAndOffScope
+--- PASS: TestQuotaLifetimeLockDifferentRunAndOffScope (0.12s)
+=== RUN   TestQuotaCrossProcessLease
+--- PASS: TestQuotaCrossProcessLease (0.06s)
+=== RUN   TestQuotaLaterRunReadsHistoryAndContradictionsBlock
+--- PASS: TestQuotaLaterRunReadsHistoryAndContradictionsBlock (0.27s)
+=== RUN   TestQuotaUnsettledWriterFromPriorRunBlocksRecovery
+--- PASS: TestQuotaUnsettledWriterFromPriorRunBlocksRecovery (0.14s)
+=== RUN   TestQuotaReviewDiversityAndStrictGatesOnProspectiveMembers
+=== RUN   TestQuotaReviewDiversityAndStrictGatesOnProspectiveMembers/auto-two-reviewers
+=== RUN   TestQuotaReviewDiversityAndStrictGatesOnProspectiveMembers/model-diversity
+=== RUN   TestQuotaReviewDiversityAndStrictGatesOnProspectiveMembers/fast-diversity
+=== RUN   TestQuotaReviewDiversityAndStrictGatesOnProspectiveMembers/strict-retains-minor
+--- PASS: TestQuotaReviewDiversityAndStrictGatesOnProspectiveMembers (0.43s)
+    --- PASS: TestQuotaReviewDiversityAndStrictGatesOnProspectiveMembers/auto-two-reviewers (0.09s)
+    --- PASS: TestQuotaReviewDiversityAndStrictGatesOnProspectiveMembers/model-diversity (0.09s)
+    --- PASS: TestQuotaReviewDiversityAndStrictGatesOnProspectiveMembers/fast-diversity (0.09s)
+    --- PASS: TestQuotaReviewDiversityAndStrictGatesOnProspectiveMembers/strict-retains-minor (0.16s)
+=== RUN   TestOptionalParticipantsKeepTheSoleImplementer
+--- PASS: TestOptionalParticipantsKeepTheSoleImplementer (0.17s)
+=== RUN   TestOptionalParticipantsNeedV3AndProof
+--- PASS: TestOptionalParticipantsNeedV3AndProof (0.14s)
+=== RUN   TestOptionalParticipantsProofSurvivesPolicyOnlyRevision
+--- PASS: TestOptionalParticipantsProofSurvivesPolicyOnlyRevision (0.56s)
+=== RUN   TestReviewGateProspectiveCommitAndPolicyRevision
+--- PASS: TestReviewGateProspectiveCommitAndPolicyRevision (0.98s)
+=== RUN   TestReviewGateSnapshotModelsAndNoEvidence
+=== RUN   TestReviewGateSnapshotModelsAndNoEvidence/#00
+=== RUN   TestReviewGateSnapshotModelsAndNoEvidence/unknown
+=== RUN   TestReviewGateSnapshotModelsAndNoEvidence/cli-default
+=== RUN   TestReviewGateSnapshotModelsAndNoEvidence/_model-A_
+=== RUN   TestReviewGateSnapshotModelsAndNoEvidence/mOdEl-a
+=== RUN   TestReviewGateSnapshotModelsAndNoEvidence/_model-B_
+--- PASS: TestReviewGateSnapshotModelsAndNoEvidence (0.75s)
+    --- PASS: TestReviewGateSnapshotModelsAndNoEvidence/#00 (0.10s)
+    --- PASS: TestReviewGateSnapshotModelsAndNoEvidence/unknown (0.11s)
+    --- PASS: TestReviewGateSnapshotModelsAndNoEvidence/cli-default (0.11s)
+    --- PASS: TestReviewGateSnapshotModelsAndNoEvidence/_model-A_ (0.11s)
+    --- PASS: TestReviewGateSnapshotModelsAndNoEvidence/mOdEl-a (0.11s)
+    --- PASS: TestReviewGateSnapshotModelsAndNoEvidence/_model-B_ (0.17s)
+=== RUN   TestReviewGateProspectiveAdversarialEvidence
+=== RUN   TestReviewGateProspectiveAdversarialEvidence/arbitrary-rule
+=== RUN   TestReviewGateProspectiveAdversarialEvidence/wrong-agent
+=== RUN   TestReviewGateProspectiveAdversarialEvidence/missing-attempt
+=== RUN   TestReviewGateProspectiveAdversarialEvidence/duplicate-candidate
+=== RUN   TestReviewGateProspectiveAdversarialEvidence/added-id
+=== RUN   TestReviewGateProspectiveAdversarialEvidence/wrong-before
+=== RUN   TestReviewGateProspectiveAdversarialEvidence/not-applied
+=== RUN   TestReviewGateProspectiveAdversarialEvidence/protected
+=== RUN   TestReviewGateProspectiveAdversarialEvidence/unknown-snapshot
+=== RUN   TestReviewGateProspectiveAdversarialEvidence/pending
+=== RUN   TestReviewGateProspectiveAdversarialEvidence/corrupt
+--- PASS: TestReviewGateProspectiveAdversarialEvidence (0.49s)
+    --- PASS: TestReviewGateProspectiveAdversarialEvidence/arbitrary-rule (0.04s)
+    --- PASS: TestReviewGateProspectiveAdversarialEvidence/wrong-agent (0.04s)
+    --- PASS: TestReviewGateProspectiveAdversarialEvidence/missing-attempt (0.05s)
+    --- PASS: TestReviewGateProspectiveAdversarialEvidence/duplicate-candidate (0.04s)
+    --- PASS: TestReviewGateProspectiveAdversarialEvidence/added-id (0.04s)
+    --- PASS: TestReviewGateProspectiveAdversarialEvidence/wrong-before (0.04s)
+    --- PASS: TestReviewGateProspectiveAdversarialEvidence/not-applied (0.04s)
+    --- PASS: TestReviewGateProspectiveAdversarialEvidence/protected (0.04s)
+    --- PASS: TestReviewGateProspectiveAdversarialEvidence/unknown-snapshot (0.04s)
+    --- PASS: TestReviewGateProspectiveAdversarialEvidence/pending (0.05s)
+    --- PASS: TestReviewGateProspectiveAdversarialEvidence/corrupt (0.04s)
+=== RUN   TestReviewGateKickoffAndLegacyRules
+=== RUN   TestReviewGateKickoffAndLegacyRules/dropout
+=== RUN   TestReviewGateKickoffAndLegacyRules/quota.named-reset-ge-60m.v1
+=== RUN   TestReviewGateKickoffAndLegacyRules/quota.account-exhausted-no-reset.v1
+=== RUN   TestReviewGateKickoffAndLegacyRules/quota.allowance-ge-24h-no-reset.v1
+=== RUN   TestReviewGateKickoffAndLegacyRules/test
+--- PASS: TestReviewGateKickoffAndLegacyRules (0.37s)
+    --- PASS: TestReviewGateKickoffAndLegacyRules/dropout (0.08s)
+    --- PASS: TestReviewGateKickoffAndLegacyRules/quota.named-reset-ge-60m.v1 (0.08s)
+    --- PASS: TestReviewGateKickoffAndLegacyRules/quota.account-exhausted-no-reset.v1 (0.07s)
+    --- PASS: TestReviewGateKickoffAndLegacyRules/quota.allowance-ge-24h-no-reset.v1 (0.07s)
+    --- PASS: TestReviewGateKickoffAndLegacyRules/test (0.07s)
+=== RUN   TestReviewGateAbsentSnapshotCannotQualify
+--- PASS: TestReviewGateAbsentSnapshotCannotQualify (0.18s)
+=== RUN   TestReviewGateLegacyEvidenceNegatives
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.named-reset-ge-60m.v1/valid-boundary
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.named-reset-ge-60m.v1/wrong-adapter
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.named-reset-ge-60m.v1/wrong-provenance
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.named-reset-ge-60m.v1/reset-contradiction
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.account-exhausted-no-reset.v1/valid-boundary
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.account-exhausted-no-reset.v1/wrong-adapter
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.account-exhausted-no-reset.v1/wrong-provenance
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.account-exhausted-no-reset.v1/reset-contradiction
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.allowance-ge-24h-no-reset.v1/valid-boundary
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.allowance-ge-24h-no-reset.v1/wrong-adapter
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.allowance-ge-24h-no-reset.v1/wrong-provenance
+=== RUN   TestReviewGateLegacyEvidenceNegatives/quota.allowance-ge-24h-no-reset.v1/reset-contradiction
+--- PASS: TestReviewGateLegacyEvidenceNegatives (0.51s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.named-reset-ge-60m.v1/valid-boundary (0.04s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.named-reset-ge-60m.v1/wrong-adapter (0.04s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.named-reset-ge-60m.v1/wrong-provenance (0.05s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.named-reset-ge-60m.v1/reset-contradiction (0.04s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.account-exhausted-no-reset.v1/valid-boundary (0.04s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.account-exhausted-no-reset.v1/wrong-adapter (0.04s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.account-exhausted-no-reset.v1/wrong-provenance (0.04s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.account-exhausted-no-reset.v1/reset-contradiction (0.04s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.allowance-ge-24h-no-reset.v1/valid-boundary (0.04s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.allowance-ge-24h-no-reset.v1/wrong-adapter (0.04s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.allowance-ge-24h-no-reset.v1/wrong-provenance (0.04s)
+    --- PASS: TestReviewGateLegacyEvidenceNegatives/quota.allowance-ge-24h-no-reset.v1/reset-contradiction (0.04s)
+=== RUN   TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority
+=== RUN   TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/missing
+=== RUN   TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/wrong-idea
+=== RUN   TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/wrong-quote
+=== RUN   TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/changed-hash
+=== RUN   TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/fabricated-blob
+=== RUN   TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/uncommitted
+=== RUN   TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/self-authored
+--- PASS: TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority (1.70s)
+    --- PASS: TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/missing (0.03s)
+    --- PASS: TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/wrong-idea (0.12s)
+    --- PASS: TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/wrong-quote (0.04s)
+    --- PASS: TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/changed-hash (0.04s)
+    --- PASS: TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/fabricated-blob (0.03s)
+    --- PASS: TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/uncommitted (0.02s)
+    --- PASS: TestQuotaFixupOwnerRevisionReturnPolicyCatchupAndAuthority/self-authored (0.08s)
+=== RUN   TestQuotaFixupScopeWideningIsExplicit
+--- PASS: TestQuotaFixupScopeWideningIsExplicit (0.52s)
+=== RUN   TestQuotaFixupKnobOffRecordedManualChanges
+--- PASS: TestQuotaFixupKnobOffRecordedManualChanges (0.30s)
+=== RUN   TestQuotaFixupOffModeCatchupKeepsPreChangePath
+    revision_test.go:195: off-mode catch-up: plain participants edit plus late round accepted through ordinary Before; immutable manual snapshot survives artifact cleanup
+--- PASS: TestQuotaFixupOffModeCatchupKeepsPreChangePath (0.15s)
+=== RUN   TestQuotaFixupClosedRevisionFrozen
+--- PASS: TestQuotaFixupClosedRevisionFrozen (0.15s)
+=== RUN   TestOwnerWideningFreezesRolesWithoutKickoffRewrite
+--- PASS: TestOwnerWideningFreezesRolesWithoutKickoffRewrite (0.44s)
+=== RUN   TestSuccessionSettlesWholeBatchAndRetainsFindings
+--- PASS: TestSuccessionSettlesWholeBatchAndRetainsFindings (0.30s)
+=== RUN   TestDraftArchiveReplayPreservesNewCanonical
+--- PASS: TestDraftArchiveReplayPreservesNewCanonical (0.02s)
+FAIL
+FAIL	parley-deck-cli/internal/membership	27.368s
+FAIL
+```
+
+</details>
+
+**Other changed packages.** The runstate and runplan tests passed. The app package needs a host run. The sandbox refused writes to the macOS budget-lock directory. The app suite also reported missing evidence after setup failures. The command exited 1.
+
+```sh
+go test ./internal/app ./internal/runstate ./internal/runplan -count=1 -p 2
+```
+
+```text
+budget_action_test.go:25: open /Users/tomasfecko/Library/Caches/parley/budget-locks/.lock-identity-1754597082: operation not permitted
+FAIL	parley-deck-cli/internal/app	192.617s
+ok  	parley-deck-cli/internal/runstate	0.379s
+ok  	parley-deck-cli/internal/runplan	0.400s
+```
+
+The status regression and its existing CLI controls passed in a separate run.
+
+```text
+ok  	parley-deck-cli/internal/app	0.663s
+```
+
+**AC-3.** All ten protected-path commands from FINAL.md exited 0 with empty output. This includes the corpus gate, the protocol, and the nine signed consensus files.
+
+### Deviations from agreed fixes
+
+The implementation follows all 12 agreed fixes. The facilitator must confirm AC-2 and the app package outside the sandbox. The independent re-review remains open. AC-4 requires GitHub Actions. AC-5 requires the approved release and backfill.
+
+## Commit handoff
+
+Each file appears in one commit.
+
+1. `[codex-1] excluded-known-signer: validate recorded membership and preserve filed decisions`
+   - `internal/consensus/consensus.go`
+   - `internal/consensus/manual_membership_test.go`
+   - `internal/membership/lock.go`
+   - `internal/membership/revision.go`
+   - `internal/protocol/manual_membership.go`
+   - `internal/protocol/manual_membership_test.go`
+   - `internal/protocol/signoff_parse.go`
+   - `internal/protocol/workspace.go`
+   - `internal/quota/history.go`
+2. `[codex-1] excluded-known-signer: reuse workspace membership in status and run planning`
+   - `internal/app/app.go`
+   - `internal/app/app_test.go`
+   - `internal/app/trajectory_verify.go`
+   - `internal/runplan/runplan.go`
+   - `internal/runstate/runstate.go`
+3. `[codex-1] excluded-known-signer: IMPLEMENTATION.md fix-up cycle 1 — ready for re-review`
    - `parley-deck/ideas/excluded-known-signer/IMPLEMENTATION.md`
