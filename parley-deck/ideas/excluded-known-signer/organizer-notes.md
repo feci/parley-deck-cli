@@ -262,3 +262,16 @@ Validator output, run by the facilitator outside the sandbox at `2ce448f` with `
 - `PRIMARY` `parley consensus status` of one idea: 0.02 s with 1.57.0, 0.15 s with the new build.
 
 `FINAL.md` open item 2 says: keep status sweeps over about 90 ideas fast and avoid redundant Git subprocesses. The facilitator gives these numbers to the reviewer.
+
+## Review cycle 1 record (2026-12-13)
+
+| Step | Agent | Result | Commit |
+| --- | --- | --- | --- |
+| Review round 01 | hermes-1 | request changes: 2 `CRITICAL`, 5 `MAJOR`, 3 `MINOR`, 1 `NIT` | `6739c6d` |
+| Review consensus cycle 1, draft and signoff | codex-1 | 12 agreed fixes, 0 deferred, 0 dismissed; `ACCEPT` | `4da9672` |
+| Review consensus cycle 1, signoff | hermes-1 | `ACCEPT` | this commit series |
+
+`PRIMARY` `parley consensus status --dir . --review excluded-known-signer` gives `Review consensus: ready`.
+`PRIMARY` CI run 49044956521 at `e40bb0b`: the macOS job and the Ubuntu job have conclusion `success`. The Windows job is experimental and was in progress when the facilitator read the run.
+The agreed target for F-02: at most three Git processes and less than 1.0 s for one status sweep on a deck with zero records; less than 1.5 s with one record.
+Phase 8 starts: fix-up cycle 1 by codex-1. The cap is five cycles.
