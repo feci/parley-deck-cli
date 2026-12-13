@@ -64,3 +64,7 @@ blocked: false
 ### Signoff: codex-1 — 2026-12-13
 Status: ✅ ACCEPT
 Notes: `DERIVED` I accept F-12 and the regression checks for retained obligations, conflicting membership stores, and historical symlink evidence.
+
+### Signoff: hermes-1 — 2026-12-13
+Status: ✅ ACCEPT
+Notes: `PRIMARY` Checked `review/consensus.md` against `review/round-02/hermes-1.md`. `DERIVED` All 12 cycle-1 fixes are already confirmed fixed in round 02. `DERIVED` F-12 is the sole round-02 finding and appears under `## Agreed fixes`; none is deferred or dismissed. `DERIVED` The agreed guard in `loadEntries` matches my proposed fix. `DERIVED` The three regression cases cover retained obligations, conflicting membership stores in `HEAD`, and historical symlink replacement at `review`. `DERIVED` Fix-up proceeds in Phase 8; re-review checks the fix, tests, and CI.
