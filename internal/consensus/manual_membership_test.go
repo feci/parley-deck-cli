@@ -1435,3 +1435,75 @@ func TestManualStatusDiscovery(t *testing.T) {
 		})
 	}
 }
+
+func TestManualTreeEntryReplacement(t *testing.T) {
+	t.Run("historical vote and finding", func(t *testing.T) {
+		d := newManualDeck(t, "deliberation")
+		d.initial = []string{"c", "hermes-1", "r"}
+		d.prompt(d.initial)
+		d.remove("consensus.md")
+		const round = "review/round-01/c.md"
+		d.put("consensus.md/placeholder", "")
+		d.put(round+"/placeholder", "")
+		d.git("add", "-A")
+		d.git("commit", "--amend", "--no-edit", "-q")
+		d.kickoff = d.git("rev-parse", "HEAD")
+
+		d.git("rm", "-qr", d.base+"consensus.md", d.base+round)
+		vote := filed("c", "block")
+		finding := "### [CRITICAL] Check the result"
+		d.put("consensus.md", d.document(vote))
+		d.proofRound(1, "c", finding)
+		d.commit("File the vote and finding")
+		d.drop()
+		d.put("consensus.md", d.document(filed("hermes-1", "accept")+filed("r", "accept")))
+		d.git("commit", "--amend", "-qa", "--no-edit")
+
+		s := d.status(false, TriageMalformed)
+		if !slices.Equal(s.Errors, []string{"missing historical signoff for c"}) {
+			t.Errorf("errors = %v", s.Errors)
+		}
+		want := []string{
+			obligation("veto", "c", "consensus.md", strings.TrimSpace(vote)) + ": veto from consensus.md",
+			obligation("finding", "c", round, finding) + ": finding from " + round,
+		}
+		slices.Sort(want)
+		slices.Sort(s.Retained)
+		if !slices.Equal(s.Retained, want) {
+			t.Errorf("retained = %v, want %v", s.Retained, want)
+		}
+	})
+
+	t.Run("conflicting entry in HEAD", func(t *testing.T) {
+		d := newManualDeck(t, "deliberation")
+		d.drop()
+		d.put("quota-history/placeholder", "")
+		d.commit("File directory")
+		d.git("rm", "-qr", d.base+quota.HistoryDir)
+		d.put(quota.HistoryDir, "")
+		d.commit("Replace directory with file")
+		d.git("rm", "-q", d.base+quota.HistoryDir)
+
+		_, err := Status(d.root, d.slug, false)
+		if err == nil || err.Error() != "conflicting membership stores: both quota history and membership-history.json exist" {
+			t.Fatalf("unexpected status error: %v", err)
+		}
+	})
+
+	t.Run("historical review symlink", func(t *testing.T) {
+		d := newManualDeck(t, "deliberation")
+		d.put("review/placeholder", "00-prompt.md")
+		commit := d.commit("File review directory")
+		target := d.git("rev-parse", commit+":"+d.base+"review/placeholder")
+		d.git("rm", "-qr", d.base+"review")
+		// Record a symlink in Git on hosts without filesystem symlink support.
+		d.git("update-index", "--add", "--cacheinfo", "120000,"+target+","+d.base+"review")
+		d.git("commit", "-qm", "Replace review directory with symlink")
+		d.drop()
+
+		_, err := Status(d.root, d.slug, false)
+		if err == nil || err.Error() != "manual membership: invalid evidence "+d.base+"review" {
+			t.Fatalf("unexpected status error: %v", err)
+		}
+	})
+}

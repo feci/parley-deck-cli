@@ -501,7 +501,10 @@ func (r *manualRepo) loadEntries(pairs string) error {
 		if changes[commit] == nil {
 			changes[commit] = map[string]manualEntry{}
 		}
-		changes[commit][p] = manualEntry{fields[1], fields[3]}
+		// A type change can list the old entry's deletion after the new entry.
+		if fields[1] != "000000" || changes[commit][p].mode == "" {
+			changes[commit][p] = manualEntry{fields[1], fields[3]}
+		}
 	}
 	for _, c := range r.order {
 		if len(c.parents) > 0 {
