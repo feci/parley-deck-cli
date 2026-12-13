@@ -18,6 +18,23 @@ var retainedDispute = regexp.MustCompile(`\bDISPUTED\b`)
 var retainedNoDispute = regexp.MustCompile(`(?i)\b(no|not|zero) (?:unresolved )?DISPUTED\b`)
 var retainedFinding = regexp.MustCompile(`(?mi)^[ \t]*#{2,6}[ \t]*\[[ \t]*(CRITICAL|MAJOR|MINOR|NIT)[ \t]*\][^\n]*`)
 
+func retainedID(kind, agent, path, text string) string {
+	return fmt.Sprintf("obligation-%x", sha256.Sum256([]byte(kind+"\x00"+agent+"\x00"+path+"\x00"+text)))
+}
+
+func participantObligations(raw string, strict bool, add func(kind, text string)) {
+	for _, m := range retainedFinding.FindAllStringSubmatch(raw, -1) {
+		if strict || strings.EqualFold(m[1], "CRITICAL") || strings.EqualFold(m[1], "MAJOR") {
+			add("finding", m[0])
+		}
+	}
+	for _, line := range strings.Split(raw, "\n") {
+		if retainedDispute.MatchString(line) && !retainedNoDispute.MatchString(line) {
+			add("dispute", line)
+		}
+	}
+}
+
 // CaptureQuotaObligations records only already-filed work from the removed
 // identities. It runs AFTER the provider-based decision, never as its trigger.
 func CaptureQuotaObligations(ideaDir string, removed []string) ([]quota.Obligation, error) {
@@ -33,7 +50,7 @@ func CaptureQuotaObligations(ideaDir string, removed []string) ([]quota.Obligati
 	out := []quota.Obligation{}
 	add := func(kind, agent, path, raw, text string) {
 		sum := fmt.Sprintf("%x", sha256.Sum256([]byte(raw)))
-		id := fmt.Sprintf("obligation-%x", sha256.Sum256([]byte(kind+"\x00"+agent+"\x00"+path+"\x00"+text)))
+		id := retainedID(kind, agent, path, text)
 		out = append(out, quota.Obligation{ID: id, Kind: kind, Agent: agent, Path: path, SHA256: sum, Text: text})
 	}
 	err = filepath.WalkDir(ideaDir, func(path string, entry os.DirEntry, e error) error {
@@ -81,16 +98,7 @@ func CaptureQuotaObligations(ideaDir string, removed []string) ([]quota.Obligati
 			}
 		}
 		if isParticipant {
-			for _, m := range retainedFinding.FindAllStringSubmatch(raw, -1) {
-				if strict || strings.EqualFold(m[1], "CRITICAL") || strings.EqualFold(m[1], "MAJOR") {
-					add("finding", agent, rel, raw, m[0])
-				}
-			}
-			for _, line := range strings.Split(raw, "\n") {
-				if retainedDispute.MatchString(line) && !retainedNoDispute.MatchString(line) {
-					add("dispute", agent, rel, raw, line)
-				}
-			}
+			participantObligations(raw, strict, func(kind, text string) { add(kind, agent, rel, raw, text) })
 		}
 		return nil
 	})

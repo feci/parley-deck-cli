@@ -113,6 +113,10 @@ func LoadRun(root, runID string) (RunSummary, error) {
 }
 
 func LoadRunAt(root, runID string, now time.Time) (RunSummary, error) {
+	return loadRunAt(root, runID, now, nil)
+}
+
+func loadRunAt(root, runID string, now time.Time, workspace *protocol.WorkspaceStatus) (RunSummary, error) {
 	runDir := RunDir(root, runID)
 	manifest, hasManifest := loadManifestSnapshot(root, runID)
 	events, err := store.New(runDir).Load()
@@ -161,7 +165,9 @@ func LoadRunAt(root, runID string, now time.Time) (RunSummary, error) {
 	}
 
 	if len(summary.Participants) == 0 {
-		summary.Participants = inferParticipants(root, summary.IdeaSlug)
+		if idea, ok := runIdea(root, summary.IdeaSlug, workspace); ok {
+			summary.Participants = append([]string(nil), idea.Participants...)
+		}
 	}
 	if summary.IdeaSlug != "unknown" && summary.IdeaSlug != "" {
 		ideaDir := filepath.Join(root, protocol.DeckDir, "ideas", summary.IdeaSlug)
@@ -204,6 +210,7 @@ func LoadRunAt(root, runID string, now time.Time) (RunSummary, error) {
 	}
 	summary.Attention = Attention(summary)
 	summary.NextActions = runplan.Plan(root, runplan.Input{
+		Workspace:    workspace,
 		RunID:        summary.RunID,
 		IdeaSlug:     summary.IdeaSlug,
 		Participants: append([]string(nil), summary.Participants...),
@@ -304,7 +311,13 @@ func Attention(run RunSummary) string {
 	return AttentionIdle
 }
 
-func ListRuns(root string) ([]RunSummary, error) {
+func ListRuns(root string) ([]RunSummary, error) { return listRuns(root, nil) }
+
+func ListWorkspaceRuns(workspace protocol.WorkspaceStatus) ([]RunSummary, error) {
+	return listRuns(workspace.Root, &workspace)
+}
+
+func listRuns(root string, workspace *protocol.WorkspaceStatus) ([]RunSummary, error) {
 	runsDir := filepath.Join(root, protocol.DeckDir, "runs")
 	entries, err := os.ReadDir(runsDir)
 	if os.IsNotExist(err) {
@@ -314,13 +327,18 @@ func ListRuns(root string) ([]RunSummary, error) {
 		return nil, err
 	}
 
+	if workspace == nil && len(entries) > 0 {
+		if status, err := protocol.ReadWorkspaceStatus(root); err == nil {
+			workspace = &status
+		}
+	}
 	now := time.Now()
 	runs := make([]RunSummary, 0, len(entries))
 	for _, entry := range entries {
 		if !entry.IsDir() {
 			continue
 		}
-		run, err := LoadRunAt(root, entry.Name(), now)
+		run, err := loadRunAt(root, entry.Name(), now, workspace)
 		if err != nil {
 			run = RunSummary{
 				RunID:    entry.Name(),
@@ -337,16 +355,22 @@ func ListRuns(root string) ([]RunSummary, error) {
 	return runs, nil
 }
 
-func ResolveRun(root, target string) (RunSummary, error) {
+func ResolveRun(root, target string) (RunSummary, error) { return resolveRun(root, target, nil) }
+
+func ResolveWorkspaceRun(workspace protocol.WorkspaceStatus, target string) (RunSummary, error) {
+	return resolveRun(workspace.Root, target, &workspace)
+}
+
+func resolveRun(root, target string, workspace *protocol.WorkspaceStatus) (RunSummary, error) {
 	target = strings.TrimSpace(target)
 	if target == "" {
 		return RunSummary{}, fmt.Errorf("run ID or idea slug is required")
 	}
 	if info, err := os.Stat(RunDir(root, target)); err == nil && info.IsDir() {
-		return LoadRun(root, target)
+		return loadRunAt(root, target, time.Now(), workspace)
 	}
 
-	runs, err := ListRuns(root)
+	runs, err := listRuns(root, workspace)
 	if err != nil {
 		return RunSummary{}, err
 	}
@@ -355,7 +379,7 @@ func ResolveRun(root, target string) (RunSummary, error) {
 			return run, nil
 		}
 	}
-	if ideaExists(root, target) {
+	if _, ok := runIdea(root, target, workspace); ok {
 		return RunSummary{}, fmt.Errorf("idea %q has no runs yet", target)
 	}
 	if len(runs) == 0 {
@@ -591,36 +615,15 @@ func deriveLiveness(state RunState) string {
 	return LivenessIdle
 }
 
-func inferParticipants(root, ideaSlug string) []string {
-	if ideaSlug == "" || ideaSlug == "unknown" {
-		return nil
-	}
-	status, err := protocol.ReadWorkspaceStatus(root)
-	if err != nil {
-		return nil
-	}
-	for _, idea := range status.Ideas {
-		if idea.Slug == ideaSlug {
-			return append([]string(nil), idea.Participants...)
+func runIdea(root, slug string, workspace *protocol.WorkspaceStatus) (protocol.IdeaStatus, bool) {
+	if slug != "" && slug != "unknown" {
+		if workspace == nil {
+			idea, err := protocol.ReadIdeaStatus(root, slug)
+			return idea, err == nil
 		}
+		return workspace.FindIdea(slug)
 	}
-	return nil
-}
-
-func ideaExists(root, ideaSlug string) bool {
-	if ideaSlug == "" {
-		return false
-	}
-	status, err := protocol.ReadWorkspaceStatus(root)
-	if err != nil {
-		return false
-	}
-	for _, idea := range status.Ideas {
-		if idea.Slug == ideaSlug {
-			return true
-		}
-	}
-	return false
+	return protocol.IdeaStatus{}, false
 }
 
 func plannerAgents(agents []AgentState) []runplan.AgentState {

@@ -17,7 +17,7 @@ import (
 // RecordManual imports an already recorded knob-off confirmation at a mutation
 // boundary. Read surfaces can show that confirmation, but never write history.
 func RecordManual(root, dir string) error {
-	v, err := protocol.InspectQuota(dir)
+	v, err := protocol.InspectMutationQuota(dir)
 	if err != nil {
 		return err
 	}
@@ -36,7 +36,7 @@ func RecordManual(root, dir string) error {
 		return err
 	}
 	defer l.Release()
-	v, err = protocol.InspectQuota(dir)
+	v, err = protocol.InspectMutationQuota(dir)
 	if err != nil {
 		return err
 	}
@@ -79,6 +79,9 @@ func RecordManual(root, dir string) error {
 // set and policy. This is the explicit same-idea return/scope path; never called
 // by binary upgrade, reset timers or automatic batch exclusion.
 func Revise(ctx context.Context, root, dir, run string, ids []string, p quota.Policy, a quota.Authority, catchup map[string]string, roles ...*quota.RoleSnapshot) (*quota.Batch, error) {
+	if err := protocol.CheckManualStoreConflict(dir); err != nil {
+		return nil, err
+	}
 	if err := revisionOpen(dir); err != nil {
 		return nil, err
 	}
@@ -135,6 +138,9 @@ func Revise(ctx context.Context, root, dir, run string, ids []string, p quota.Po
 		return nil, err
 	}
 	defer unlock()
+	if err = protocol.CheckManualStoreConflict(dir); err != nil {
+		return nil, err
+	}
 	h, err = quota.ReadHistory(dir)
 	if err != nil {
 		return nil, err

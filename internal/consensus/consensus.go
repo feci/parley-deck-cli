@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -19,9 +18,9 @@ import (
 )
 
 const (
-	StatusAccept       = "✅ ACCEPT"
-	StatusReservations = "🟡 ACCEPT-WITH-RESERVATIONS"
-	StatusBlock        = "❌ BLOCK"
+	StatusAccept       = protocol.StatusAccept
+	StatusReservations = protocol.StatusReservations
+	StatusBlock        = protocol.StatusBlock
 
 	TriageReady     = "ready"
 	TriageReserved  = "reserved"
@@ -72,20 +71,9 @@ type Summary struct {
 	Scaffolded bool `json:"scaffolded,omitempty"`
 }
 
-type Signoff struct {
-	Agent           string `json:"agent"`
-	Date            string `json:"date"`
-	Status          string `json:"status"`
-	Notes           string `json:"notes,omitempty"`
-	CounterProposal string `json:"counter_proposal,omitempty"`
-	Line            int    `json:"line"`
-}
+type Signoff = protocol.Signoff
 
-type document struct {
-	Path     string
-	Raw      string
-	Signoffs []Signoff
-}
+type document = protocol.SignoffDocument
 
 type schema struct {
 	review bool
@@ -94,12 +82,30 @@ type schema struct {
 
 var appendMu sync.Mutex
 
-var signoffHeader = regexp.MustCompile(`^### Signoff:\s*([A-Za-z0-9._-]+)\s+(?:—|-)\s+(\d{4}-\d{2}-\d{2})\s*$`)
-
 func Status(root, ideaSlug string, review bool) (Summary, error) {
 	idea, err := findIdea(root, ideaSlug)
 	if err != nil {
 		return Summary{}, err
+	}
+	return StatusForIdea(idea, review)
+}
+
+// StatusInWorkspace resolves the canonical idea from one workspace read.
+func StatusInWorkspace(workspace protocol.WorkspaceStatus, slug string, review bool) (Summary, error) {
+	idea, ok := workspace.FindIdea(slug)
+	if !ok {
+		return Summary{}, fmt.Errorf("idea %q not found", slug)
+	}
+	return StatusForIdea(idea, review)
+}
+
+// StatusForIdea uses membership from this workspace read.
+func StatusForIdea(idea protocol.IdeaStatus, review bool) (Summary, error) {
+	if idea.MembershipError != nil {
+		return Summary{}, idea.MembershipError
+	}
+	if idea.Manual != nil {
+		return recordedStatus(idea, review)
 	}
 	path := consensusPath(idea.Path, schemaFor(review))
 	doc, err := parseDocument(path)
@@ -122,17 +128,13 @@ func Status(root, ideaSlug string, review bool) (Summary, error) {
 	// Passing the reduced list to validateDocument answered both with the first, so the
 	// implementer's own signoff became "unknown participant", and malformed outranks every other
 	// triage. Two in-flight ideas flipped to malformed.
-	_, known, kerr := protocol.QuotaMembers(idea.Path, idea.Participants)
-	if kerr != nil {
-		return Summary{}, kerr
-	}
 	originalSignoffs := append([]Signoff(nil), doc.Signoffs...)
 	doc.Signoffs = quotaEffectiveSignoffs(idea.Path, path, idea.Participants, doc)
 	decliners, _, err := quotaCatchupDecliners(idea.Path, review)
 	if err != nil {
 		return Summary{}, err
 	}
-	result := validateDocumentWithDecliners(idea.Slug, known,
+	result := validateDocumentWithDecliners(idea.Slug, idea.Known,
 		reviewConsensusVoters(idea.Path, idea.Participants, review), decliners, review, doc)
 	result.Signoffs = originalSignoffs
 	obligations, oerr := protocol.UnresolvedQuotaObligations(idea.Path, path)
@@ -144,6 +146,41 @@ func Status(root, ideaSlug string, review bool) (Summary, error) {
 		if result.Triage != TriageMalformed {
 			result.Triage = TriageBlocked
 		}
+	}
+	return result, nil
+}
+
+func recordedStatus(idea protocol.IdeaStatus, review bool) (Summary, error) {
+	m := idea.Manual
+	rel := filepath.ToSlash(schemaFor(review).rel)
+	required := m.Current
+	if review {
+		if m.ReviewError != nil {
+			return Summary{}, m.ReviewError
+		}
+		required = m.Reviewers
+	} else if m.Collapsed {
+		rel = "FINAL.md"
+	}
+	path := filepath.Join(idea.Path, rel)
+	raw, exists := m.Decision(rel)
+	if !exists && len(m.Errors) == 0 {
+		return Summary{}, &os.PathError{Op: "open", Path: path, Err: os.ErrNotExist}
+	}
+	doc := protocol.ParseSignoffDocument(path, raw)
+	original := doc.Signoffs
+	doc.Signoffs = m.Effective(rel)
+	result := validateDocumentWithDecliners(idea.Slug, m.Known, required, nil, review, doc)
+	result.Signoffs = original
+	for _, ob := range m.Retained {
+		result.Retained = append(result.Retained, ob.ID+": "+ob.Kind+" from "+ob.Path)
+		if result.Triage != TriageMalformed {
+			result.Triage = TriageBlocked
+		}
+	}
+	if len(m.Errors) > 0 {
+		result.Errors = append(result.Errors, m.Errors...)
+		result.Triage = TriageMalformed
 	}
 	return result, nil
 }
@@ -294,36 +331,68 @@ func AppendSignoff(root, ideaSlug string, opts SignoffOptions) (Summary, error) 
 	defer appendMu.Unlock()
 
 	path := consensusPath(idea.Path, schemaFor(opts.Review))
-	doc, err := parseDocument(path)
-	if err != nil {
-		return Summary{}, err
+	var doc document
+	m, e := protocol.ReadManualMembership(idea.Path)
+	if e != nil {
+		return Summary{}, e
 	}
-	currentIDs, known, kerr := protocol.QuotaMembers(idea.Path, idea.Participants)
-	if kerr != nil {
-		return Summary{}, kerr
-	}
-	if !contains(currentIDs, opts.Agent) {
-		return Summary{}, fmt.Errorf("unknown current participant %q", opts.Agent)
-	}
-	decliners, pending, err := quotaCatchupDecliners(idea.Path, opts.Review)
-	if err != nil {
-		return Summary{}, err
-	}
-	if !contains(known, opts.Agent) && !(contains(decliners, opts.Agent) && catchupDecline(Signoff{Status: status, Notes: opts.Notes, CounterProposal: opts.CounterProposal})) {
-		if pending != "" {
-			return Summary{}, errors.New(pending)
+	if idea.Recorded || m != nil {
+		if m == nil {
+			return Summary{}, errors.New("manual membership: history changed")
 		}
-		return Summary{}, fmt.Errorf("unknown participant %q", opts.Agent)
-	}
-	doc.Signoffs = quotaEffectiveSignoffs(idea.Path, path, currentIDs, doc)
-	current := validateDocumentWithDecliners(idea.Slug, known, currentIDs, decliners, opts.Review, doc)
-	if len(current.Errors) > 0 {
-		return Summary{}, fmt.Errorf("cannot append to malformed consensus: %s", strings.Join(current.Errors, "; "))
-	}
-	for _, signoff := range current.Signoffs {
-		if signoff.Agent == opts.Agent {
-			return Summary{}, fmt.Errorf("participant %s already signed", opts.Agent)
+		if !contains(m.Current, opts.Agent) {
+			return Summary{}, fmt.Errorf("unknown current participant %q", opts.Agent)
 		}
+		idea.Manual = m
+		summary, e := recordedStatus(idea, opts.Review)
+		if e != nil {
+			return Summary{}, e
+		}
+		if len(summary.Errors) > 0 {
+			return Summary{}, fmt.Errorf("cannot append to malformed consensus: %s", strings.Join(summary.Errors, "; "))
+		}
+		path = summary.Path
+		rel, _ := filepath.Rel(idea.Path, path)
+		effective := m.Effective(filepath.ToSlash(rel))
+		for _, v := range effective {
+			if v.Agent == opts.Agent {
+				return Summary{}, fmt.Errorf("participant %s already signed", opts.Agent)
+			}
+		}
+		doc.Raw, _ = m.Decision(filepath.ToSlash(rel))
+	} else {
+		doc, err = parseDocument(path)
+		if err != nil {
+			return Summary{}, err
+		}
+		currentIDs, known, kerr := protocol.QuotaMembers(idea.Path, idea.Participants)
+		if kerr != nil {
+			return Summary{}, kerr
+		}
+		if !contains(currentIDs, opts.Agent) {
+			return Summary{}, fmt.Errorf("unknown current participant %q", opts.Agent)
+		}
+		decliners, pending, err := quotaCatchupDecliners(idea.Path, opts.Review)
+		if err != nil {
+			return Summary{}, err
+		}
+		if !contains(known, opts.Agent) && !(contains(decliners, opts.Agent) && catchupDecline(Signoff{Status: status, Notes: opts.Notes, CounterProposal: opts.CounterProposal})) {
+			if pending != "" {
+				return Summary{}, errors.New(pending)
+			}
+			return Summary{}, fmt.Errorf("unknown participant %q", opts.Agent)
+		}
+		doc.Signoffs = quotaEffectiveSignoffs(idea.Path, path, currentIDs, doc)
+		current := validateDocumentWithDecliners(idea.Slug, known, currentIDs, decliners, opts.Review, doc)
+		if len(current.Errors) > 0 {
+			return Summary{}, fmt.Errorf("cannot append to malformed consensus: %s", strings.Join(current.Errors, "; "))
+		}
+		for _, signoff := range current.Signoffs {
+			if signoff.Agent == opts.Agent {
+				return Summary{}, fmt.Errorf("participant %s already signed", opts.Agent)
+			}
+		}
+
 	}
 
 	now := opts.Now
@@ -354,7 +423,7 @@ func FinalizeContext(ctx context.Context, root, ideaSlug string, opts FinalizeOp
 	if err := membership.RecordManual(root, dir); err != nil {
 		return "", Summary{}, err
 	}
-	view, viewErr := protocol.InspectQuota(dir)
+	view, viewErr := protocol.InspectMutationQuota(dir)
 	if viewErr != nil {
 		return "", Summary{}, viewErr
 	}
@@ -389,7 +458,7 @@ func FinalizeContext(ctx context.Context, root, ideaSlug string, opts FinalizeOp
 	if err != nil {
 		return "", Summary{}, err
 	}
-	if idea.Status == "final" {
+	if idea.Status == "final" && (idea.Manual == nil || !idea.Manual.Collapsed) {
 		return "", Summary{}, fmt.Errorf("idea %s is already final", idea.Slug)
 	}
 	// FINAL.md records who drafted it, and Phase 4 says the drafter is the initiator or an agreed
@@ -521,20 +590,7 @@ func Reopen(root, ideaSlug string, opts ReopenOptions) (string, error) {
 }
 
 func CanonicalStatus(raw string) (string, error) {
-	value := strings.TrimSpace(raw)
-	if before, _, ok := strings.Cut(value, "("); ok {
-		value = strings.TrimSpace(before)
-	}
-	switch strings.ToLower(value) {
-	case "accept", strings.ToLower(StatusAccept):
-		return StatusAccept, nil
-	case "reserve", "reservations", "accept-with-reservations", strings.ToLower(StatusReservations):
-		return StatusReservations, nil
-	case "block", strings.ToLower(StatusBlock):
-		return StatusBlock, nil
-	default:
-		return "", fmt.Errorf("unknown signoff status %q", raw)
-	}
+	return protocol.CanonicalStatus(raw)
 }
 
 func schemaFor(review bool) schema {
@@ -549,21 +605,11 @@ func consensusPath(ideaDir string, s schema) string {
 }
 
 func findIdea(root, slug string) (protocol.IdeaStatus, error) {
-	status, err := protocol.ReadWorkspaceStatus(root)
-	if err != nil {
-		return protocol.IdeaStatus{}, err
+	idea, err := protocol.ReadIdeaStatus(root, slug)
+	if err == nil {
+		err = idea.MembershipError
 	}
-	for _, idea := range status.Ideas {
-		if idea.Slug == slug {
-			current, _, err := protocol.QuotaMembers(idea.Path, idea.Participants)
-			if err != nil {
-				return protocol.IdeaStatus{}, err
-			}
-			idea.Participants = current
-			return idea, nil
-		}
-	}
-	return protocol.IdeaStatus{}, fmt.Errorf("idea %q not found", slug)
+	return idea, err
 }
 
 func parseDocument(path string) (document, error) {
@@ -571,62 +617,7 @@ func parseDocument(path string) (document, error) {
 	if err != nil {
 		return document{}, err
 	}
-	lines := strings.Split(string(data), "\n")
-	doc := document{Path: path, Raw: string(data)}
-	// Signoffs count only from the `## Signoffs` heading onward.
-	//
-	// The parser used to scan every line with no idea which section it was in, so a
-	// `### Signoff:` block quoted as an example under an earlier section counted as real
-	// append-only approval and could carry the consensus gate on its own (audit finding
-	// codex-1/F20).
-	//
-	// A stricter "must be inside the Signoffs section" rule was measured and rejected: 32 of this
-	// deck's 405 signoffs legitimately sit under later headings such as
-	// "Cycle 2 (review/round-02 → complete)". Position is the property that separates the two —
-	// measured across every consensus.md and review/consensus.md in the deck, 405 of 405 real
-	// signoffs appear at or after the heading and none before it.
-	signoffsFrom := len(lines)
-	for i, line := range lines {
-		if rest, ok := strings.CutPrefix(strings.TrimSpace(line), "## "); ok {
-			if strings.HasPrefix(strings.ToLower(strings.TrimSpace(rest)), "signoff") {
-				signoffsFrom = i
-				break
-			}
-		}
-	}
-	for i := 0; i < len(lines); i++ {
-		if i < signoffsFrom {
-			continue
-		}
-		match := signoffHeader.FindStringSubmatch(strings.TrimSpace(lines[i]))
-		if len(match) != 3 {
-			continue
-		}
-		signoff := Signoff{Agent: match[1], Date: match[2], Line: i + 1}
-		for j := i + 1; j < len(lines); j++ {
-			line := strings.TrimSpace(lines[j])
-			if signoffHeader.MatchString(line) {
-				break
-			}
-			if value, ok := strings.CutPrefix(line, "Status:"); ok {
-				signoff.Status = strings.TrimSpace(value)
-				continue
-			}
-			if value, ok := strings.CutPrefix(line, "Notes:"); ok {
-				signoff.Notes = strings.TrimSpace(value)
-				continue
-			}
-			if strings.HasPrefix(line, "Counter-proposal") {
-				_, value, ok := strings.Cut(line, ":")
-				if ok {
-					signoff.CounterProposal = strings.TrimSpace(value)
-				}
-				continue
-			}
-		}
-		doc.Signoffs = append(doc.Signoffs, signoff)
-	}
-	return doc, nil
+	return protocol.ParseSignoffDocument(path, string(data)), nil
 }
 
 // validateDocument keeps its signature for callers that await exactly the participants they list.

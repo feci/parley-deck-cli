@@ -1850,3 +1850,46 @@ func declareAppTestSource(t *testing.T, root string) {
 		t.Fatal(err)
 	}
 }
+
+func TestStatusDiscoversRecordsOnce(t *testing.T) {
+	root := t.TempDir()
+	if err := protocol.InitWorkspace(root); err != nil {
+		t.Fatal(err)
+	}
+	for _, task := range []string{"First idea", "Second idea"} {
+		idea, err := protocol.CreateIdea(root, task, []string{"a", "b"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(idea.Path, "consensus.md"), []byte("## Signoffs\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		for _, agent := range idea.Participants {
+			if err := os.WriteFile(filepath.Join(idea.Path, "round-01", agent+".md"), []byte("Complete."), 0644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := store.New(runstate.RunDir(root, idea.Slug)).Append(store.Event{Type: "run.created", Data: map[string]any{"idea": idea.Slug}}); err != nil {
+			t.Fatal(err)
+		}
+
+	}
+	gateGit(t, root, "init", "-q")
+	gateGit(t, root, "add", "parley-deck")
+	gateGit(t, root, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "Create deck")
+	for _, format := range [][]string{nil, {"--json"}} {
+		trace := filepath.Join(t.TempDir(), "git.json")
+		t.Setenv("GIT_TRACE2_EVENT", trace)
+		var stdout, stderr bytes.Buffer
+		if runStatus(append([]string{"--dir", root}, format...), &stdout, &stderr) != 0 {
+			t.Fatal(stderr.String())
+		}
+		raw, err := os.ReadFile(trace)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n := bytes.Count(raw, []byte(`"event":"start"`)); n > 3 {
+			t.Errorf("status %v started %d Git processes, want at most 3", format, n)
+		}
+	}
+}
