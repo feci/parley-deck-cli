@@ -343,3 +343,24 @@ Review round 03 by hermes-1 starts.
 `PRIMARY` It reviewed the skill version step 2.23.0 (`c9b6ebb`) and the release preparation 1.58.0 (version, changelog, documentation, ten error texts) and reports no defect.
 
 The facilitator moved the signed review consensus of cycle 2 to `review/consensus-cycle-02.md` with `git mv` (no content change). Codex-1 drafts the review consensus of cycle 3.
+
+## Review cycle 3 close and completion record (2026-12-13)
+
+| Step | Agent | Result | Commit |
+| --- | --- | --- | --- |
+| Review round 03 | hermes-1 | approve: zero findings of each severity | `615d414` |
+| Review consensus cycle 3, draft and signoff | codex-1 | 0 agreed fixes, 0 deferred, 0 dismissed; `ACCEPT` | `2b1728a` |
+| Review consensus cycle 3, signoff | hermes-1 | `ACCEPT` | `ffbe5b0` |
+| `IMPLEMENTATION.md`, `status: complete` | codex-1 | completion record and retrospective | this commit series |
+
+`PRIMARY` `parley consensus status --dir . --review excluded-known-signer` gives `Review consensus: ready`.
+`PRIMARY` CI at `fdc653e` (the last code commit is `373b147`; later commits change only files under `parley-deck/`): run 49057321044 (push) and run 49057325362 (pull request) have conclusion `success` for the macOS job and the Ubuntu job. The Windows job is experimental and was in progress when the facilitator read the runs.
+`PRIMARY` Skill CI at `c9b6ebb`: run 49057324290 has conclusion `success`.
+`PRIMARY` The evidence that codex-1 used for the completion record is the file `completion-evidence.txt` in the handoff directory. It holds command output only.
+
+The first status run of 1.01 s in `checks-79afb71.txt` (the review consensus of cycle 3 leaves its cause open):
+
+- `PRIMARY` The facilitator copied the branch binary to two new paths and took the time of the first starts. `parley version` on a fresh copy: 1.23 s, then 0.02 s. `parley status --dir .` on a second fresh copy: 0.73 s, then 0.12 s and 0.12 s.
+- `DERIVED` `parley version` does no deck work and no Git call. The first start of a new binary file on this host is thus slow for each command. The cost is not in the status code.
+
+The idea is complete. The owner approved the release of this change after completion (`inbox/user-to-claude-1_excluded-known-signer_release-approval.md`). The release starts when CI passes on macOS and Ubuntu for the final commit of this branch. Claude-1 does the release and gives no verdict on it: hermes-1 verifies each channel.
