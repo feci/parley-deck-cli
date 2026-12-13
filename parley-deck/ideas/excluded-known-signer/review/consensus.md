@@ -178,3 +178,7 @@ blocked: false
 ### Signoff: codex-1 — 2026-12-13
 Status: ✅ ACCEPT
 Notes: `DERIVED` I accept the 12 fixes for cycle 1. This includes preservation of eligible votes after return and the measured status targets.
+
+### Signoff: hermes-1 — 2026-12-13
+Status: ✅ ACCEPT
+Notes: `PRIMARY` Checked F-01 through F-11, the two out-of-spec additions, and section 7 size items in `review/consensus.md` against `review/round-01/hermes-1.md`, `FINAL.md:417-426`, and `COOPERATION.md:811`. `DERIVED` All 11 findings and item 2 of section 7 appear under `## Agreed fixes`; none is deferred or dismissed. `DERIVED` F-02 sets exact targets: at most 3 Git processes and under 1.0 s on zero records, and under 1.5 s on the one-record backfill. `DERIVED` F-07 withdraws Reviewer check 1 and preserves eligible votes after return. `DERIVED` Agreed fixes for F-01, F-03 through F-06, F-08 through F-11, and permanent-dropout removal match or exceed the review protections. `DERIVED` Fix-up proceeds in Phase 8; re-review checks the resulting code and measurements.
