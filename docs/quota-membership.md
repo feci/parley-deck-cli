@@ -342,3 +342,29 @@ preserving owner-edited/archived copies. A receipt is not proof of delivery.
    suggestion to do so is inapplicable.
 
 Follow-up: [quota-kickoff-reporting-and-alias-guidance](../parley-deck/ideas/quota-kickoff-reporting-and-alias-guidance/00-prompt.md).
+
+## Manual membership record (hand-run ideas)
+
+Use this record when the roster of a hand-run idea changes.
+Keep the record at `parley-deck/ideas/<idea-slug>/membership-history.json`. Append each change in order.
+The facilitator records the owner's decision in `parley-deck/inbox/user-to-<agent_id>_<idea-slug>_<topic>.md`.
+Commit the relay before you publish the change.
+
+See sections 2 and 3 for the exact record schema, relay format, and commit order. [FINAL.md](../parley-deck/ideas/excluded-known-signer/FINAL.md)
+
+The CLI reports these errors. It replaces `%s` with the field, path, agent, or disposition ID.
+
+- `manual membership: invalid roster transition`
+- `manual membership: invalid owner authority`
+- `manual membership: Git evidence unavailable`
+- `manual membership: history changed`
+- `manual membership: prompt differs from recorded membership`
+- `conflicting membership stores: both quota history and membership-history.json exist`
+- `manual membership: invalid field %s`
+- `manual membership: invalid evidence %s`
+- `manual membership: invalid admission for %s`
+- `manual membership: invalid disposition for %s`
+
+Version 1 requires Git evidence. A non-Git copy gives an error.
+A shallow copy gives an error if it lacks a required object or its ancestry.
+If a member returns and files an identical veto again, the second veto stays open.

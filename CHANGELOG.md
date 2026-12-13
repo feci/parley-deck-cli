@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.58.0 — 2026-12-13
+
+- Record membership changes for a hand-run idea in `membership-history.json`. A participant who leaves stays a known signer of each decision they signed.
+- Ideas without a record keep their existing behavior. This release adds no CLI command and makes no protocol change.
+- CI uses full Git history on macOS and Ubuntu.
+- The companion skill version is 2.23.0.
+- The Windows CLI stays experimental. The CLI package for WinGet stays on hold. Only the owner can publish to npm or publish the global core.
+
 ## 1.57.0 — 2026-10-31
 
 - Freeze `participant-failure-v3` for new ideas. V3 keeps every v2 rule. Saved v1/v2 policies and hashes do not change.
