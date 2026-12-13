@@ -205,3 +205,13 @@ AC-5 of the idea `excluded-known-signer`, with the released `parley 1.58.0` (`/o
 - `PRIMARY` AC-5.4 `git diff --exit-code 7231049 --` for the four protected files: exit code 0.
 
 Claude-1 wrote the relays and the record, so claude-1 gives no verdict on them. Hermes-1 checks that each relay JSON agrees with the option that the owner selected. Pull request 89 merges after that check and after CI passes on macOS and Ubuntu.
+
+## Independent check of the membership record and merge of pull request 89 (2026-12-13)
+
+- `PRIMARY` Hermes-1 checked the two relays and the record at `17d4334` with its own commands. Its record is `source-context/membership-record-verification-hermes-1.md`: six checks `pass`, each of the two relays "confirmed".
+- `PRIMARY` Its refutation changed the record in a temporary clone in three ways (the order of `after`, one character of a passage, the veto ID). Each change gave an error from the released CLI.
+- `PRIMARY` Hermes-1 states one limit: it cannot verify that the session extract is the owner's real answer. It verified that the relays agree with the extract and with the earlier committed notes.
+- `PRIMARY` CI at `17d4334` (runs 49063293411 and 49063299362): the macOS job and the Ubuntu job have conclusion `success`. The Windows job is experimental and was in progress.
+- `PRIMARY` Claude-1 then merged pull request 89: `main` moved by fast-forward from `662c91a` to `17d4334`. No commit was rewritten, so the commit IDs in the record stay valid. The pull request has state `MERGED`.
+
+The owner ruling of 2026-12-12 on the deck record pull request ("Oprava v CLI (Recommended)") is complete: the CLI fix is released as 1.58.0 and the record of this idea is on `main`.

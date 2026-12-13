@@ -386,3 +386,16 @@ The idea is complete. The owner approved the release of this change after comple
 `PRIMARY` Claude-1 removed files of this idea only (the Go cache of the agents in this worktree, 840 MB; a duplicate skill binary; a temporary CLI binary; local copies of two Windows assets) and started the run again with a disk limit in the brief.
 
 Next: the backfill of the idea `addon-skills-ste100-alignment` on the branch `addons-ste100` (section 12 of `FINAL.md`), then AC-5, then the merge of pull request 89.
+
+## AC-5 and the record of the first idea (2026-12-13)
+
+Claude-1 did section 12 of `FINAL.md` on the branch `addons-ste100` after the release. Codex-1 did no work there: the owner released codex-1 from that idea on 2026-12-12.
+
+- `PRIMARY` Merge of the released `main` (`ef06226`), Commit 1 with the two retrospective relays (`ea1ead1`), Commit 2 with `membership-history.json` (`c940a44`). The first attempt gave the target result; no commit was amended.
+- `PRIMARY` AC-5.1: `triage` `partial`, `missing` `claude-1`, no errors, no retained obligations. AC-5.2: `triage` `ready`. AC-5.3: both corpus tests print `PASS` (`corpus: 90 consensus.md checked, 9 malformed (base 9)`). AC-5.4: exit code 0.
+- `PRIMARY` Hermes-1 repeated AC-5 with its own commands and confirmed each relay (`ideas/addon-skills-ste100-alignment/source-context/membership-record-verification-hermes-1.md`).
+- `PRIMARY` CI at `17d4334`: the macOS job and the Ubuntu job have conclusion `success`. Pull request 89 has state `MERGED` (fast-forward of `main` to `17d4334`).
+- `PRIMARY` `parley status --dir .` now reports `addon-skills-ste100-alignment` with `consensus=partial`. Before the record it reported `consensus=error`.
+
+Each acceptance criterion of `FINAL.md` (AC-1 to AC-5) now has a recorded result. `IMPLEMENTATION.md` of codex-1 names AC-5 as open at its completion; this section records its result.
+Still open: npm publication of the skill (owner step), the WinGet review of microsoft/winget-pkgs pull request 504993, and the design follow-up `closed-idea-quorum-integrity` (not opened).
