@@ -302,3 +302,35 @@ The facilitator did not measure a deck with one record. The reviewer does that.
 `PRIMARY` CI run 49052669472 at `de8a789`: the macOS job and the Ubuntu job have conclusion `success` (this includes `internal/app` with `-timeout 45m`). The Windows job is experimental and fails on `main` too.
 
 The facilitator moved the signed review consensus of cycle 1 to `review/consensus-cycle-01.md` with `git mv` (no content change). Codex-1 drafts the review consensus of cycle 2.
+
+## Review consensus cycle 2 and fix-up cycle 2: record and validator output of the facilitator (2026-12-13)
+
+| Step | Agent | Result | Commit |
+| --- | --- | --- | --- |
+| Review consensus cycle 2, draft and signoff | codex-1 | 1 agreed fix (F-12), 0 deferred, 0 dismissed; `ACCEPT` | `c2ff410` |
+| Review consensus cycle 2, signoff | hermes-1 | `ACCEPT` | `aa6c074` |
+| Fix-up cycle 2 and release preparation | codex-1 | `IMPLEMENTATION.md` has `status: fix-up-cycle-2` | `85cb8df`, `373b147`, `79afb71` |
+| Skill version step 2.23.0 (skill repository, branch `excluded-known-signer`) | codex-1 | six files, version step only | `c9b6ebb` |
+
+`PRIMARY` The run of codex-1 ended with exit code 0 and no provider stop. The facilitator recorded the three CLI handoff commits and the one skill handoff commit unchanged.
+`PRIMARY` The fix-up changed production code in one place: `loadEntries` in `internal/protocol/manual_membership.go` (4 added lines, 1 removed line). It added 72 test lines (`TestManualTreeEntryReplacement`, three cases).
+`PRIMARY` The release preparation changed `VERSION` and `internal/app/version.go` to 1.58.0, added 8 lines to `CHANGELOG.md`, and added 26 lines to `docs/quota-membership.md`.
+`PRIMARY` Size against `bef2f57`: production code 15 files, 3,000 added lines and 263 removed lines; tests 3 files, 2,241 added lines. `internal/protocol/manual_membership.go` has 2,407 lines.
+
+Validator output at `79afb71`, outside the sandbox, `GOMAXPROCS=2`, `GOFLAGS=-p=2` (file `checks-79afb71.txt` in the handoff directory). This is command output, not a review verdict.
+
+- `PRIMARY` `go build ./...` and `go vet` of six packages: exit code 0.
+- `PRIMARY` `go test`: `ok` for consensus (99.811 s), protocol (19.748 s), quota (1.637 s), membership (27.169 s), runstate (0.384 s), and runplan (0.484 s).
+- `PRIMARY` The script does not run `internal/app` (11 to 14 minutes on macOS). CI gives that result for this commit.
+- `PRIMARY` `parley status --dir .`, three runs each, zero records: 1.57.0 gave 0.66 s, 0.60 s, 0.61 s with 0 Git subprocesses; the branch build gave 1.01 s, 0.14 s, 0.14 s with 3 Git subprocesses each. With `--json`: 0.10 s to 0.11 s and 0.13 s to 0.14 s.
+  `DERIVED` The first run of the branch build is the first start of a binary that the script built some seconds before. It is 0.01 s above the agreed limit of 1.0 s; runs two and three are below it. The reviewer measures F-02 again.
+- `PRIMARY` The status output of the two builds is the same after the elapsed-time fields are masked.
+
+Validator output for the skill at `c9b6ebb` (file `checks-skill-c9b6ebb.txt` in the handoff directory):
+
+- `PRIMARY` `npm run manifest:check`: exit code 0, `ok` for each of the six skills.
+- `PRIMARY` `node --test --test-concurrency=4`: 406 tests, 406 pass, 0 fail.
+- `PRIMARY` `npm run test:python`: 54 tests OK across 7 files.
+- `PRIMARY` The manifests hold file hashes and no version field. Only `skills/parley-deck/parley-addon.json` changed, because only `references/compatibility.json` changed in a skill directory. The version step 2.22.0 (`e2e58c5`) changed six manifests because that release changed skill text.
+
+Review round 03 by hermes-1 starts.
