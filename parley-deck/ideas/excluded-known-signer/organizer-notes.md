@@ -275,3 +275,21 @@ Validator output, run by the facilitator outside the sandbox at `2ce448f` with `
 `PRIMARY` CI run 49044956521 at `e40bb0b`: the macOS job and the Ubuntu job have conclusion `success`. The Windows job is experimental and was in progress when the facilitator read the run.
 The agreed target for F-02: at most three Git processes and less than 1.0 s for one status sweep on a deck with zero records; less than 1.5 s with one record.
 Phase 8 starts: fix-up cycle 1 by codex-1. The cap is five cycles.
+
+## Fix-up cycle 1: record and validator output of the facilitator (2026-12-13)
+
+`PRIMARY` The run of codex-1 ended with exit code 0 and no provider stop. `IMPLEMENTATION.md` has `status: fix-up-cycle-1`. The facilitator recorded three handoff commits unchanged (`0a12ae7`, `643d211`, `dacfdbe`).
+`PRIMARY` Size against `bef2f57`: production code 14 files, 2,996 added lines and 262 removed lines; tests 3 files, 2,169 added lines. `internal/protocol/manual_membership.go` has 2,404 lines (2,437 before the fix-up).
+
+Validator output at `dacfdbe`, outside the sandbox, `GOMAXPROCS=2`, `GOFLAGS=-p=2` (file `checks-dacfdbe.txt` in the handoff directory). This is command output, not a review verdict.
+
+- `PRIMARY` `go build ./...` and `go vet` of six packages: exit code 0.
+- `PRIMARY` `go test`: `ok` for consensus (103.970 s), protocol (20.691 s), quota, membership (27.019 s), and runstate.
+- `PRIMARY` `go test` of `internal/app` ended with `panic: test timed out after 10m0s`. The command of the facilitator had no `-timeout` flag, and Go then stops a package after 10 minutes.
+  `PRIMARY` CI uses `-timeout 45m`. In CI on macOS, `internal/app` needed 643.051 s on `main` (run 41203972209) and 812.450 s on this branch at `e40bb0b` (run 49044956521).
+  `DERIVED` The local result for `internal/app` is thus not a result for the code. CI must give it for `dacfdbe`.
+- `PRIMARY` `parley status --dir .`, three runs each, zero records: 1.57.0 gave 0.74 s, 0.76 s, 0.72 s with 0 Git subprocesses; the branch build gave 0.89 s, 0.15 s, 0.14 s with 3 Git subprocesses each. With `--json`: 0.10 s and 0.13 s.
+- `PRIMARY` The status output of the two builds is the same after the elapsed-time fields are masked.
+- `PRIMARY` Test time in CI on macOS at `e40bb0b` against `main`: consensus 99.659 s against 7.583 s; protocol 38.852 s against 0.052 s.
+
+The facilitator did not measure a deck with one record. The reviewer does that.
