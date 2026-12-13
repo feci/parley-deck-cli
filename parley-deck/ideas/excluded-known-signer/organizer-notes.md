@@ -293,3 +293,12 @@ Validator output at `dacfdbe`, outside the sandbox, `GOMAXPROCS=2`, `GOFLAGS=-p=
 - `PRIMARY` Test time in CI on macOS at `e40bb0b` against `main`: consensus 99.659 s against 7.583 s; protocol 38.852 s against 0.052 s.
 
 The facilitator did not measure a deck with one record. The reviewer does that.
+
+## Review cycle 2: round 02 record (2026-12-13)
+
+`PRIMARY` Hermes-1 reviewed `de8a789` (code commit `dacfdbe`) and wrote `review/round-02/hermes-1.md`. It reports each of the 12 agreed fixes of cycle 1 as fixed, with its own evidence.
+`PRIMARY` It reports one new `CRITICAL` finding, F-12, in the loader that fix-up cycle 1 added for F-02: a directory that a commit replaces with a file or a symlink at the same path is lost, and a consensus can then read `ready` with the veto of a member that left. Verdict: request changes.
+`PRIMARY` F-02 as measured by hermes-1: 3 Git subprocesses and 0.132 s to 0.285 s with zero records; 13 Git subprocesses and 0.324 s to 0.384 s with one record. The target holds.
+`PRIMARY` CI run 49052669472 at `de8a789`: the macOS job and the Ubuntu job have conclusion `success` (this includes `internal/app` with `-timeout 45m`). The Windows job is experimental and fails on `main` too.
+
+The facilitator moved the signed review consensus of cycle 1 to `review/consensus-cycle-01.md` with `git mv` (no content change). Codex-1 drafts the review consensus of cycle 2.
