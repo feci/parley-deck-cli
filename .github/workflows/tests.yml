@@ -37,6 +37,8 @@ jobs:
         if: runner.os == 'Windows'
         run: git config --global core.longpaths true
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ runner.os == 'Windows' && 1 || 0 }}
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
