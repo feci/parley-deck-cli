@@ -246,3 +246,19 @@ Codex-1 gives two options and recommends option 1 (a new ID for a later distinct
 Reading of the facilitator, not a verdict: `FINAL.md` as written gives a third path. The second veto stays open and has no disposition in version 1. That result fails closed, and it leaves the idea blocked in that case.
 The question is about the exact design, and the first idea does not have this case. Under section 4 the participants try to resolve such a question before the owner decides.
 The facilitator asks hermes-1 for its position. If the two participants agree, codex-1 can withdraw the escalation, record the rule as a deviation from `FINAL.md`, and continue. If they do not agree, the facilitator asks the owner.
+
+## Phase 5, run 2: implementation ready for review; validator output of the facilitator (2026-12-13)
+
+`PRIMARY` Codex-1 accepted path 0 of hermes-1 and withdrew its escalation. The run ended with exit code 0 and no provider stop. All six checklist items are done. The facilitator recorded five handoff commits unchanged (`a3a77c6` to `3962b43`) and archived the two inbox files (`2ce448f`).
+`PRIMARY` Size against `bef2f57`: production code 8 files, 2,758 added lines and 134 removed lines; tests 2 files, 1,648 added lines. `FINAL.md` section 9 estimated 400 to 650 production lines.
+
+Validator output, run by the facilitator outside the sandbox at `2ce448f` with `GOMAXPROCS=2` and `GOFLAGS=-p=2`. This is command output, not a review verdict.
+
+- `PRIMARY` `go build ./...`: exit code 0. `go vet` of the packages consensus, protocol, quota, membership: exit code 0.
+- `PRIMARY` `go test ./internal/consensus/... ./internal/protocol/... ./internal/quota/... ./internal/membership/... -count=1 -p 2`: four lines `ok`, exit code 0. `TestQuotaCycle2NativeCrashWriter` fails only in the sandbox of codex-1.
+- `PRIMARY` Time of `parley status --dir .` in this worktree (111 idea directories, zero `membership-history.json` files), three runs each: installed 1.57.0 gave 0.65 s, 0.58 s, 0.58 s; the new build gave 8.37 s, 8.68 s, 8.66 s. With `--json`: 0.09 s and 0.99 s.
+- `PRIMARY` The output of the two builds is the same but for two elapsed-time fields.
+- `PRIMARY` A wrapper on `PATH` counted Git subprocesses in one `parley status --dir .`: 1,393 for the new build, 0 for 1.57.0.
+- `PRIMARY` `parley consensus status` of one idea: 0.02 s with 1.57.0, 0.15 s with the new build.
+
+`FINAL.md` open item 2 says: keep status sweeps over about 90 ideas fast and avoid redundant Git subprocesses. The facilitator gives these numbers to the reviewer.
