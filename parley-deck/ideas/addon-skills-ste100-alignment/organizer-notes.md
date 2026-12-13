@@ -182,3 +182,26 @@ Claude-1 asked the owner how to resolve the failing test on pull request 89.
 The text of that option was: pull request 89 stays open. Claude-1 starts a new Parley idea on the CLI, so that an excluded participant stays a known signer in an idea that runs by hand. Claude-1 merges the pull request after the release of that fix. The record of this idea stays in agreement with the protocol.
 
 Thus the participant list of this idea does not change, and the test does not change in this idea. The new idea has its own record.
+
+## Membership record after the CLI release 1.58.0 (2026-12-13)
+
+The idea `excluded-known-signer` released CLI 1.58.0. Section 12 of its `FINAL.md` gives the steps for this idea. Claude-1 did them on 2026-12-13.
+Codex-1 did no work on this record: the owner ruling of 2026-12-12 stays in force for this idea.
+
+| Step | Commit |
+| --- | --- |
+| Merge of the released `main` (`662c91a`) into `addons-ste100`. The commits `91e2f2d..7231049` stay as they are. | `ef06226` |
+| Commit 1: two retrospective owner relays in `parley-deck/inbox/` (`…_membership-ruling.md`, `…_cycle-5-branch-delete-ruling.md`) | `ea1ead1` |
+| Commit 2: `membership-history.json` | `c940a44` |
+
+- `PRIMARY` Each relay has the actual filing date 2026-12-13 and quotes the question, the selected answer, and the option texts of the owner's session verbatim. Each relay cites the earlier committed record in this file.
+- `PRIMARY` A script copied each passage of the record from its Git object by line range (`runs-handoff/excluded-known-signer-2026-12-12/backfill-addons-ste100.py`). No signoff was added. `00-prompt.md`, `consensus.md`, `FINAL.md`, and `review/consensus.md` did not change.
+
+AC-5 of the idea `excluded-known-signer`, with the released `parley 1.58.0` (`/opt/homebrew/bin/parley`) at `c940a44`. This is command output of the facilitator, not a review verdict:
+
+- `PRIMARY` AC-5.1 `parley consensus status --dir . --json addon-skills-ste100-alignment`: `triage` `partial`, `participants` `hermes-1`, `claude-1`, `missing` `claude-1`, no errors, no retained obligations.
+- `PRIMARY` AC-5.2 the same command with `--review`: `triage` `ready`, no missing signer, no errors, no retained obligations.
+- `PRIMARY` AC-5.3 `go test ./internal/consensus -run 'TestLiveDeckConsensusCorpus' -count=1 -p 2 -v`: `PASS` for `TestLiveDeckConsensusCorpusMalformedNotAboveBase` (`corpus: 90 consensus.md checked, 9 malformed (base 9)`) and for `TestLiveDeckConsensusCorpusNoStatusErrors`.
+- `PRIMARY` AC-5.4 `git diff --exit-code 7231049 --` for the four protected files: exit code 0.
+
+Claude-1 wrote the relays and the record, so claude-1 gives no verdict on them. Hermes-1 checks that each relay JSON agrees with the option that the owner selected. Pull request 89 merges after that check and after CI passes on macOS and Ubuntu.
