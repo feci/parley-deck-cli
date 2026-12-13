@@ -2,11 +2,14 @@ package protocol
 
 import (
 	"bufio"
+	"bytes"
 	"crypto/sha256"
 	_ "embed"
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -30,13 +33,15 @@ type WorkspaceStatus struct {
 }
 
 type IdeaStatus struct {
-	Manual       *ManualMembership `json:"-"`
-	Recorded     bool              `json:"-"`
-	QuotaPending string            `json:"quota_pending,omitempty"`
-	Slug         string
-	Status       string
-	Participants []string
-	Path         string
+	Known           []string          `json:"-"`
+	MembershipError error             `json:"-"`
+	Manual          *ManualMembership `json:"-"`
+	Recorded        bool              `json:"-"`
+	QuotaPending    string            `json:"quota_pending,omitempty"`
+	Slug            string
+	Status          string
+	Participants    []string
+	Path            string
 	// Facilitator declaration (lean-organizer A): optional `facilitator:` +
 	// `facilitator_participates:` frontmatter. Undeclared stays zero-valued so the
 	// absent-field deck is untouched.
@@ -333,70 +338,101 @@ func readTransport(path string) (string, error) {
 	return "unknown", nil
 }
 
-func readIdeas(path string) ([]IdeaStatus, error) {
-	entries, err := os.ReadDir(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil
+func manualRecords(ideas string) (map[string]bool, map[string]bool, error) {
+	names := map[string]bool{}
+	indexedQuota := map[string]bool{}
+	root := filepath.Dir(filepath.Dir(ideas))
+	list := func(raw []byte) {
+		for _, p := range bytes.Split(raw, []byte{0}) {
+			if path.Base(string(p)) == manualFilename {
+				names[path.Base(path.Dir(string(p)))] = true
+			}
+		}
 	}
+	const pattern = ":(glob)parley-deck/ideas/*/membership-history.json"
+	probe, err := manualGit(root, "rev-parse", "--git-dir", "--verify", "HEAD^{commit}").Output()
+	if err != nil && len(probe) == 0 {
+		if _, e := os.Lstat(filepath.Join(root, ".git")); !os.IsNotExist(e) {
+			return nil, nil, manualUnavailable
+		}
+		return names, indexedQuota, nil
+	}
+	idx, e := manualGit(root, "ls-files", "-z", "--", pattern, ":(glob)parley-deck/ideas/*/quota-kickoff.json", ":(glob)parley-deck/ideas/*/quota-history", ":(glob)parley-deck/ideas/*/quota-history/**").Output()
+	if e != nil {
+		return nil, nil, manualUnavailable
+	}
+	for _, p := range strings.Split(string(idx), "\x00") {
+		slug, rel, ok := strings.Cut(strings.TrimPrefix(p, "parley-deck/ideas/"), "/")
+		if !ok {
+			continue
+		}
+		if rel == manualFilename {
+			names[slug] = true
+		} else {
+			indexedQuota[slug] = true
+		}
+	}
+	if err != nil {
+		ref, e := manualGit(root, "symbolic-ref", "-q", "HEAD").Output()
+		if e != nil {
+			return nil, nil, manualUnavailable
+		}
+		e = manualGit(root, "show-ref", "--verify", "--quiet", strings.TrimSpace(string(ref))).Run()
+		var exit *exec.ExitError
+		if !errors.As(e, &exit) || exit.ExitCode() != 1 {
+			return nil, nil, manualUnavailable
+		}
+		return names, indexedQuota, nil
+	}
+	_, head, ok := strings.Cut(strings.TrimSpace(string(probe)), "\n")
+	if !ok {
+		return nil, nil, manualUnavailable
+	}
+	raw, e := manualGit(root, "log", "--full-history", "-m", "--root", "--no-renames", "--format=", "--name-only", "-z", head, "--", pattern).Output()
+	if e != nil {
+		return nil, nil, manualUnavailable
+	}
+	list(raw)
+	return names, indexedQuota, nil
+}
+
+func manualPresent(dir string, records map[string]bool) bool {
+	_, err := os.Lstat(filepath.Join(dir, manualFilename))
+	return records[filepath.Base(dir)] || !os.IsNotExist(err)
+}
+
+func readIdeas(path string) ([]IdeaStatus, error) {
+	records, indexedQuota, err := manualRecords(path)
 	if err != nil {
 		return nil, err
 	}
-
-	records, err := manualRecords(path)
-	if err != nil {
+	entries, err := os.ReadDir(path)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return nil, err
 	}
 	var ideas []IdeaStatus
-	for _, entry := range entries {
-		if !entry.IsDir() {
+	for _, ent := range entries {
+		if !ent.IsDir() {
 			continue
 		}
-		prompt := filepath.Join(path, entry.Name(), "00-prompt.md")
-		meta, err := ReadFrontmatter(prompt)
-		recorded := manualPresent(filepath.Dir(prompt), records)
-		if errors.Is(err, os.ErrNotExist) && !recorded {
+		dir := filepath.Join(path, ent.Name())
+		idea, err := readIdea(dir, manualPresent(dir, records), indexedQuota)
+		if errors.Is(err, os.ErrNotExist) {
 			continue
 		}
-		if err != nil && !recorded {
-			return nil, fmt.Errorf("%s: %w", prompt, err)
+		if err != nil {
+			return nil, err
 		}
-		current := parseList(meta["participants"])
-		pending := ""
-		var manual *ManualMembership
-		slug := first(meta["idea"], entry.Name())
-		if recorded {
-			delete(records, entry.Name())
-			slug = entry.Name()
-			manual, err = readRecordedMembership(filepath.Dir(prompt))
-			if err != nil {
-				pending = err.Error()
-				current = nil
-			} else {
-				current = manual.Current
-			}
-		} else if v, e := InspectQuota(filepath.Dir(prompt)); e != nil {
-			pending = e.Error()
-		} else {
-			pending = v.Pending
-			if v.History != nil {
-				current = v.History.Current
-			}
-		}
-		ideas = append(ideas, IdeaStatus{
-			Slug:            slug,
-			Manual:          manual,
-			Recorded:        recorded,
-			Status:          first(meta["status"], "unknown"),
-			Participants:    current,
-			QuotaPending:    pending,
-			Path:            filepath.Dir(prompt),
-			FacilitatorRole: FacilitatorRoleFromMeta(meta),
-		})
+		ideas = append(ideas, idea)
+		delete(records, ent.Name())
 	}
-
 	// A removed or aliased recorded directory still owns its slug.
 	for slug := range records {
-		ideas = append(ideas, IdeaStatus{Slug: slug, Path: filepath.Join(path, slug), Recorded: true, QuotaPending: manualChanged.Error()})
+		idea, err := readIdea(filepath.Join(path, slug), true, indexedQuota)
+		if err != nil {
+			return nil, err
+		}
+		ideas = append(ideas, idea)
 	}
 	sort.Slice(ideas, func(i, j int) bool {
 		if ideas[i].Slug == ideas[j].Slug {
@@ -405,6 +441,85 @@ func readIdeas(path string) ([]IdeaStatus, error) {
 		return ideas[i].Slug < ideas[j].Slug
 	})
 	return ideas, nil
+}
+
+func readIdea(dir string, recorded bool, indexedQuota map[string]bool) (IdeaStatus, error) {
+	meta, err := ReadFrontmatter(filepath.Join(dir, "00-prompt.md"))
+	if err != nil && !recorded {
+		return IdeaStatus{}, err
+	}
+	idea := IdeaStatus{
+		Slug:            first(meta["idea"], filepath.Base(dir)),
+		Path:            dir,
+		Recorded:        recorded,
+		Status:          first(meta["status"], "unknown"),
+		Participants:    parseList(meta["participants"]),
+		FacilitatorRole: FacilitatorRoleFromMeta(meta),
+	}
+	if recorded {
+		idea.Slug = filepath.Base(dir)
+		idea.Manual, err = readRecordedMembership(dir, indexedQuota)
+		idea.MembershipError = err
+		if err == nil {
+			idea.Participants, idea.Known = idea.Manual.Current, idea.Manual.Known
+		} else {
+			idea.Participants = nil
+		}
+	} else {
+		view, e := InspectQuota(dir)
+		idea.Known = idea.Participants
+		err = e
+		if e == nil {
+			idea.QuotaPending = view.Pending
+			if view.History != nil {
+				idea.Participants, idea.Known = view.History.Current, view.History.Known
+			}
+			if view.Pending != "" && len(view.Catchup) == 0 {
+				e = errors.New(view.Pending)
+			}
+		}
+		idea.MembershipError = e
+	}
+	if err != nil {
+		idea.QuotaPending = err.Error()
+	}
+	return idea, nil
+}
+
+// ReadIdeaStatus resolves a recorded basename before it considers prompt aliases.
+func ReadIdeaStatus(root, slug string) (IdeaStatus, error) {
+	base := filepath.Join(root, DeckDir, "ideas")
+	records, indexedQuota, err := manualRecords(base)
+	if err != nil {
+		return IdeaStatus{}, err
+	}
+	if slug != "" && slug != "." && slug != ".." && filepath.Base(slug) == slug {
+		dir := filepath.Join(base, slug)
+		if manualPresent(dir, records) {
+			return readIdea(dir, true, indexedQuota)
+		}
+	}
+	entries, err := os.ReadDir(base)
+	if err != nil && !os.IsNotExist(err) {
+		return IdeaStatus{}, err
+	}
+	for _, ent := range entries {
+		dir := filepath.Join(base, ent.Name())
+		if !ent.IsDir() || manualPresent(dir, records) {
+			continue
+		}
+		meta, err := ReadFrontmatter(filepath.Join(dir, "00-prompt.md"))
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return IdeaStatus{}, err
+		}
+		if first(meta["idea"], ent.Name()) == slug {
+			return readIdea(dir, false, indexedQuota)
+		}
+	}
+	return IdeaStatus{}, fmt.Errorf("idea %q not found", slug)
 }
 
 func ReadFrontmatter(path string) (map[string]string, error) {
@@ -461,4 +576,13 @@ func first(value, fallback string) string {
 		return fallback
 	}
 	return strings.TrimSpace(value)
+}
+
+func (status WorkspaceStatus) FindIdea(slug string) (IdeaStatus, bool) {
+	for _, idea := range status.Ideas {
+		if idea.Slug == slug {
+			return idea, true
+		}
+	}
+	return IdeaStatus{}, false
 }

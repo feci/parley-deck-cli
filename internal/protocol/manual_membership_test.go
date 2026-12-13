@@ -413,7 +413,7 @@ func TestManualPublicationBoundary(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer r.close()
-	if e = r.loadTrees(f.dir); e != nil {
+	if e = r.loadTrees(f.dir, nil); e != nil {
 		t.Fatal(e)
 	}
 	if e = r.lineage(); e != nil {
@@ -643,5 +643,47 @@ func TestManualOwnerAuthorityAndAdmissionErrors(t *testing.T) {
 				f.check(f.dir, expected)
 			}
 		})
+	}
+}
+
+func TestManualProtectedSuffixFields(t *testing.T) {
+	base := "## Signoffs\n### Signoff: a - 2026-12-12\nStatus: accept\n"
+	vote := "\n### Signoff: b - 2026-12-12\nStatus: accept\n"
+	for _, tc := range []struct {
+		extra string
+		valid bool
+	}{
+		{vote + strings.Replace(vote, "b -", "c -", 1), true},
+		{vote + "## Addendum\n", false}, {vote + "Extra text.\n", false}, {vote + "Status: reserve\nNotes: Check.\n", false},
+		{vote + "Notes: First.\nNotes: Second.\n", false},
+	} {
+		for _, archive := range []bool{false, true} {
+			p, raw := "consensus.md", base+tc.extra
+			if archive {
+				p = "round-01-consensus-aborted-01.md"
+				raw += "\n\n## Reopen reason\n\nCheck again.\n"
+			}
+			if _, ok := ArchivedDecision(p, base, raw); ok != tc.valid {
+				t.Errorf("%s suffix %q: valid=%t", p, tc.extra, ok)
+			}
+		}
+	}
+}
+
+func TestManualProtectedSeparator(t *testing.T) {
+	base := "## Signoffs\n### Signoff: a - 2026-12-12\nStatus: accept"
+	for _, tc := range []struct {
+		end, extra string
+		valid      bool
+	}{
+		{"\n", "\n", true}, {"\n", " \t", true}, {"\r\n", "\r\n", true}, {"", "\n \t", true}, {"", " \t\n", false}, {"\n", "\v", false},
+	} {
+		_, ok := ArchivedDecision("consensus.md", base+tc.end, base+tc.end+tc.extra)
+		if ok != tc.valid {
+			t.Errorf("end %q suffix %q: valid=%t", tc.end, tc.extra, ok)
+		}
+		if _, ok := ArchivedDecision("round-01-consensus-aborted-01.md", base+tc.end, base+tc.end+tc.extra); ok {
+			t.Error("accepted archive without reason")
+		}
 	}
 }

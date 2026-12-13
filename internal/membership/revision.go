@@ -17,10 +17,7 @@ import (
 // RecordManual imports an already recorded knob-off confirmation at a mutation
 // boundary. Read surfaces can show that confirmation, but never write history.
 func RecordManual(root, dir string) error {
-	if err := protocol.CheckManualStoreConflict(dir); err != nil {
-		return err
-	}
-	v, err := protocol.InspectQuota(dir)
+	v, err := protocol.InspectMutationQuota(dir)
 	if err != nil {
 		return err
 	}
@@ -39,10 +36,7 @@ func RecordManual(root, dir string) error {
 		return err
 	}
 	defer l.Release()
-	if err = protocol.CheckManualStoreConflict(dir); err != nil {
-		return err
-	}
-	v, err = protocol.InspectQuota(dir)
+	v, err = protocol.InspectMutationQuota(dir)
 	if err != nil {
 		return err
 	}

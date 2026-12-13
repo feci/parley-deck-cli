@@ -89,6 +89,10 @@ var cliArchiveName = regexp.MustCompile(`^round-[0-9]{2,}-consensus-aborted-[0-9
 // ArchivedDecision returns the normalized decision at the replacement boundary.
 // The caller checks the filing roster for each appended block.
 func ArchivedDecision(filename, previous, archive string) (string, bool) {
+	return appendedDecision(filename, previous, archive, true)
+}
+
+func appendedDecision(filename, previous, archive string, checkStatus bool) (string, bool) {
 	previous = strings.ReplaceAll(previous, "\r\n", "\n")
 	archive = strings.ReplaceAll(archive, "\r\n", "\n")
 	added, ok := strings.CutPrefix(archive, previous)
@@ -112,18 +116,45 @@ func ArchivedDecision(filename, previous, archive string) (string, bool) {
 		if !strings.HasSuffix(previous, "\n") && !strings.HasPrefix(added, "\n") {
 			return "", false
 		}
-		extra := strings.TrimSpace(added)
-		header, _, _ := strings.Cut(extra, "\n")
-		if !signoffHeader.MatchString(header) {
+		extra := strings.Trim(added, " \t\n")
+		if extra == "" {
+			return previous + added, true
+		}
+		if !signoffFields(extra) {
 			return "", false
 		}
 		votes := ParseSignoffDocument(filename, "## Signoffs\n"+extra).Signoffs
 		for _, vote := range votes {
 			status, err := CanonicalStatus(vote.Status)
-			if err != nil || status != StatusAccept && vote.Notes == "" || status == StatusBlock && vote.CounterProposal == "" {
+			if checkStatus && (err != nil || status != StatusAccept && vote.Notes == "" || status == StatusBlock && vote.CounterProposal == "") {
 				return "", false
 			}
 		}
 	}
 	return previous + added, true
+}
+
+// signoffFields checks the structure of each new block. The ordinary parser
+// also accepts prose in old decisions.
+func signoffFields(extra string) bool {
+	var fields map[string]bool
+	for _, raw := range strings.Split(extra, "\n") {
+		line := strings.Trim(raw, " \t")
+		if line == "" {
+			continue
+		}
+		if signoffHeader.MatchString(line) {
+			fields = map[string]bool{}
+			continue
+		}
+		key, _, ok := strings.Cut(line, ":")
+		if strings.HasPrefix(key, "Counter-proposal (") && strings.HasSuffix(key, ")") {
+			key = "Counter-proposal"
+		}
+		if fields == nil || !ok || (key != "Status" && key != "Notes" && key != "Counter-proposal") || fields[key] {
+			return false
+		}
+		fields[key] = true
+	}
+	return fields != nil
 }

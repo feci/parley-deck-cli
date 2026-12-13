@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"path"
@@ -17,7 +18,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -293,92 +293,10 @@ func decodeManualHistory(raw []byte, slug string) (*manualHistory, error) {
 	return &h, nil
 }
 
-// History discovery reads only the manual record path. The cache holds one
-// immutable HEAD result. Index and working files are always checked again.
-var manualDiscovery struct {
-	sync.Mutex
-	key   string
-	names []string
-}
-
 func manualGit(root string, args ...string) *exec.Cmd {
 	cmd := exec.Command("git", append([]string{"--no-replace-objects", "-C", root}, args...)...)
 	cmd.Env = append(os.Environ(), "GIT_NO_LAZY_FETCH=1", "GIT_OPTIONAL_LOCKS=0")
 	return cmd
-}
-
-func manualRecords(ideas string) (map[string]bool, error) {
-	names := map[string]bool{}
-	root := filepath.Dir(filepath.Dir(ideas))
-	list := func(dst map[string]bool, raw []byte) {
-		for _, p := range bytes.Split(raw, []byte{0}) {
-			if path.Base(string(p)) == manualFilename {
-				dst[path.Base(path.Dir(string(p)))] = true
-			}
-		}
-	}
-	// A plain directory has no index or committed history.
-	if _, e := manualGit(root, "rev-parse", "--git-dir").Output(); e != nil {
-		if _, err := os.Lstat(filepath.Join(root, ".git")); !os.IsNotExist(err) {
-			return nil, manualUnavailable
-		}
-		return names, nil
-	}
-	const pattern = ":(glob)parley-deck/ideas/*/membership-history.json"
-	idx, e := manualGit(root, "ls-files", "-z", "--", pattern).Output()
-	if e != nil {
-		return nil, manualUnavailable
-	}
-	list(names, idx)
-	head, e := manualGit(root, "rev-parse", "--verify", "HEAD").Output()
-	if e != nil {
-		ref, err := manualGit(root, "symbolic-ref", "-q", "HEAD").Output()
-		if err != nil {
-			return nil, manualUnavailable
-		}
-		_, err = manualGit(root, "show-ref", "--verify", "--quiet", strings.TrimSpace(string(ref))).Output()
-		var exit *exec.ExitError
-		if !errors.As(err, &exit) || exit.ExitCode() != 1 {
-			return nil, manualUnavailable
-		}
-		return names, nil
-	}
-	shallow, e := manualGit(root, "rev-parse", "--is-shallow-repository").Output()
-	if e != nil {
-		return nil, manualUnavailable
-	}
-	key := root + "\x00" + string(head)
-	manualDiscovery.Lock()
-	defer manualDiscovery.Unlock()
-	if manualDiscovery.key == key && string(shallow) == "false\n" {
-		for _, n := range manualDiscovery.names {
-			names[n] = true
-		}
-		return names, nil
-	}
-	raw, e := manualGit(root, "log", "--full-history", "-m", "--root", "--no-renames", "--format=", "--name-only", "-z", strings.TrimSpace(string(head)), "--", pattern).Output()
-	if e != nil {
-		return nil, manualUnavailable
-	}
-	if string(shallow) == "false\n" {
-		history := map[string]bool{}
-		list(history, raw)
-		manualDiscovery.key = key
-		manualDiscovery.names = nil
-		for n := range history {
-			manualDiscovery.names = append(manualDiscovery.names, n)
-			names[n] = true
-		}
-	} else {
-		// The same HEAD can acquire more history when the clone depth changes.
-		list(names, raw)
-	}
-	return names, nil
-}
-
-func manualPresent(dir string, records map[string]bool) bool {
-	_, err := os.Lstat(filepath.Join(dir, manualFilename))
-	return records[filepath.Base(dir)] || !os.IsNotExist(err)
 }
 
 func manualStoreGate(dir string) error {
@@ -391,17 +309,14 @@ func manualStoreGate(dir string) error {
 }
 
 func CheckManualStoreConflict(dir string) error {
-	recorded := manualPresent(dir, nil)
-	if !recorded {
-		names, err := manualRecords(filepath.Dir(dir))
-		if err != nil {
-			return err
-		}
-		recorded = names[filepath.Base(dir)]
+	recorded, err := hasManualRecord(dir)
+	if err != nil || !recorded {
+		return err
 	}
-	if !recorded {
-		return nil
-	}
+	return checkRecordedStoreConflict(dir)
+}
+
+func checkRecordedStoreConflict(dir string) error {
 	if err := manualStoreGate(dir); err != nil {
 		return err
 	}
@@ -439,9 +354,9 @@ func indexedQuotaStore(root, base string) error {
 
 type manualEntry struct{ mode, id string }
 type manualCommit struct {
-	id, tree              string
+	id                    string
 	parents               []*manualCommit
-	idea                  map[string]manualEntry
+	entries               map[string]manualEntry
 	prompt                map[string]string
 	roster                []string
 	track                 track.Track
@@ -456,7 +371,6 @@ type manualRepo struct {
 	head             *manualCommit
 	order            []*manualCommit
 	commits          map[string]*manualCommit
-	trees            map[string]map[string]manualEntry
 	blobs            map[string]string
 	cmd              *exec.Cmd
 	input            io.WriteCloser
@@ -464,27 +378,25 @@ type manualRepo struct {
 }
 
 func openManualRepo(root, slug string) (*manualRepo, error) {
-	prefix, e := manualGit(root, "rev-parse", "--show-prefix").Output()
+	probe, e := manualGit(root, "rev-parse", "--show-prefix", "--verify", "HEAD^{commit}").Output()
+	prefix, head, ok := strings.Cut(string(probe), "\n")
+	if e != nil || !ok {
+		return nil, manualUnavailable
+	}
+	id := strings.TrimSpace(head)
+	raw, e := manualGit(root, "rev-list", "--topo-order", "--reverse", "--parents", id).Output()
 	if e != nil {
 		return nil, manualUnavailable
 	}
-	head, e := manualGit(root, "rev-parse", "--verify", "HEAD^{commit}").Output()
-	if e != nil {
-		return nil, manualUnavailable
-	}
-	id := strings.TrimSpace(string(head))
-	raw, e := manualGit(root, "log", "--topo-order", "--reverse", "--format=%H %T %P", id).Output()
-	if e != nil {
-		return nil, manualUnavailable
-	}
-	r := &manualRepo{prefix: strings.TrimSuffix(string(prefix), "\n"), root: root, slug: slug, base: "parley-deck/ideas/" + slug + "/", commits: map[string]*manualCommit{}, trees: map[string]map[string]manualEntry{}, blobs: map[string]string{}}
+	r := &manualRepo{prefix: prefix, root: root, slug: slug, base: "parley-deck/ideas/" + slug + "/", commits: map[string]*manualCommit{}, blobs: map[string]string{}}
+	var pairs strings.Builder
 	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
 		f := strings.Fields(line)
-		if len(f) < 2 {
+		if len(f) == 0 {
 			return nil, manualUnavailable
 		}
-		c := &manualCommit{id: f[0], tree: f[1]}
-		for _, pid := range f[2:] {
+		c := &manualCommit{id: f[0]}
+		for _, pid := range f[1:] {
 			p := r.commits[pid]
 			if p == nil {
 				return nil, manualUnavailable
@@ -493,6 +405,14 @@ func openManualRepo(root, slug string) (*manualRepo, error) {
 		}
 		r.commits[c.id] = c
 		r.order = append(r.order, c)
+		pairs.WriteString(c.id)
+		if len(c.parents) > 0 {
+			pairs.WriteString(" " + c.parents[0].id)
+		}
+		pairs.WriteByte('\n')
+	}
+	if err := r.loadEntries(pairs.String()); err != nil {
+		return nil, err
 	}
 	r.head = r.commits[id]
 	if r.head == nil {
@@ -543,45 +463,65 @@ func (r *manualRepo) object(id, kind string) ([]byte, error) {
 	return data, nil
 }
 
-func (r *manualRepo) tree(id string) (map[string]manualEntry, error) {
-	if t, ok := r.trees[id]; ok {
-		return t, nil
+// Git supplies paths, modes, and object IDs relative to the first parent.
+// The separate commit graph retains all parents for proof and replay.
+func (r *manualRepo) loadEntries(pairs string) error {
+	base := strings.TrimSuffix(r.base, "/")
+	cmd := manualGit(r.root, "diff-tree", "--stdin", "--root", "-r", "-t", "--raw", "--no-abbrev", "--no-renames", "-z", "--", base, ":(glob)parley-deck/inbox/**/*_"+r.slug+"_*")
+	cmd.Stdin = strings.NewReader(pairs)
+	raw, err := cmd.Output()
+	if err != nil {
+		return manualUnavailable
 	}
-	raw, e := r.object(id, "tree")
-	if e != nil {
-		return nil, e
-	}
-	t := map[string]manualEntry{}
+	changes := map[*manualCommit]map[string]manualEntry{}
+	var commit *manualCommit
 	for len(raw) > 0 {
 		field, rest, ok := bytes.Cut(raw, []byte{0})
-		mode, name, ok2 := strings.Cut(string(field), " ")
-		n := len(id) / 2
-		if !ok || !ok2 || len(rest) < n {
-			return nil, manualUnavailable
+		if !ok {
+			return manualUnavailable
 		}
-		t[name] = manualEntry{mode, fmt.Sprintf("%x", rest[:n])}
-		raw = rest[n:]
+		raw = rest
+		if !bytes.HasPrefix(field, []byte(":")) {
+			commit = r.commits[string(field)]
+			if commit == nil {
+				return manualUnavailable
+			}
+			continue
+		}
+		name, rest, ok := bytes.Cut(raw, []byte{0})
+		fields := strings.Fields(string(field))
+		if !ok || len(fields) != 5 || commit == nil {
+			return manualUnavailable
+		}
+		raw = rest
+		p := strings.TrimPrefix(string(name), r.prefix)
+		if p != base && !strings.HasPrefix(p, r.base) && !(strings.HasPrefix(p, "parley-deck/inbox/") && strings.Contains(path.Base(p), "_"+r.slug+"_")) {
+			continue
+		}
+		if changes[commit] == nil {
+			changes[commit] = map[string]manualEntry{}
+		}
+		changes[commit][p] = manualEntry{fields[1], fields[3]}
 	}
-	r.trees[id] = t
-	return t, nil
-}
-
-func (r *manualRepo) entry(c *manualCommit, p string) (manualEntry, error) {
-	entry := manualEntry{"40000", c.tree}
-	for _, part := range strings.Split(r.prefix+p, "/") {
-		if entry.mode != "40000" {
-			return manualEntry{}, manualEvidence(p)
+	for _, c := range r.order {
+		if len(c.parents) > 0 {
+			c.entries = c.parents[0].entries
 		}
-		t, e := r.tree(entry.id)
-		if e != nil {
-			return manualEntry{}, e
-		}
-		entry = t[part]
-		if entry.id == "" {
-			break
+		if delta := changes[c]; len(delta) > 0 {
+			c.entries = maps.Clone(c.entries)
+			if c.entries == nil {
+				c.entries = map[string]manualEntry{}
+			}
+			for p, ent := range delta {
+				if ent.mode == "000000" {
+					delete(c.entries, p)
+				} else {
+					c.entries[p] = ent
+				}
+			}
 		}
 	}
-	return entry, nil
+	return nil
 }
 
 func (r *manualRepo) blob(entry manualEntry, p string) (string, error) {
@@ -600,10 +540,7 @@ func (r *manualRepo) blob(entry manualEntry, p string) (string, error) {
 }
 
 func (r *manualRepo) read(c *manualCommit, p string) (string, error) {
-	entry, e := r.entry(c, p)
-	if e != nil {
-		return "", e
-	}
+	entry := c.entries[p]
 	return r.blob(entry, p)
 }
 
@@ -767,23 +704,21 @@ func (r *manualRepo) loadHistory(c *manualCommit, record manualEntry, decoded ma
 	return nil
 }
 
-func (r *manualRepo) loadTrees(dir string) error {
+func (r *manualRepo) loadTrees(dir string, indexedQuota map[string]bool) error {
 	for _, name := range []string{"quota-kickoff.json", quota.HistoryDir} {
-		entry, err := r.entry(r.head, r.base+name)
-		if err != nil {
-			return err
-		}
+		entry := r.head.entries[r.base+name]
 		if entry.id != "" {
 			return manualMixed
 		}
 	}
-	if err := indexedQuotaStore(r.root, r.base); err != nil {
-		return err
+	if indexedQuota == nil {
+		if err := indexedQuotaStore(r.root, r.base); err != nil {
+			return err
+		}
+	} else if indexedQuota[r.slug] {
+		return manualMixed
 	}
-	rec, e := r.entry(r.head, r.base+manualFilename)
-	if e != nil {
-		return e
-	}
+	rec := r.head.entries[r.base+manualFilename]
 	if rec.id == "" || rec.mode != "100644" && rec.mode != "100755" {
 		return manualChanged
 	}
@@ -802,20 +737,10 @@ func (r *manualRepo) loadTrees(dir string) error {
 	}
 	decoded := map[string]*manualHistory{}
 	for _, c := range r.order {
-		ent, e := r.entry(c, strings.TrimSuffix(r.base, "/"))
-		if e != nil {
-			return e
+		if ent := c.entries[strings.TrimSuffix(r.base, "/")]; ent.id != "" && ent.mode != "040000" {
+			return manualTransitionError
 		}
-		if ent.id != "" {
-			if ent.mode != "40000" {
-				return manualTransitionError
-			}
-			c.idea, e = r.tree(ent.id)
-			if e != nil {
-				return e
-			}
-		}
-		if e = r.loadHistory(c, c.idea[manualFilename], decoded); e != nil {
+		if e = r.loadHistory(c, c.entries[r.base+manualFilename], decoded); e != nil {
 			return e
 		}
 	}
@@ -841,7 +766,7 @@ func (r *manualRepo) lineage() error {
 				parent = p
 			}
 		}
-		prompt := c.idea["00-prompt.md"]
+		prompt := c.entries[r.base+"00-prompt.md"]
 		if prompt.id == "" {
 			if parent != nil {
 				return manualTransitionError
@@ -887,7 +812,7 @@ func (r *manualRepo) lineage() error {
 		c.changes = parent.changes
 		if !slices.Equal(parent.roster, c.roster) {
 			for _, p := range c.parents {
-				if p != parent && p.prompt != nil && len(p.changes) == len(parent.changes) && !reflect.DeepEqual(p.idea, parent.idea) {
+				if p != parent && p.prompt != nil && len(p.changes) == len(parent.changes) && p.entries[strings.TrimSuffix(r.base, "/")] != parent.entries[strings.TrimSuffix(r.base, "/")] {
 					return manualTransitionError
 				}
 			}
@@ -1047,10 +972,7 @@ func (r *manualRepo) relay(a quota.Authority, publication *manualCommit, expecte
 	if c == publication {
 		return res, manualAuthorityError
 	}
-	entry, e := r.entry(c, a.Path)
-	if e != nil {
-		return res, e
-	}
+	entry := c.entries[a.Path]
 	raw, e := r.blob(entry, a.Path)
 	if e != nil {
 		return res, e
@@ -1093,35 +1015,18 @@ func (r *manualRepo) relay(a quota.Authority, publication *manualCommit, expecte
 }
 
 func (r *manualRepo) files(c *manualCommit, dir string, visit func(string, manualEntry) error) error {
-	entry, e := r.entry(c, dir)
-	if e != nil {
-		return e
+	if ent := c.entries[dir]; ent.id != "" && ent.mode != "040000" {
+		return visit(dir, ent)
 	}
-	if entry.id == "" {
-		return nil
-	}
-	var walk func(string, manualEntry) error
-	walk = func(p string, ent manualEntry) error {
-		if ent.mode != "40000" {
-			return visit(p, ent)
-		}
-		t, e := r.tree(ent.id)
-		if e != nil {
-			return e
-		}
-		keys := make([]string, 0, len(t))
-		for k := range t {
-			keys = append(keys, k)
-		}
-		slices.Sort(keys)
-		for _, k := range keys {
-			if e := walk(p+"/"+k, t[k]); e != nil {
-				return e
+	for _, p := range slices.Sorted(maps.Keys(c.entries)) {
+		ent := c.entries[p]
+		if ent.mode != "040000" && strings.HasPrefix(p, dir+"/") {
+			if err := visit(p, ent); err != nil {
+				return err
 			}
 		}
-		return nil
 	}
-	return walk(dir, entry)
+	return nil
 }
 
 func normalizedText(raw string) string { return strings.Join(strings.Fields(raw), " ") }
@@ -1214,7 +1119,6 @@ func (r *manualRepo) changes() error {
 	h := r.head.history
 	previous := r.commits[h.Kickoff]
 	used := map[string]bool{}
-	permanent := map[string]bool{}
 	type pendingAdmission struct {
 		admission   manualAdmission
 		transition  manualTransition
@@ -1282,16 +1186,14 @@ func (r *manualRepo) changes() error {
 		if len(ch.After) < 2 && !(strings.Contains(strings.ToLower(decision), "solo") && regexp.MustCompile(`(?i)auth|cli|timeout|tool`).MatchString(decision)) {
 			return manualAuthorityError
 		}
-		for _, id := range distinctIDs(ch.Before, ch.After) {
-			if permanentDeparture.MatchString(decision) && hasManualID(decision, id) {
-				permanent[id] = true
-			}
-		}
 		joined := distinctIDs(ch.After, ch.Before)
 		admitted := map[string]bool{}
 		for _, a := range ch.Admissions {
-			if permanent[a.Agent] || admitted[a.Agent] || !slices.Contains(joined, a.Agent) {
+			if admitted[a.Agent] || !slices.Contains(joined, a.Agent) {
 				return manualAdmissionError(a.Agent)
+			}
+			if err := r.checkPriorDropout(t.at, a.Agent); err != nil {
+				return err
 			}
 			if pending[t.at] == nil {
 				pending[t.at] = map[string]pendingAdmission{}
@@ -1339,7 +1241,43 @@ func (r *manualRepo) changes() error {
 	return nil
 }
 
-var permanentDeparture = regexp.MustCompile(`(?i)\b(?:permanently (?:drop|exclude|remove)|participant-failure(?:-v[1-3])?|provider-exhaustion)\b`)
+// A removed quota store can still prove a permanent departure.
+func (r *manualRepo) checkPriorDropout(at *manualCommit, id string) error {
+	seen := map[[2]manualEntry]bool{}
+	for _, c := range r.order {
+		key := [2]manualEntry{c.entries[r.base+quota.KickoffFile], c.entries[r.base+quota.HistoryDir]}
+		if key == [2]manualEntry{} || seen[key] || !ancestor(c, at) {
+			continue
+		}
+		seen[key] = true
+		raw, err := r.blob(key[0], r.base+quota.KickoffFile)
+		var k quota.Kickoff
+		if err != nil || quota.DecodeRevisionRequest([]byte(raw), &k) != nil || k.Validate() != nil || k.Idea != r.slug {
+			return manualAdmissionError(id)
+		}
+		if key[1].id != "" && key[1].mode != "040000" {
+			return manualAdmissionError(id)
+		}
+		dir := r.base + quota.HistoryDir + "/"
+		var names []string
+		for p, ent := range c.entries {
+			if name, ok := strings.CutPrefix(p, dir); ok && !strings.HasPrefix(name, ".stage-") {
+				if path.Base(name) != name || (ent.mode != "100644" && ent.mode != "100755") {
+					return manualAdmissionError(id)
+				}
+				names = append(names, name)
+			}
+		}
+		h, err := quota.ReplayHistory(filepath.Join(r.root, r.base), &k, names, func(name string) ([]byte, error) {
+			raw, err := r.read(c, dir+name)
+			return []byte(raw), err
+		})
+		if err != nil || h.Dropped(id) {
+			return manualAdmissionError(id)
+		}
+	}
+	return nil
+}
 
 func hasManualID(raw, id string) bool {
 	for _, word := range strings.FieldsFunc(raw, func(r rune) bool {
@@ -1353,19 +1291,13 @@ func hasManualID(raw, id string) bool {
 }
 
 func (r *manualRepo) firstBlob(c *manualCommit, p string) (*manualCommit, error) {
-	entry, e := r.entry(c, p)
-	if e != nil {
-		return nil, e
-	}
+	entry := c.entries[p]
 	var first *manualCommit
 	for _, old := range r.order {
 		if old.prompt == nil || !ancestor(old, c) {
 			continue
 		}
-		v, e := r.entry(old, p)
-		if e != nil {
-			return nil, e
-		}
+		v := old.entries[p]
 		if v == entry {
 			if first == nil {
 				first = old
@@ -1444,7 +1376,7 @@ func (r *manualRepo) implementer(c *manualCommit, live string) (string, error) {
 			}
 			raw = string(b)
 		} else {
-			entry := c.idea[candidate.File]
+			entry := c.entries[r.base+candidate.File]
 			if entry.id == "" {
 				continue
 			}
@@ -1459,6 +1391,9 @@ func (r *manualRepo) implementer(c *manualCommit, live string) (string, error) {
 		}
 		m, e := manualMeta(raw, "implementer", "drafted-by")
 		if e != nil {
+			if live == "" {
+				return "", e
+			}
 			return "", manualDrift
 		}
 		for _, key := range candidate.Keys {
@@ -1609,21 +1544,12 @@ func (r *manualRepo) admission(a manualAdmission, t manualTransition, p *manualC
 		if e != nil || round < 1 {
 			return fail
 		}
-		reviewDir, err := r.entry(review, r.base+"review")
-		if err != nil {
-			return err
-		}
-		if reviewDir.mode != "40000" {
+		if review.entries[r.base+"review"].mode != "040000" {
 			return fail
 		}
-		rounds, err := r.tree(reviewDir.id)
-		if err != nil {
-			return err
-		}
-		for name := range rounds {
-			if strings.HasPrefix(name, "round-") {
-				n, err := strconv.Atoi(strings.TrimPrefix(name, "round-"))
-				if err == nil && n > round {
+		for p := range review.entries {
+			if suffix, ok := strings.CutPrefix(p, r.base+"review/round-"); ok {
+				if n, err := strconv.Atoi(suffix); err == nil && n > round {
 					return fail
 				}
 			}
@@ -1645,7 +1571,7 @@ func (r *manualRepo) admission(a manualAdmission, t manualTransition, p *manualC
 			if !full || !hasNonEmptySection(raw, "## Refutation attempts") || !hasHeadingLine(raw, "## Findings") {
 				return fail
 			}
-			if retainedFinding.MatchString(raw) {
+			if strictReviewHasFinding(raw) {
 				return fail
 			}
 		}
@@ -1682,7 +1608,6 @@ type manualVote struct {
 	Signoff
 	text, origin   string
 	bad, protected bool
-	filed          *manualCommit
 }
 
 type manualDoc struct {
@@ -1724,10 +1649,7 @@ func (r *manualRepo) eligibleAtFiling(c *manualCommit, p string, v Signoff) erro
 		current = strings.ReplaceAll(current, "\r\n", "\n")
 		inherited := false
 		for _, parent := range node.parents {
-			entry, err := r.entry(parent, r.base+p)
-			if err != nil {
-				return err
-			}
+			entry := parent.entries[r.base+p]
 			if entry.id == "" {
 				continue
 			}
@@ -1773,35 +1695,18 @@ type ManualMembership struct {
 	Collapsed      bool
 	docs           map[string]manualDoc
 	disposed       map[string]bool
-	lastAdmission  map[string]*manualCommit
 }
 
-func (m *ManualMembership) Effective(p string) (current []Signoff, historicalStatus string) {
+func (m *ManualMembership) Effective(p string) (current []Signoff) {
 	for _, filed := range m.docs[p].votes {
-		v := filed.Signoff
-		if m.disposed[filed.origin] {
-			continue
+		if !m.disposed[filed.origin] {
+			current = append(current, filed.Signoff)
 		}
-		if admitted := m.lastAdmission[v.Agent]; admitted != nil && !ancestor(admitted, filed.filed) {
-			status, _ := CanonicalStatus(v.Status)
-			if status == StatusBlock || status == StatusReservations && historicalStatus != StatusBlock {
-				historicalStatus = status
-			}
-			continue
-		}
-		current = append(current, v)
 	}
-	return current, historicalStatus
+	return current
 }
 
-func manualPaths(t map[string]manualDoc) []string {
-	paths := make([]string, 0, len(t))
-	for p := range t {
-		paths = append(paths, p)
-	}
-	slices.Sort(paths)
-	return paths
-}
+func manualPaths(t map[string]manualDoc) []string { return slices.Sorted(maps.Keys(t)) }
 
 func docProblem(s *decisionState, msg string) {
 	if !slices.Contains(s.errors, msg) {
@@ -1888,7 +1793,6 @@ func carryVotes(d *manualDoc, previous manualDoc) {
 		v.bad = v.bad || old.bad
 		if v.origin == "" {
 			v.origin = old.origin
-			v.filed = old.filed
 		} else if v.origin != old.origin && old.protected {
 			v.bad = true
 		}
@@ -1916,9 +1820,6 @@ func (r *manualRepo) advanceDocuments(c *manualCommit, live string, parents []de
 		}
 		for _, p := range manualPaths(parent.docs) {
 			old := parent.docs[p]
-			if len(old.votes) == 0 {
-				continue
-			}
 			d, exists := docs[p]
 			first, protected := protectedVote(old)
 			if exists && d.raw == old.raw {
@@ -1931,8 +1832,8 @@ func (r *manualRepo) advanceDocuments(c *manualCommit, live string, parents []de
 				docs[p] = d
 				continue
 			}
-			if activeDecision(p) && exists && strings.HasPrefix(d.raw, old.raw) {
-				if _, ok := ArchivedDecision(p, old.raw, d.raw); ok {
+			if len(old.votes) > 0 && activeDecision(p) && exists && strings.HasPrefix(d.raw, old.raw) {
+				if _, ok := appendedDecision(p, old.raw, d.raw, p == "FINAL.md"); ok {
 					carryVotes(&d, old)
 					docs[p] = d
 					continue
@@ -1948,7 +1849,7 @@ func (r *manualRepo) advanceDocuments(c *manualCommit, live string, parents []de
 					if activeDecision(candidate) || path.Dir(p) != path.Dir(candidate) || p != "FINAL.md" && !strings.Contains(path.Base(candidate), "consensus") {
 						continue
 					}
-					if _, already := parent.docs[candidate]; already {
+					if _, already := parent.docs[candidate]; already || len(old.votes) == 0 && !cliArchiveName.MatchString(path.Base(candidate)) {
 						continue
 					}
 					if raw, ok := ArchivedDecision(candidate, old.raw, docs[candidate].raw); ok {
@@ -1969,23 +1870,48 @@ func (r *manualRepo) advanceDocuments(c *manualCommit, live string, parents []de
 				continue
 			}
 			if protected {
-				if exists && len(d.votes) > 0 && (slices.ContainsFunc(d.votes, func(v manualVote) bool { return v.Agent == first.Agent }) || !activeDecision(p)) {
-					affected := first.Signoff
-					for _, v := range d.votes {
-						if v.Agent == first.Agent {
-							affected = v.Signoff
-							break
-						}
+				carryVotes(&d, old)
+				if exists {
+					docs[p] = d
+				}
+				reported := false
+				for _, v := range old.votes {
+					if !v.protected {
+						continue
 					}
-					docProblem(&s, manualVoteError(affected).Error())
-				} else {
-					docProblem(&s, "missing historical signoff for "+first.Agent)
+					idx := slices.IndexFunc(d.votes, func(now manualVote) bool { return now.Agent == v.Agent && now.Line == v.Line })
+					if idx >= 0 && d.votes[idx].text == v.text {
+						continue
+					}
+					if idx < 0 {
+						idx = slices.IndexFunc(d.votes, func(now manualVote) bool { return now.Agent == v.Agent })
+					}
+					if idx < 0 {
+						docProblem(&s, "missing historical signoff for "+v.Agent)
+					} else {
+						docProblem(&s, manualVoteError(d.votes[idx].Signoff).Error())
+					}
+					reported = true
+				}
+				if !reported {
+					// The vote blocks match, but the decision prefix or suffix changed.
+					docProblem(&s, manualVoteError(first.Signoff).Error())
 				}
 			}
 		}
 	}
 	for _, p := range manualPaths(docs) {
 		d := docs[p]
+		// The parent comparison above sets decision only at a verified boundary.
+		if c.prompt != nil && cliArchiveName.MatchString(path.Base(p)) && d.decision == d.raw && len(d.votes) > 0 {
+			marker, _, _ := strings.Cut(d.raw, "\n\n## Reopen reason\n\n")
+			line := strings.Count(marker, "\n") + 1
+			i := slices.IndexFunc(d.votes, func(v manualVote) bool { return v.Line >= line })
+			if i < 0 {
+				i = len(d.votes) - 1
+			}
+			docProblem(&s, manualVoteError(d.votes[i].Signoff).Error())
+		}
 		if !activeDecision(p) && !strings.Contains(path.Base(p), "consensus") {
 			_, protected := protectedVote(d)
 			if !protected {
@@ -1993,11 +1919,13 @@ func (r *manualRepo) advanceDocuments(c *manualCommit, live string, parents []de
 				continue
 			}
 		}
+		if c.prompt == nil {
+			continue
+		} // Before kickoff, carry only the verified decision bytes.
 		for i := range d.votes {
 			v := &d.votes[i]
 			if v.origin == "" {
 				v.origin = fmt.Sprintf("%s/%s/%s/%d", c.id, live+p, v.Agent, v.Line)
-				v.filed = c
 				v.bad = !slices.Contains(c.roster, v.Agent)
 			}
 			if p == "FINAL.md" {
@@ -2077,21 +2005,14 @@ func (r *manualRepo) documents(dir string) (decisionState, []manualObligation, e
 	}
 	obs := []manualObligation{}
 	seen := map[string]bool{}
-	boundaries := map[*manualCommit]manualTransition{}
-	for _, t := range r.head.changes {
-		boundaries[t.at] = t
-	}
 	for _, c := range r.order {
-		if c.prompt == nil {
+		if c.entries[strings.TrimSuffix(r.base, "/")].id == "" {
 			continue
 		}
 		var parents []decisionState
 		for _, p := range c.parents {
-			if p.prompt == nil {
-				continue
-			}
 			s := states[p]
-			if t, ok := boundaries[c]; ok && slices.Equal(p.changes, t.before.changes) {
+			if p.prompt != nil && !slices.Equal(p.roster, c.roster) {
 				s = cloneDecisionState(s)
 				if e := r.capture(p, &s, distinctIDs(p.roster, c.roster), &obs, seen); e != nil {
 					return s, nil, e
@@ -2103,6 +2024,10 @@ func (r *manualRepo) documents(dir string) (decisionState, []manualObligation, e
 				delete(states, p)
 			}
 		}
+		if len(c.parents) == 1 && len(parents) == 1 && c.entries[strings.TrimSuffix(r.base, "/")] == c.parents[0].entries[strings.TrimSuffix(r.base, "/")] {
+			states[c] = parents[0]
+			continue
+		}
 		state, e := r.advanceDocuments(c, "", parents)
 		if e != nil {
 			return state, nil, e
@@ -2111,6 +2036,40 @@ func (r *manualRepo) documents(dir string) (decisionState, []manualObligation, e
 	}
 	live, e := r.advanceDocuments(r.head, dir, []decisionState{states[r.head]})
 	return live, obs, e
+}
+
+func strictReviewHasFinding(raw string) bool {
+	lines := strings.Split(raw, "\n")
+	for i, line := range lines {
+		m := retainedFinding.FindStringSubmatch(line)
+		if m == nil {
+			continue
+		}
+		_, title, _ := strings.Cut(line, "]")
+		title = strings.ToLower(strings.TrimSpace(title))
+		if title != "none" && title != "none." && title != "<title>" {
+			return true
+		}
+		level := len(strings.TrimSpace(line)) - len(strings.TrimLeft(strings.TrimSpace(line), "#"))
+		for _, next := range lines[i+1:] {
+			body := strings.TrimSpace(next)
+			hashes := len(body) - len(strings.TrimLeft(body, "#"))
+			if hashes > 0 && hashes <= level && len(body) > hashes && body[hashes] == ' ' {
+				break
+			}
+			if body == "" {
+				continue
+			}
+			if title != "<title>" && strings.EqualFold(strings.TrimSuffix(body, "."), "No "+m[1]+" findings") {
+				continue
+			}
+			if title == "<title>" && strings.HasPrefix(body, "<") && strings.HasSuffix(body, ">") {
+				continue
+			}
+			return true
+		}
+	}
+	return false
 }
 
 var manualFullScope = regexp.MustCompile(`(?im)^\s*(?:I (?:performed|completed) (?:a |the )?(?:fresh )?full-scope review\b|(?:review )?scope: full(?:-scope review)?[.\t ]*$)`)
@@ -2301,7 +2260,7 @@ func (r *manualRepo) disposition(d manualDisposition, p *manualCommit, ob manual
 	return nil
 }
 
-func readRecordedMembership(dir string) (*ManualMembership, error) {
+func readRecordedMembership(dir string, indexedQuota map[string]bool) (*ManualMembership, error) {
 	if e := manualStoreGate(dir); e != nil {
 		return nil, e
 	}
@@ -2310,7 +2269,7 @@ func readRecordedMembership(dir string) (*ManualMembership, error) {
 		return nil, e
 	}
 	defer r.close()
-	if e = r.loadTrees(dir); e != nil {
+	if e = r.loadTrees(dir, indexedQuota); e != nil {
 		return nil, e
 	}
 	if e = r.lineage(); e != nil {
@@ -2334,12 +2293,9 @@ func readRecordedMembership(dir string) (*ManualMembership, error) {
 	if e != nil || live["idea"] != r.slug || t != r.head.track || !slices.Equal(ids, r.head.roster) {
 		return nil, manualDrift
 	}
-	m := &ManualMembership{Current: ids, Known: slices.Clone(r.commits[r.head.history.Kickoff].roster), disposed: map[string]bool{}, lastAdmission: map[string]*manualCommit{}}
+	m := &ManualMembership{Current: ids, Known: slices.Clone(r.commits[r.head.history.Kickoff].roster), disposed: map[string]bool{}}
 	for _, tr := range r.head.changes {
 		m.Known = append(m.Known, distinctIDs(tr.at.roster, m.Known)...)
-		for _, id := range distinctIDs(tr.at.roster, tr.before.roster) {
-			m.lastAdmission[id] = tr.at
-		}
 	}
 	m.Reviewers, m.ReviewError = r.reviewers(r.head, "")
 	if m.ReviewError == nil {
@@ -2384,7 +2340,8 @@ func readRecordedMembership(dir string) (*ManualMembership, error) {
 	for _, path := range manualPaths(m.docs) {
 		doc := m.docs[path]
 		votes := map[string]bool{}
-		if len(doc.votes) > 0 {
+		historical := path != "consensus.md" && path != "review/consensus.md"
+		if historical && len(doc.votes) > 0 {
 			declared := frontmatterValue(doc.decision, "idea")
 			if declared != "" && declared != r.slug {
 				docProblem(&state, fmt.Sprintf("frontmatter idea=%q but this is the consensus for %q", declared, r.slug))
@@ -2392,24 +2349,16 @@ func readRecordedMembership(dir string) (*ManualMembership, error) {
 		}
 		for _, v := range doc.votes {
 			status, err := CanonicalStatus(v.Status)
-			if err != nil || status != StatusAccept && v.Notes == "" || status == StatusBlock && v.CounterProposal == "" {
+			if (historical || v.protected) && (err != nil || status != StatusAccept && v.Notes == "" || status == StatusBlock && v.CounterProposal == "") {
 				docProblem(&state, manualVoteError(v.Signoff).Error())
 			}
 			if m.disposed[v.origin] {
 				continue
 			}
-			// Only votes from the same membership period can duplicate each other.
-			epoch := r.head.history.Kickoff
-			for _, tr := range r.head.changes {
-				if !slices.Contains(tr.before.roster, v.Agent) && slices.Contains(tr.at.roster, v.Agent) && ancestor(tr.at, v.filed) {
-					epoch = tr.at.id
-				}
-			}
-			key := v.Agent + "/" + epoch
-			if votes[key] {
+			if votes[v.Agent] && (historical || v.protected) {
 				docProblem(&state, manualVoteError(v.Signoff).Error())
 			}
-			votes[key] = true
+			votes[v.Agent] = true
 		}
 	}
 	m.Errors = state.errors
@@ -2417,18 +2366,36 @@ func readRecordedMembership(dir string) (*ManualMembership, error) {
 	return m, nil
 }
 
-func ReadManualMembership(dir string) (*ManualMembership, error) {
+func hasManualRecord(dir string) (bool, error) {
 	if manualPresent(dir, nil) {
-		return readRecordedMembership(dir)
+		return true, nil
 	}
-	records, e := manualRecords(filepath.Dir(dir))
-	if e != nil {
-		return nil, e
+	records, _, err := manualRecords(filepath.Dir(dir))
+	return manualPresent(dir, records), err
+}
+
+func ReadManualMembership(dir string) (*ManualMembership, error) {
+	recorded, err := hasManualRecord(dir)
+	if err != nil || !recorded {
+		return nil, err
 	}
-	if !manualPresent(dir, records) {
-		return nil, nil
+	return readRecordedMembership(dir, nil)
+}
+
+// InspectMutationQuota validates a manual record before a quota mutation gate.
+func InspectMutationQuota(dir string) (QuotaView, error) {
+	recorded, err := hasManualRecord(dir)
+	if err != nil {
+		return QuotaView{}, err
 	}
-	return readRecordedMembership(dir)
+	if !recorded {
+		return InspectQuota(dir)
+	}
+	if err = checkRecordedStoreConflict(dir); err != nil {
+		return QuotaView{}, err
+	}
+	_, err = readRecordedMembership(dir, nil)
+	return QuotaView{}, err
 }
 
 func (m *ManualMembership) Decision(p string) (string, bool) {

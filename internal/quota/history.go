@@ -153,7 +153,6 @@ func ReadHistory(ideaDir string) (*History, error) {
 		}
 		return nil, nil
 	}
-	h := &History{Kickoff: k, Current: append([]string(nil), k.Participants...), Known: append([]string(nil), k.Participants...)}
 	var names []string
 	for _, e := range entries {
 		if strings.HasPrefix(e.Name(), ".stage-") {
@@ -164,12 +163,18 @@ func ReadHistory(ideaDir string) (*History, error) {
 		}
 		names = append(names, e.Name())
 	}
+	return ReplayHistory(ideaDir, k, names, func(name string) ([]byte, error) { return os.ReadFile(filepath.Join(dir, name)) })
+}
+
+// ReplayHistory checks ordered batch files against a validated kickoff.
+func ReplayHistory(ideaDir string, k *Kickoff, names []string, read func(string) ([]byte, error)) (*History, error) {
+	h := &History{Kickoff: k, Current: append([]string(nil), k.Participants...), Known: append([]string(nil), k.Participants...)}
 	sort.Strings(names)
 	for i, name := range names {
 		if name != fmt.Sprintf("%06d.json", i+1) {
 			return nil, fmt.Errorf("missing quota history revision %d", i+1)
 		}
-		raw, e := os.ReadFile(filepath.Join(dir, name))
+		raw, e := read(name)
 		if e != nil {
 			return nil, e
 		}

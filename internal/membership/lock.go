@@ -87,7 +87,7 @@ func DrivingRunID(ctx context.Context) string {
 // processes. It is separate from the driving lease: a supervised signer can
 // append while its parent owns the driving lease, but never during a transition.
 func ProjectionLock(ideaDir string) (func(), error) {
-	h, err := protocol.InspectQuota(ideaDir)
+	h, err := protocol.InspectMutationQuota(ideaDir)
 	if err != nil {
 		return nil, err
 	}

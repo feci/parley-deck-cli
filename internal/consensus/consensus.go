@@ -87,6 +87,23 @@ func Status(root, ideaSlug string, review bool) (Summary, error) {
 	if err != nil {
 		return Summary{}, err
 	}
+	return StatusForIdea(idea, review)
+}
+
+// StatusInWorkspace resolves the canonical idea from one workspace read.
+func StatusInWorkspace(workspace protocol.WorkspaceStatus, slug string, review bool) (Summary, error) {
+	idea, ok := workspace.FindIdea(slug)
+	if !ok {
+		return Summary{}, fmt.Errorf("idea %q not found", slug)
+	}
+	return StatusForIdea(idea, review)
+}
+
+// StatusForIdea uses membership from this workspace read.
+func StatusForIdea(idea protocol.IdeaStatus, review bool) (Summary, error) {
+	if idea.MembershipError != nil {
+		return Summary{}, idea.MembershipError
+	}
 	if idea.Manual != nil {
 		return recordedStatus(idea, review)
 	}
@@ -111,17 +128,13 @@ func Status(root, ideaSlug string, review bool) (Summary, error) {
 	// Passing the reduced list to validateDocument answered both with the first, so the
 	// implementer's own signoff became "unknown participant", and malformed outranks every other
 	// triage. Two in-flight ideas flipped to malformed.
-	_, known, kerr := protocol.QuotaMembers(idea.Path, idea.Participants)
-	if kerr != nil {
-		return Summary{}, kerr
-	}
 	originalSignoffs := append([]Signoff(nil), doc.Signoffs...)
 	doc.Signoffs = quotaEffectiveSignoffs(idea.Path, path, idea.Participants, doc)
 	decliners, _, err := quotaCatchupDecliners(idea.Path, review)
 	if err != nil {
 		return Summary{}, err
 	}
-	result := validateDocumentWithDecliners(idea.Slug, known,
+	result := validateDocumentWithDecliners(idea.Slug, idea.Known,
 		reviewConsensusVoters(idea.Path, idea.Participants, review), decliners, review, doc)
 	result.Signoffs = originalSignoffs
 	obligations, oerr := protocol.UnresolvedQuotaObligations(idea.Path, path)
@@ -156,16 +169,9 @@ func recordedStatus(idea protocol.IdeaStatus, review bool) (Summary, error) {
 	}
 	doc := protocol.ParseSignoffDocument(path, raw)
 	original := doc.Signoffs
-	var historicalStatus string
-	doc.Signoffs, historicalStatus = m.Effective(rel)
+	doc.Signoffs = m.Effective(rel)
 	result := validateDocumentWithDecliners(idea.Slug, m.Known, required, nil, review, doc)
 	result.Signoffs = original
-	if historicalStatus == StatusBlock && result.Triage != TriageMalformed {
-		result.Triage = TriageBlocked
-	}
-	if historicalStatus == StatusReservations && result.Triage == TriageReady {
-		result.Triage = TriageReserved
-	}
 	for _, ob := range m.Retained {
 		result.Retained = append(result.Retained, ob.ID+": "+ob.Kind+" from "+ob.Path)
 		if result.Triage != TriageMalformed {
@@ -347,7 +353,7 @@ func AppendSignoff(root, ideaSlug string, opts SignoffOptions) (Summary, error) 
 		}
 		path = summary.Path
 		rel, _ := filepath.Rel(idea.Path, path)
-		effective, _ := m.Effective(filepath.ToSlash(rel))
+		effective := m.Effective(filepath.ToSlash(rel))
 		for _, v := range effective {
 			if v.Agent == opts.Agent {
 				return Summary{}, fmt.Errorf("participant %s already signed", opts.Agent)
@@ -417,7 +423,7 @@ func FinalizeContext(ctx context.Context, root, ideaSlug string, opts FinalizeOp
 	if err := membership.RecordManual(root, dir); err != nil {
 		return "", Summary{}, err
 	}
-	view, viewErr := protocol.InspectQuota(dir)
+	view, viewErr := protocol.InspectMutationQuota(dir)
 	if viewErr != nil {
 		return "", Summary{}, viewErr
 	}
@@ -599,27 +605,11 @@ func consensusPath(ideaDir string, s schema) string {
 }
 
 func findIdea(root, slug string) (protocol.IdeaStatus, error) {
-	status, err := protocol.ReadWorkspaceStatus(root)
-	if err != nil {
-		return protocol.IdeaStatus{}, err
+	idea, err := protocol.ReadIdeaStatus(root, slug)
+	if err == nil {
+		err = idea.MembershipError
 	}
-	for _, idea := range status.Ideas {
-		if idea.Slug == slug {
-			if idea.Recorded {
-				if idea.QuotaPending != "" {
-					return protocol.IdeaStatus{}, errors.New(idea.QuotaPending)
-				}
-				return idea, nil
-			}
-			current, _, err := protocol.QuotaMembers(idea.Path, idea.Participants)
-			if err != nil {
-				return protocol.IdeaStatus{}, err
-			}
-			idea.Participants = current
-			return idea, nil
-		}
-	}
-	return protocol.IdeaStatus{}, fmt.Errorf("idea %q not found", slug)
+	return idea, err
 }
 
 func parseDocument(path string) (document, error) {

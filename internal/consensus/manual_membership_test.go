@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"parley-deck-cli/internal/membership"
 	"parley-deck-cli/internal/protocol"
@@ -100,7 +101,7 @@ func (d *manualDeck) relay(topic, heading, question, selection string, obj recor
 	raw := "---\nfrom: user\nto: claude-1\nidea: " + d.slug + "\ndate: 2026-12-12\n---\n\nRelayed by the owner's session.\n\n> Question: " + question + "\n> Selected: " + selection + "\n\n## " + heading + " decision\n\n```json\n" + jsonText(d.t, obj) + "\n```\n"
 	writeFile(d.t, filepath.Join(d.root, p), raw)
 	commit := d.commit(topic)
-	return quota.Authority{Commit: commit, Path: p, Blob: d.git("rev-parse", commit+":"+p), SHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(raw))), Quote: selection}
+	return quota.Authority{Commit: commit, Path: p, Blob: d.git("rev-parse", commit+":./"+p), SHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(raw))), Quote: selection}
 }
 func (d *manualDeck) change(before, after []string, topic, question, selection string, admissions []recordObject) recordObject {
 	list := []recordObject{}
@@ -143,7 +144,7 @@ func obligation(kind, agent, path, text string) string {
 }
 
 func TestManualCompletedSubstitution(t *testing.T) {
-	for _, test := range []string{"complete", "blocked", "missing voter", "duplicate", "fixes", "wrong revision", "wrong draft", "no repair", "wrong recipient", "later quote", "missing original", "bad original", "late evidence", "unknown disposition", "quotation only", "unrelated repair", "absent selection", "late echo", "late change", "three voters", "third voter missing", "standard complete", "fast complete", "successor absent", "independent absent", "strict complete", "strict unresolved", "strict limited scope", "strict old round", "malformed count", "duplicate gate", "blocked gate", "absent count", "invalid status", "missing notes", "wrong original recipient", "repair by implementer", "unrelated verified repair", "admission at P", "wrong prior selection"} {
+	for _, test := range []string{"complete", "review changed before E", "blocked", "missing voter", "duplicate", "fixes", "wrong revision", "wrong draft", "no repair", "wrong recipient", "later quote", "missing original", "bad original", "late evidence", "unknown disposition", "quotation only", "unrelated repair", "absent selection", "late echo", "late change", "three voters", "third voter missing", "standard complete", "fast complete", "successor absent", "independent absent", "strict complete", "strict empty placeholder", "strict detailed placeholder", "strict contradictory", "strict empty title", "strict unresolved", "strict limited scope", "strict old round", "malformed count", "duplicate gate", "blocked gate", "absent count", "invalid status", "missing notes", "wrong original recipient", "repair by implementer", "unrelated verified repair", "admission at P", "wrong prior selection"} {
 		t.Run(test, func(t *testing.T) {
 			d := newManualDeck(t, "deliberation")
 			d.initial = []string{"codex-1", "hermes-1"}
@@ -237,6 +238,20 @@ func TestManualCompletedSubstitution(t *testing.T) {
 				if test == "strict limited scope" {
 					full += "A full-scope review is still required.\n"
 				}
+				switch test {
+				case "strict complete":
+					for _, severity := range []string{"CRITICAL", "MAJOR", "MINOR", "NIT"} {
+						full += "\n### [" + severity + "] None\n\nNo " + strings.ToLower(severity) + " findings.\n"
+					}
+				case "strict empty placeholder":
+					full += "\n### [NIT] <title>\n"
+				case "strict detailed placeholder":
+					full += "\n### [NIT] <title>\n\nRepair the label.\n"
+				case "strict contradictory":
+					full += "\n### [MINOR] None.\n\nRepair the label.\n"
+				case "strict empty title":
+					full += "\n### [MAJOR]\n"
+				}
 				if test == "strict unresolved" {
 					full += "\n### [NIT] Update the label\n"
 				}
@@ -291,6 +306,9 @@ func TestManualCompletedSubstitution(t *testing.T) {
 				execRaw = strings.Replace(execRaw, "draft 2", "draft 1", 1)
 			}
 			d.put("IMPLEMENTATION.md", execRaw)
+			if test == "review changed before E" {
+				d.put("review/consensus.md", strings.Replace(closeRaw, "## Signoffs", "Check the final result.\n\n## Signoffs", 1))
+			}
 			E := d.commit("Complete implementation")
 			if test == "blocked" {
 				R = transition
@@ -339,14 +357,14 @@ func TestManualCompletedSubstitution(t *testing.T) {
 			}
 			d.publish()
 
-			if !slices.Contains([]string{"complete", "three voters", "standard complete", "fast complete", "strict complete"}, test) {
+			if !slices.Contains([]string{"complete", "three voters", "standard complete", "fast complete", "strict complete", "strict empty placeholder"}, test) {
 				_, err := Status(d.root, d.slug, true)
 				if err == nil {
 					t.Fatal("accepted invalid evidence")
 				}
 				want := "manual membership: invalid disposition for "
 				switch test {
-				case "blocked", "missing voter", "duplicate", "fixes", "wrong revision", "wrong draft", "third voter missing", "successor absent", "independent absent", "strict unresolved", "strict limited scope", "strict old round", "malformed count", "duplicate gate", "blocked gate", "absent count", "invalid status", "missing notes", "admission at P":
+				case "review changed before E", "strict detailed placeholder", "strict contradictory", "strict empty title", "blocked", "missing voter", "duplicate", "fixes", "wrong revision", "wrong draft", "third voter missing", "successor absent", "independent absent", "strict unresolved", "strict limited scope", "strict old round", "malformed count", "duplicate gate", "blocked gate", "absent count", "invalid status", "missing notes", "admission at P":
 					want = "manual membership: invalid admission for claude-1"
 				case "wrong recipient":
 					want = "manual membership: invalid evidence "
@@ -742,7 +760,7 @@ func TestManualVetoOccurrenceAndReturn(t *testing.T) {
 }
 
 func TestManualEligibilityAcrossReturn(t *testing.T) {
-	for _, test := range []string{"before admission", "during absence", "fresh vote", "reservation", "consensus reopen", "changed slug", "permanent", "reused ruling", "archived ruling", "copied ruling", "reattested ruling", "fresh removal", "explicit next decision", "ambiguous next decision"} {
+	for _, test := range []string{"before admission", "during absence", "fresh vote", "reservation", "consensus reopen", "changed slug", "other dropout", "reused ruling", "archived ruling", "copied ruling", "reattested ruling", "fresh removal", "explicit next decision", "ambiguous next decision"} {
 		t.Run(test, func(t *testing.T) {
 			d := newManualDeck(t, "standard")
 			p := "consensus.md"
@@ -758,9 +776,9 @@ func TestManualEligibilityAcrossReturn(t *testing.T) {
 				d.put(p, d.document(filed("codex-1", "block")))
 				d.commit("File veto")
 			}
-			if test == "permanent" {
+			if test == "other dropout" {
 				next := d.current[1:]
-				ch := d.change(d.current, next, "permanent", "Who must leave?", "Permanently remove codex-1.", []recordObject{})
+				ch := d.change(d.current, next, "other dropout", "Who must leave?", "Release codex-1 for this cycle. Another agent had a participant-failure-v1 dropout.", []recordObject{})
 				d.changes = append(d.changes, ch)
 				d.prompt(next)
 				d.publish()
@@ -810,10 +828,10 @@ func TestManualEligibilityAcrossReturn(t *testing.T) {
 				d.status(false, TriageMalformed)
 				return
 			}
-			if test == "permanent" {
-				_, e := Status(d.root, d.slug, false)
-				if e == nil || e.Error() != "manual membership: invalid admission for codex-1" {
-					t.Fatal(e)
+			if test == "other dropout" {
+				s := d.status(false, TriagePartial)
+				if !slices.Equal(s.Participants, d.initial) {
+					t.Fatal(s)
 				}
 				return
 			}
@@ -984,17 +1002,435 @@ func TestManualApprovalAfterReturn(t *testing.T) {
 			d.commit("File original votes")
 			d.drop()
 			d.returnMember("codex-1")
-			s := d.status(false, TriagePartial)
-			if !slices.Equal(s.Missing, []string{"codex-1"}) {
-				t.Fatal(s)
-			}
-			s, e := AppendSignoff(d.root, d.slug, SignoffOptions{Agent: "codex-1", Status: "accept"})
 			want := TriageReady
 			if status == "reserve" {
 				want = TriageReserved
 			}
-			if e != nil || s.Triage != want || len(s.Signoffs) != 4 {
-				t.Fatal(s, e)
+			s := d.status(false, want)
+			before := d.read("consensus.md")
+			_, err := AppendSignoff(d.root, d.slug, SignoffOptions{Agent: "codex-1", Status: "accept"})
+			if len(s.Signoffs) != 3 || err == nil || err.Error() != "participant codex-1 already signed" || d.read("consensus.md") != before {
+				t.Fatal(s, err)
+			}
+		})
+	}
+}
+
+func TestManualMergeRetainsParentObligations(t *testing.T) {
+	for _, order := range []string{"departure first", "review first"} {
+		t.Run(order, func(t *testing.T) {
+			d := newManualDeck(t, "deliberation")
+			d.put("consensus.md", d.document(filed("hermes-1", "accept")+filed("r", "accept")))
+			base := d.commit("File current signoffs")
+			d.git("checkout", "-qb", "departure")
+			d.drop()
+			d.git("checkout", "-qb", "review", base)
+			archive := "consensus-cycle-01.md"
+			vote := filed("codex-1", "block")
+			d.put(archive, d.document(vote))
+			finding := "### [CRITICAL] Check the result"
+			round := d.proofRound(1, "codex-1", finding)
+			d.commit("File review")
+			first, second := "departure", "review"
+			if order == "review first" {
+				first, second = second, first
+			}
+			d.git("checkout", "-q", first)
+			d.git("merge", "-q", "--no-edit", second)
+			result := d.status(false, TriageBlocked)
+			want := []string{
+				obligation("veto", "codex-1", archive, strings.TrimSpace(vote)) + ": veto from " + archive,
+				obligation("finding", "codex-1", round, finding) + ": finding from " + round,
+			}
+			slices.Sort(want)
+			slices.Sort(result.Retained)
+			if len(result.Errors) != 0 || !slices.Equal(result.Retained, want) {
+				t.Fatal(result)
+			}
+		})
+	}
+}
+
+func TestManualWorkspaceRefresh(t *testing.T) {
+	d := newManualDeck(t, "deliberation")
+	d.drop()
+	for _, edited := range []bool{false, true} {
+		if edited {
+			d.prompt(d.initial)
+		}
+		trace := filepath.Join(t.TempDir(), "git.json")
+		t.Setenv("GIT_TRACE2_EVENT", trace)
+		workspace, err := protocol.ReadWorkspaceStatus(d.root)
+		raw, readErr := os.ReadFile(trace)
+		if readErr != nil || strings.Count(string(raw), `"name":"ls-files"`) != 1 {
+			t.Fatalf("workspace index reads = %d, err=%v", strings.Count(string(raw), `"name":"ls-files"`), readErr)
+		}
+		if err != nil || len(workspace.Ideas) != 1 {
+			t.Fatal(workspace, err)
+		}
+		idea := workspace.Ideas[0]
+		_, err = Status(d.root, d.slug, false)
+		if edited {
+			if idea.QuotaPending != "manual membership: prompt differs from recorded membership" || err == nil || err.Error() != idea.QuotaPending {
+				t.Fatal(idea, err)
+			}
+		} else if err != nil || idea.QuotaPending != "" || !slices.Equal(idea.Participants, d.current) {
+			t.Fatal(idea, err)
+		}
+	}
+}
+
+func TestManualProtectedSuffixRefusesAppend(t *testing.T) {
+	for _, target := range []string{"consensus.md", "round-01-consensus-aborted-01.md"} {
+		for _, extra := range []string{"## Addendum\n", "Extra text.\n", "Status: accept\n"} {
+			t.Run(target+"/"+strings.TrimSpace(extra), func(t *testing.T) {
+				d := newManualDeck(t, "deliberation")
+				base := d.document(filed("codex-1", "accept"))
+				d.put("consensus.md", base)
+				d.commit("File original vote")
+				d.drop()
+				raw := base + filed("hermes-1", "accept") + extra
+				if target != "consensus.md" {
+					raw += "\n\n## Reopen reason\n\nCheck again.\n"
+					d.put("consensus.md", d.document(""))
+				}
+				d.put(target, raw)
+				d.status(false, TriageMalformed)
+				before := d.read("consensus.md")
+				if _, err := AppendSignoff(d.root, d.slug, SignoffOptions{Agent: "r", Status: "accept"}); err == nil || d.read("consensus.md") != before || d.read(target) != raw {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
+
+func TestManualBlankLineAfterVote(t *testing.T) {
+	d := newManualDeck(t, "deliberation")
+	base := d.document(filed("codex-1", "block"))
+	d.put("consensus.md", base)
+	d.commit("File original vote")
+	d.drop()
+	before := d.status(false, TriageBlocked)
+	d.put("consensus.md", base+"\n")
+	after := d.status(false, TriageBlocked)
+	if !slices.Equal(before.Signoffs, after.Signoffs) || !slices.Equal(before.Retained, after.Retained) {
+		t.Fatal(after)
+	}
+}
+
+func TestManualSyntaxOnRequestedDecision(t *testing.T) {
+	for _, review := range []bool{false, true} {
+		for _, otherPresent := range []bool{false, true} {
+			t.Run(fmt.Sprint(review, otherPresent), func(t *testing.T) {
+				d := newManualDeck(t, "deliberation")
+				target, other := "consensus.md", "review/consensus.md"
+				if review {
+					target, other = other, target
+				}
+				base := d.document(filed("codex-1", "accept"))
+				d.put(target, base)
+				if otherPresent {
+					d.put(other, d.document(""))
+				} else if review {
+					d.remove(other)
+				}
+				d.commit("File original decision")
+				d.drop()
+				for _, tc := range []struct{ status, diag string }{
+					{"bogus", `unknown signoff status "bogus"`},
+					{"reserve", "notes are required for " + StatusReservations},
+					{"block\nNotes: Check.", "counter-proposal is required for " + StatusBlock},
+				} {
+					raw := base + strings.Replace(filed("hermes-1", "accept"), "Status: accept", "Status: "+tc.status, 1)
+					d.put(target, raw)
+					line := protocol.ParseSignoffDocument(target, raw).Signoffs[1].Line
+					s := d.status(review, TriageMalformed)
+					if !slices.Equal(s.Errors, []string{fmt.Sprintf("line %d: %s", line, tc.diag)}) {
+						t.Fatal(s.Errors)
+					}
+					if otherPresent {
+						d.status(!review, TriagePartial)
+					} else if _, err := Status(d.root, d.slug, !review); !os.IsNotExist(err) {
+						t.Fatal(err)
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestManualSecondProtectedVote(t *testing.T) {
+	d := newManualDeck(t, "deliberation")
+	d.initial = []string{"codex-1", "d", "hermes-1", "r"}
+	d.prompt(d.initial)
+	d.git("add", "-A")
+	d.git("commit", "--amend", "--no-edit", "-q")
+	d.kickoff = d.git("rev-parse", "HEAD")
+	first := d.document(filed("codex-1", "accept"))
+	second := first + filed("d", "reserve")
+	d.put("consensus.md", second)
+	d.commit("File two votes")
+	d.drop()
+	next := d.current[1:]
+	ch := d.change(d.current, next, "second", "Who leaves this review?", "Release d.", []recordObject{})
+	d.changes = append(d.changes, ch)
+	d.prompt(next)
+	d.publish()
+	line := protocol.ParseSignoffDocument("", second).Signoffs[1].Line
+	for _, tc := range []struct{ raw, want string }{
+		{first, "missing historical signoff for d"},
+		{strings.Replace(second, "Check the release.", "Check the report.", 1), fmt.Sprintf("line %d: unrecorded historical signoff for d", line)},
+	} {
+		d.put("consensus.md", tc.raw)
+		s := d.status(false, TriageMalformed)
+		if !slices.Equal(s.Errors, []string{tc.want}) {
+			t.Errorf("errors=%v want %s", s.Errors, tc.want)
+		}
+	}
+}
+
+func TestManualMutationWithMissingSource(t *testing.T) {
+	for _, source := range []string{"00-prompt.md", "directory"} {
+		t.Run(source, func(t *testing.T) {
+			d := newManualDeck(t, "deliberation")
+			d.drop()
+			want := "manual membership: prompt differs from recorded membership"
+			if source == "directory" {
+				if err := os.RemoveAll(filepath.Join(d.root, d.base)); err != nil {
+					t.Fatal(err)
+				}
+				want = "manual membership: history changed"
+			} else {
+				d.remove(source)
+			}
+			tree := func() string {
+				return d.git("diff", "--binary", "HEAD") + "\n" + d.git("ls-files", "--others", "--exclude-standard")
+			}
+			before := tree()
+			for name, run := range map[string]func() error{
+				"status": func() error { _, err := Status(d.root, d.slug, false); return err },
+				"draft":  func() error { _, err := Draft(d.root, d.slug, DraftOptions{}); return err },
+				"append": func() error {
+					_, err := AppendSignoff(d.root, d.slug, SignoffOptions{Agent: "r", Status: "accept"})
+					return err
+				},
+				"finalize": func() error { _, _, err := Finalize(d.root, d.slug, FinalizeOptions{}); return err },
+				"reopen":   func() error { _, err := Reopen(d.root, d.slug, ReopenOptions{Reason: "Check again."}); return err },
+			} {
+				if err := run(); err == nil || err.Error() != want || before != tree() {
+					t.Errorf("%s: %v, want %s and identical tree", name, err, want)
+				}
+			}
+		})
+	}
+}
+
+func TestManualDuplicateReviewerRole(t *testing.T) {
+	for _, source := range []string{"IMPLEMENTATION.md", "FINAL.md"} {
+		for _, key := range []string{"implementer", "drafted-by"} {
+			t.Run(source+"/"+key, func(t *testing.T) {
+				d := newManualDeck(t, "standard")
+				d.drop()
+				d.put(source, "---\n"+key+": r\n"+key+": r\n---\n")
+				if _, err := Status(d.root, d.slug, true); err == nil || err.Error() != "manual membership: prompt differs from recorded membership" {
+					t.Fatal(err)
+				}
+				d.commit("Save duplicate role")
+				if _, err := Status(d.root, d.slug, true); err == nil || err.Error() != "manual membership: invalid field "+key {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
+
+func TestManualReopenReasonAtFirstAppearance(t *testing.T) {
+	for _, test := range []string{"unsigned", "before kickoff", "unknown source", "signed veto"} {
+		t.Run(test, func(t *testing.T) {
+			d := newManualDeck(t, "deliberation")
+			p := "round-01-consensus-aborted-01.md"
+			base := d.document("")
+			if test == "signed veto" {
+				base = d.document(filed("codex-1", "block")) + "\n## Reopen reason\n\nPart of the signed record.\n"
+			}
+			archive := base + "\n\n## Reopen reason\n\nCheck again." + filed("codex-1", "block")
+			if test == "before kickoff" || test == "unknown source" {
+				d.remove("00-prompt.md")
+				if test == "unknown source" {
+					d.remove("consensus.md")
+				}
+				d.git("add", "-A")
+				d.git("commit", "--amend", "--no-edit", "-q")
+				d.put(p, archive)
+				d.put("consensus.md", d.document(filed("hermes-1", "accept")+filed("r", "accept")))
+				d.commit("Archive before kickoff")
+				d.prompt(d.initial)
+				d.kickoff = d.commit("Kickoff")
+			} else {
+				d.put("consensus.md", base)
+				d.commit("File source")
+				d.put(p, archive)
+				d.put("consensus.md", d.document(filed("hermes-1", "accept")+filed("r", "accept")))
+				d.commit("Reopen")
+			}
+			d.drop()
+			switch test {
+			case "unknown source":
+				s := d.status(false, TriageMalformed)
+				line := protocol.ParseSignoffDocument(p, archive).Signoffs[0].Line
+				if !slices.Contains(s.Errors, fmt.Sprintf("line %d: unrecorded historical signoff for codex-1", line)) {
+					t.Fatal(s)
+				}
+			case "signed veto":
+				s := d.status(false, TriageBlocked)
+				if len(s.Retained) != 1 {
+					t.Fatal(s)
+				}
+			default:
+				s := d.status(false, TriageReady)
+				if len(s.Retained) != 0 {
+					t.Fatal(s)
+				}
+			}
+		})
+	}
+}
+
+func TestManualReturnAfterQuotaHistory(t *testing.T) {
+	for _, test := range []string{"kickoff", "downgrade", "incomplete", "unrelated identity", "missing authority"} {
+		t.Run(test, func(t *testing.T) {
+			d := newManualDeck(t, "standard")
+			d.drop()
+			now := time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC)
+			agent := "codex-1"
+			if test == "unrelated identity" {
+				agent = "other"
+			}
+			policy := quota.NewParticipantPolicy(nil, nil)
+			first := quota.FailedAttempt{InvocationID: "attempt-1", Status: "failed", FailureClass: "process_failure", ObservedAt: now, Excerpt: "Process failed."}
+			second := first
+			second.InvocationID = "attempt-2"
+			second.RetryOf = first.InvocationID
+			second.ObservedAt = now.Add(5 * time.Second)
+			evidence := quota.Evidence{InvocationID: second.InvocationID, RuleID: quota.ParticipantFailureRule, Provenance: "supervisor-terminal", Eligible: true, ObservedAt: second.ObservedAt, Excerpt: second.Excerpt, Failure: &quota.FailedStep{Idea: d.slug, Agent: agent, Step: "readiness", Attempts: []quota.FailedAttempt{first, second}}}
+			before := append(slices.Clone(d.current), agent)
+			members := []quota.Member{{ID: d.current[0], Usable: true}, {ID: d.current[1], Usable: true}, {ID: agent, Evidence: &evidence}}
+			dec := quota.Evaluate(policy, before, members, quota.Roles{})
+			k := quota.NewKickoff(d.slug, "run", policy, d.current, &dec, now)
+			if test == "downgrade" {
+				k = quota.NewKickoff(d.slug, "run", policy, before, nil, now)
+				evidence.Failure.Step = "round-01/" + agent + ".md"
+				dec = quota.Evaluate(policy, before, members, quota.Roles{})
+				h := &quota.History{Kickoff: &k, Current: before, Known: before}
+				b := quota.NewBatch(h, "run", "round-01", before, dec, now)
+				d.put("quota-history/000001.json", jsonText(t, b))
+				h.Current = dec.After
+				h.Batches = []quota.Batch{b}
+				h.Revision = 1
+				off := quota.Policy{Scope: quota.KickoffAndMidIdea}
+				quote := (quota.RevisionDirective{Participants: dec.After, Policy: off}).Text()
+				a := d.relay("policy", "Policy", "Which policy applies?", quote, recordObject{})
+				b = quota.NewRevision(h, "run", dec.After, off, quota.Revision{Authority: &a}, now)
+				d.put("quota-history/000002.json", jsonText(t, b))
+			}
+			d.put(quota.KickoffFile, jsonText(t, k))
+			if test == "incomplete" {
+				d.put("quota-history/000002.json", "{}")
+			}
+			d.commit("Save prior quota history")
+			if test != "incomplete" {
+				h, err := quota.ReadHistory(filepath.Join(d.root, d.base))
+				if err != nil || !h.Dropped(agent) {
+					t.Fatalf("invalid fixture: %v", err)
+				}
+			}
+			d.remove(quota.KickoffFile)
+			if err := os.RemoveAll(filepath.Join(d.root, d.base, quota.HistoryDir)); err != nil {
+				t.Fatal(err)
+			}
+			d.commit("Remove quota files")
+			d.returnMember("codex-1")
+			if test == "missing authority" {
+				d.changes[1]["authority"] = d.changes[0]["authority"]
+				d.publish()
+			}
+			if test == "unrelated identity" {
+				d.status(false, TriagePartial)
+				return
+			}
+			_, err := Status(d.root, d.slug, false)
+			if err == nil {
+				t.Fatal("accepted return")
+			}
+			if test != "missing authority" && err.Error() != "manual membership: invalid admission for codex-1" {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestManualStatusDiscovery(t *testing.T) {
+	for _, test := range []string{"index only", "index mixed", "deleted", "unshallow", "third parent", "subdirectory"} {
+		t.Run(test, func(t *testing.T) {
+			d := newManualDeck(t, "deliberation")
+			if test == "subdirectory" {
+				if err := os.Mkdir(filepath.Join(d.root, "sub"), 0755); err != nil {
+					t.Fatal(err)
+				}
+				d.git("mv", "parley-deck", "sub/parley-deck")
+				d.git("commit", "--amend", "--no-edit", "-q")
+				d.root = filepath.Join(d.root, "sub")
+				d.kickoff = d.git("rev-parse", "HEAD")
+			}
+			d.drop()
+			want := ""
+			switch test {
+			case "index mixed":
+				d.put("quota-history/000001.json", "{}")
+				d.git("add", d.base+"quota-history/000001.json")
+				if err := os.RemoveAll(filepath.Join(d.root, d.base, quota.HistoryDir)); err != nil {
+					t.Fatal(err)
+				}
+				want = "conflicting membership stores: both quota history and membership-history.json exist"
+			case "index only":
+				d.git("reset", "--soft", "HEAD^")
+				d.remove("membership-history.json")
+				want = "manual membership: history changed"
+			case "deleted", "unshallow":
+				d.remove("membership-history.json")
+				d.commit("Remove record")
+				want = "manual membership: history changed"
+				if test == "unshallow" {
+					dest := filepath.Join(t.TempDir(), "copy")
+					d.git("clone", "--depth", "1", "file://"+filepath.ToSlash(d.root), dest)
+					d.root = dest
+					ws, err := protocol.ReadWorkspaceStatus(dest)
+					if err != nil || len(ws.Ideas) != 1 || ws.Ideas[0].Recorded {
+						t.Fatal(ws, err)
+					}
+					d.status(false, TriagePartial)
+					d.git("fetch", "--unshallow")
+				}
+			case "third parent":
+				tip := d.git("rev-parse", "HEAD")
+				tree := d.git("rev-parse", d.kickoff+"^{tree}")
+				left := d.git("commit-tree", tree, "-p", d.kickoff, "-m", "Left")
+				right := d.git("commit-tree", tree, "-p", d.kickoff, "-m", "Right")
+				merge := d.git("commit-tree", d.git("rev-parse", "HEAD^{tree}"), "-p", left, "-p", right, "-p", tip, "-m", "Merge")
+				d.git("reset", "--hard", merge)
+			}
+			ws, err := protocol.ReadWorkspaceStatus(d.root)
+			if err != nil || len(ws.Ideas) != 1 || !ws.Ideas[0].Recorded || ws.Ideas[0].QuotaPending != want {
+				t.Fatal(ws, err)
+			}
+			s, err := Status(d.root, d.slug, false)
+			if want != "" {
+				if err == nil || err.Error() != want || len(ws.Ideas[0].Participants) != 0 {
+					t.Fatal(s, err)
+				}
+			} else if err != nil || s.Triage != TriagePartial || !slices.Equal(s.Participants, ws.Ideas[0].Participants) {
+				t.Fatal(s, err)
 			}
 		})
 	}
