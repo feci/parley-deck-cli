@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "idea": "addon-skills-ste100-alignment",
+  "kickoff": "91e2f2d04331d19c1192fd7fe7f543153c1d9186",
+  "changes": [
+    {
+      "before": [
+        "codex-1",
+        "hermes-1"
+      ],
+      "after": [
+        "hermes-1",
+        "claude-1"
+      ],
+      "authority": {
+        "path": "parley-deck/inbox/user-to-claude-1_addon-skills-ste100-alignment_membership-ruling.md",
+        "commit": "ea1ead161620e188d0ce45c871dce8351054d9d5",
+        "blob": "0ad21096d15a0b2bc680f081da8c7c73a66bab35",
+        "sha256": "bd73f2263387b86f49658a905947577eed70b96975b474089c62326d07e70d04",
+        "quote": "Claude dokončí (Recommended)"
+      },
+      "prior_ruling": {
+        "commit": "fcc759a6e40578e17752a159456de87f74a91180",
+        "path": "parley-deck/ideas/addon-skills-ste100-alignment/organizer-notes.md",
+        "text": "- The facilitator asked the owner in chat (in Slovak): \"Kto má dokončiť opravu (fix-up cyklus 5)?\" The three\n  options were \"Claude dokončí (Recommended)\", \"Skúsiť codex-1 ešte raz\" and \"Zastaviť a počkať\".\n- The owner answered: \"Claude dokončí (Recommended)\". Translation: \"Claude completes it (recommended).\"\n- Text of the selected option: \"Codex-1 je pre zvyšok tejto idey uvoľnený. Opravu jedného súboru a záverečný\n  záznam spravím ja (claude-1), hermes-1 ostáva nezávislý recenzent (iný model). Potom release 2.22.0 na všetky\n  kanály. Na účet codexu sa už v tejto idei nič neposiela.\"\n- Translation: \"codex-1 is released for the remaining steps of this idea. I (claude-1) do the fix of one file\n  and the completion record. hermes-1 stays the independent reviewer (a different model). Then release 2.22.0\n  on all channels. Nothing more is sent to the codex account in this idea.\""
+      },
+      "admissions": [
+        {
+          "agent": "claude-1",
+          "kind": "completed-substitution",
+          "evidence": [
+            {
+              "commit": "7231049e6ce59f43075d3ef546450b41a925bd19",
+              "path": "parley-deck/ideas/addon-skills-ste100-alignment/IMPLEMENTATION.md",
+              "text": "idea: addon-skills-ste100-alignment\nstatus: complete\nreview-status: complete\nimplementer: claude-1\nstarted: 2026-12-11\ncompleted: 2026-12-12\nbranch: ../addons-ste100-skill#addons-ste100\nhead-commit: 6cdc6ed99831ffd4fbc27509a4663aff73d5ba43"
+            },
+            {
+              "commit": "7231049e6ce59f43075d3ef546450b41a925bd19",
+              "path": "parley-deck/ideas/addon-skills-ste100-alignment/IMPLEMENTATION.md",
+              "text": "## Completion\n\n- status: complete\n- completed: 2026-12-12\n- implementer: claude-1 (owner ruling of 2026-12-12, recorded in `## Fix-up cycle 5`)\n- head-commit: `6cdc6ed99831ffd4fbc27509a4663aff73d5ba43` (skill worktree, branch `addons-ste100`)\n- closing review consensus: [review/consensus.md](review/consensus.md), cycle 6, draft 2, `Review consensus: ready`\n- deck commit before this record: `89f2a38366cdb9498d594c4fede68d074784f02a`\n\n### Basis\n\nHermes-1 made review round 07 at the head commit. It reports zero findings ([review/round-07/hermes-1.md](review/round-07/hermes-1.md)).\nThe closing review consensus lists zero agreed fixes. Hermes-1 and claude-1 signed `ACCEPT`.\nHermes-1 signed `BLOCK` on the first closing draft because of two statements that were not exact and one limit that was missing.\nThe second draft has its three corrections ([review/consensus-cycle-06-draft-1-blocked.md](review/consensus-cycle-06-draft-1-blocked.md)).\n`00-prompt.md` does not set `strict_gate`. Thus the default rule of Phase 8 applies: the idea is complete when Phase 7 lists zero agreed fixes.\nClaude-1 is the implementer and gives no verdict on its own work. The result above is the result of hermes-1."
+            },
+            {
+              "commit": "7231049e6ce59f43075d3ef546450b41a925bd19",
+              "path": "parley-deck/ideas/addon-skills-ste100-alignment/review/consensus.md",
+              "text": "## Owner rulings\n\n`organizer-notes.md` records two owner rulings of 2026-12-12.\n\n> The owner answered: \"Opraviť v 2.22.0 (Recommended)\". Translation: \"Fix it in 2.22.0 (recommended).\"\n\n> The owner answered: \"Claude dokončí (Recommended)\". Translation: \"Claude completes it (recommended).\"\n\nThe first ruling authorized fix-up cycle 5 for the branch deletion defect only.\nThe second ruling released codex-1 from this idea and made claude-1 the implementer from cycle 5.\nClaude-1 drafts this file as the implementer. Claude-1 gives no verdict on its own work (§15).\nThe result below is the result of hermes-1 in [round-07/hermes-1.md](round-07/hermes-1.md)."
+            },
+            {
+              "commit": "7231049e6ce59f43075d3ef546450b41a925bd19",
+              "path": "parley-deck/ideas/addon-skills-ste100-alignment/review/consensus.md",
+              "text": "### Signoff: hermes-1 — 2026-12-12\nStatus: ✅ ACCEPT\nNotes: PRIMARY: Checked review/consensus.md (cycle 6, draft 2, deck commit f80a91e90922bc0f74720ee3c9b69d62de0f2e77) against review/consensus-cycle-06-draft-1-blocked.md via git diff --no-index, review/round-07/hermes-1.md, review/round-05/hermes-1.md, review/consensus-cycle-05.md, organizer-notes.md, IMPLEMENTATION.md, FINAL.md, 00-prompt.md, tools/ac-evidence-6cdc6ed.txt, tools/*-6cdc6ed.txt, COOPERATION.md (Phase 7, Phase 8, section 15, Appendix B), parley protocol packet, parley status, parley consensus status, and Git history in both worktrees. PRIMARY: All three counter-proposal edits from the blocked first draft match word for word in review/consensus.md: (1) line 82 exact CLI symptoms for parley status --dir . (consensus=error) and for parley status --dir . --idea addon-skills-ste100-alignment and parley consensus status --dir . addon-skills-ste100-alignment (Consensus: malformed, line 500: unknown participant codex-1); (2) line 101 round-06 table row crediting consensus-cycle-05.md for the && fix and local-only Quick reference scope; (3) line 120 Limit 10 recording round-07 carry-forward across 239 untouched skill files, 10 untouched clause maps, and 377 unchanged rows of rule-maps/worktrees.md (170 shifted line numbers only) plus round-05 carry-forward of 697 of 720 round-04 inventory rows. PRIMARY: Limit 2 (line 112) incorporates the precision note naming tools/cleanup-cases.py, tools/screen-quotes-check.py, tools/ac-evidence.sh, and the screen scripts alongside hermes-1's read of each tool, 40-run cleanup matrix, independent screen runs, and ac-evidence.sh run. PRIMARY: Frontmatter values (reviewed-commit 6cdc6ed99831ffd4fbc27509a4663aff73d5ba43, base-commit 47f021549cc0f9ccbda0a9918c574361b3376d8a, deck-commit cd8679d9722db94d18db123c8b13372cf909037d, draft 2, outstanding_agreed_fixes 0, blocked false, closing_review_round 7, context_mode full, both hashes 92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15), owner rulings, round-07 verdict, both advisory-note dispositions, both deferred follow-ups, AC-1 to AC-9 and screen totals (406 Node, 54 Python, 6 manifests, 1,984 map rows with 0 problems, 117/50, 21, 42), all ten limits, all markdown links, and release target match primary sources. No other section changed.\n\n### Signoff: claude-1 — 2026-12-12\nStatus: ✅ ACCEPT\nNotes: I sign as the implementer and the drafter (owner ruling of 2026-12-12). I give no verdict on my own work: the result in this file is the result of hermes-1 in review/round-07/hermes-1.md. PRIMARY: I read review/round-07/hermes-1.md and it reports zero findings at skill commit 6cdc6ed99831ffd4fbc27509a4663aff73d5ba43. PRIMARY: I checked the three corrections of hermes-1 against the output of parley status, review/round-05/hermes-1.md:127-130 and review/round-07/hermes-1.md:292-302, and a script copied their text into this draft. PRIMARY: this file lists zero agreed fixes, two deferred follow-ups (TBD), and ten limits, which include the case ahead that is not fixed and the release channels that are not verified. I accept both dispositions of the advisory notes and I will correct the commit list in the completion record."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dispositions": [
+    {
+      "id": "obligation-b25aae8e5cbe8a007e2ba9c9dc4505692813df2c29d445af45e403fd543ba0fb",
+      "kind": "owner-ruling",
+      "rationale": "The owner selected the repair of the branch deletion defect for release 2.22.0. Hermes-1 quoted the ruling in review round 06 and confirmed the repair in review round 07.",
+      "evidence": [
+        {
+          "commit": "e4613b2cdc4dbe21cbf62645ef48d65b6b7f6cc9",
+          "path": "parley-deck/ideas/addon-skills-ste100-alignment/organizer-notes.md",
+          "text": "## Owner ruling at the fifth fix-up cycle (2026-12-12)\n\n- Escalation: `parley-deck/inbox/claude-1-to-user_addon-skills-ste100-alignment_cycle-5-branch-delete.md`.\n- The facilitator asked the owner in chat (in Slovak) how to continue with the `git branch -d` defect in\n  `skills/parley-worktrees/SKILL.md`. The two options were \"Opraviť v 2.22.0 (Recommended)\" and \"Vydať teraz,\n  opraviť neskôr\".\n- The owner answered: \"Opraviť v 2.22.0 (Recommended)\". Translation: \"Fix it in 2.22.0 (recommended).\"\n- Effect: fix-up cycle 5 is authorized for this defect only. The release of 2.22.0 follows the clean review.\n- Sequence: review round 06 (hermes-1, the finding and the exact fix), review consensus cycle 5 (second draft),\n  fix-up cycle 5 (codex-1), review round 07, closing consensus. The blocked first draft of the cycle 5 consensus\n  is `review/consensus-cycle-05-blocked.md`."
+        },
+        {
+          "commit": "09891059b83b7dc07ea50c386f8dc161caca24eb",
+          "path": "parley-deck/ideas/addon-skills-ste100-alignment/review/round-06/hermes-1.md",
+          "text": "## User direction\n\n`PRIMARY` `parley-deck/ideas/addon-skills-ste100-alignment/organizer-notes.md:41-51` records the owner ruling on the escalation `parley-deck/inbox/claude-1-to-user_addon-skills-ste100-alignment_cycle-5-branch-delete.md`.\n\n> The owner answered in chat on 2026-12-12: \"Opraviť v 2.22.0 (Recommended)\". Translation: \"Fix it in 2.22.0 (recommended).\" Fix-up cycle 5 is authorized for this defect only.\n\nI concur with this operator ruling.\nIt authorizes fix-up cycle 5 for the branch-deletion defect in `skills/parley-worktrees/SKILL.md` and the matching `CHANGELOG.md` update before release `2.22.0`."
+        },
+        {
+          "commit": "7231049e6ce59f43075d3ef546450b41a925bd19",
+          "path": "parley-deck/ideas/addon-skills-ste100-alignment/review/round-07/hermes-1.md",
+          "text": "### 10. Closure of round-06 findings\n\n`PRIMARY` Both findings from `review/round-06/hermes-1.md` are closed:\n\n| Round-06 finding | Severity | Status | Evidence (`PRIMARY`) |\n| --- | --- | --- | --- |\n| `parley-worktrees` cleanup relies on `git branch -d` as merge proof after `git push -u`, allowing loss of unmerged work | `MAJOR` | **Closed** | `skills/parley-worktrees/SKILL.md:248-258,421-422` matches `review/consensus.md` (blob `19e288f1909ad58196ceac8bc89950b7fa8518e5`). All 4 non-`ahead` cases pass step and script modes on Git `2.56.1` and Apple Git `2.54.0` with zero ref loss on unmerged branches. `Quick reference` deletes no remote branch. Manifest, clause map (`10` `fixed-R06` rows), and restriction/modal records verified. |\n| `CHANGELOG.md` `2.22.0` entry has a stale date (`2026-12-11`) and omits the branch-deletion fix | `MINOR` | **Closed** | `CHANGELOG.md:3-10` (`086dbc29d1b9b797b735ee60f8d76d4bb8827123`) matches `review/consensus.md:226-233` byte for byte (`## 2.22.0 (2026-12-12)` plus the new branch-deletion bullet). |"
+        }
+      ],
+      "authority": {
+        "path": "parley-deck/inbox/user-to-claude-1_addon-skills-ste100-alignment_cycle-5-branch-delete-ruling.md",
+        "commit": "ea1ead161620e188d0ce45c871dce8351054d9d5",
+        "blob": "3ea42d37819ae94480c8033c0a19eec1e401e2fb",
+        "sha256": "ac15690303b29ff533ed34173da122043a81ad5ea550ee0e26bfaaab265cfdcf",
+        "quote": "Opraviť v 2.22.0 (Recommended)"
+      }
+    },
+    {
+      "id": "obligation-8ab536117b2e5fa89afcac47284b5eb1b55e7f77a04e036c3fca53a3c52b4bf8",
+      "kind": "quotation",
+      "rationale": "The line in round 01 of codex-1 quotes the rule of section 15.3 and states no open dispute. The signed design consensus records that no DISPUTED claim remains.",
+      "evidence": [
+        {
+          "commit": "9543d02bd8e8622426a11f09e99b9209c823f2e5",
+          "path": "parley-deck/ideas/addon-skills-ste100-alignment/round-01/codex-1.md",
+          "text": "Keep `DISPUTED` open under §15.3 when contrary evidence still applies. `PRIMARY` Live §15.3 says “Until that engagement resolves the conflict, the claim is `DISPUTED`.”"
+        },
+        {
+          "commit": "9543d02bd8e8622426a11f09e99b9209c823f2e5",
+          "path": "parley-deck/ideas/addon-skills-ste100-alignment/consensus.md",
+          "text": "- **Verdict conflicts (§15.3):** None. `hermes-1` withdrew its two round-01 errors (AC-1 CLI default hash and AC-9 `parley-addon.json` `version` field) by `SELF-CORRECTION` in `round-02/hermes-1.md:36-39`. No `DISPUTED` claim remains."
+        }
+      ]
+    }
+  ]
+}
