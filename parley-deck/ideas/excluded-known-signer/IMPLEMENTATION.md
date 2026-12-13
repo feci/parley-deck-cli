@@ -1,10 +1,10 @@
 ---
 idea: excluded-known-signer
-status: fix-up-cycle-2
+status: complete
 implementer: codex-1
 started: 2026-12-12
 branch: .#excluded-known-signer
-head-commit: aa6c074741d8ea892779a7837b05edee99c12fd7
+head-commit: 373b147926473f2f1c315217c72a29d8a2b67c55
 design-pr: n/a
 implementation-pr: n/a
 context_mode: full
@@ -90,7 +90,7 @@ Each Go command used `GOCACHE=$PWD/.gocache`, `GOMAXPROCS=2`, and `GOFLAGS=-p=2`
 go build ./... && go vet ./internal/consensus/... ./internal/protocol/... ./internal/quota/... ./internal/membership/...
 ```
 
-**AC-2.** The verbose package command exited 1. The Darwin native crash test needs the host process check. The sandbox blocks that check. The facilitator must run `internal/membership` outside the sandbox. Both corpus tests passed across 89 design consensus files. They found zero status errors and the nine expected malformed ideas. The command output appears below.
+**AC-2.** The verbose package command exited 1. The Darwin native crash test needs the host process check. The sandbox blocks that check. `PRIMARY` The host run at `2ce448f` passed all four AC-2 packages (`organizer-notes.md`, Phase 5, run 2). Both corpus tests passed across 89 design consensus files. They found zero status errors and the nine expected malformed ideas. The command output appears below.
 
 ```bash
 go test -v ./internal/protocol ./internal/consensus ./internal/quota ./internal/membership -count=1 -p 2
@@ -106,7 +106,19 @@ for slug in integrate-parley-bidding-addon loop-engineering-research meta-protoc
 done
 ```
 
-**AC-4.** The checkout uses `fetch-depth: ${{ runner.os == 'Windows' && 1 || 0 }}`. The two GitHub Actions results are pending. They require a facilitator push.
+`PRIMARY` **AC-4.** The checkout uses `fetch-depth: ${{ runner.os == 'Windows' && 1 || 0 }}`. `PRIMARY` The push and pull request runs passed on macOS and Ubuntu.
+`PRIMARY` The facilitator recorded both experimental Windows jobs in progress in `completion-evidence.txt`.
+
+```text
+run 49057321044 event=push headSha=fdc653ea8c7c6607c6d749084a35d2877656e2b2
+  go build & test (windows-latest): status=in_progress conclusion= started=2026-12-13T02:37:41Z completed=0001-01-01T00:00:00Z
+  go build & test (macos-latest): status=completed conclusion=success started=2026-12-13T02:37:42Z completed=2026-12-13T02:54:26Z
+  go build & test (ubuntu-latest): status=completed conclusion=success started=2026-12-13T02:37:41Z completed=2026-12-13T02:42:37Z
+run 49057325362 event=pull_request headSha=fdc653ea8c7c6607c6d749084a35d2877656e2b2
+  go build & test (windows-latest): status=in_progress conclusion= started=2026-12-13T02:37:44Z completed=0001-01-01T00:00:00Z
+  go build & test (macos-latest): status=completed conclusion=success started=2026-12-13T02:37:44Z completed=2026-12-13T02:55:03Z
+  go build & test (ubuntu-latest): status=completed conclusion=success started=2026-12-13T02:37:44Z completed=2026-12-13T02:42:38Z
+```
 
 **AC-5.** The four checks on PR 89 are pending. They require the approved release and both backfill commits.
 
@@ -1406,7 +1418,73 @@ FAIL
 
 ## Outcomes & Retrospective
 
-The local changes are ready for independent review. The historical check uses the section 12 obligation IDs. AC-2 still needs the Darwin host result. AC-4 still needs the Ubuntu and macOS results. The implementer brief reserves `status: implemented` for pre-release acceptance. The facilitator can record the five commits below and run those checks.
+`PRIMARY` The CLI verifies an append-only `membership-history.json` and committed owner relays for a hand-run idea.
+`PRIMARY` The current roster supplies the quorum.
+`PRIMARY` The CLI recognizes former members as signers of votes they filed while eligible.
+`PRIMARY` It retains their open vetoes, findings, and disputes and refuses changes that lack Git evidence.
+
+`PRIMARY` In the isolated section 12 fixture, design consensus was `partial` with only `claude-1` missing, and review consensus was `ready`.
+`PRIMARY` Both results had zero errors and zero open obligations.
+`PRIMARY` Round 03 confirmed the legacy status output, the 9 baseline malformed ideas, and zero corpus status errors.
+
+### Size
+
+`PRIMARY` Codex-1 estimated 400 to 650 production lines in `round-03/codex-1.md`.
+`PRIMARY` The facilitator recorded these counts against `bef2f57` in `completion-evidence.txt`.
+`DERIVED` Production grew by 2,737 lines after deletions.
+
+```text
+production (no tests, no docs, no version files): 15 files, +3000 -263
+tests: 3 files, +2241 -0
+wc -l internal/protocol/manual_membership.go: 2407
+```
+
+`PRIMARY` Section 7 of the first review dates the estimate before the detailed round-05 rules.
+`PRIMARY` Those rules required checks on all merge parents, votes at their original filing, archive contents, and the closing review for a substitute.
+`PRIMARY` Fix-up cycle 1 removed the binary Git tree parser, the vote filter for returning members, and the English keyword test for permanent departure.
+`PRIMARY` F-02 also required changes outside the original file list so that status and run planning could share one workspace read.
+
+### Lessons from review
+
+- `PRIMARY` **Round 01, F-01.** A merge lost a veto and a critical finding from the parent that still included the departing signer.
+  `DERIVED` Put the departure and the filings on separate parents.
+  `DERIVED` Test both parent orders and check the retained IDs and paths as well as triage.
+- `PRIMARY` **Round 01, F-02.** A status sweep on a deck without manual records started 1,393 Git processes and still returned the expected output.
+  `DERIVED` Measure the full command on decks with zero and one record.
+  `DERIVED` Count Git processes, time fresh runs, and compare the results.
+- `PRIMARY` **Round 02, F-12.** Git reported an addition and a deletion for the same path.
+  `PRIMARY` The loader could discard the child entry and lose a filed veto.
+  `DERIVED` Test both directions of a path type change and compare the entries with `git ls-tree`.
+  `DERIVED` Check retained obligations, conflicting stores, and historical symlinks through consensus status.
+- `PRIMARY` **Round 03.** Hermes-1 confirmed both replacement directions.
+  `PRIMARY` All three regression cases failed without the fix and passed with it.
+  `PRIMARY` The round reported zero new findings.
+
+### Open work
+
+- `PRIMARY` **Release.** The owner approved CLI 1.58.0 and skill 2.23.0 for release after implementation, review, all fixes, and completion of this record.
+  `PRIMARY` AC-1 through AC-4 are the pre-release checks in `FINAL.md`.
+  `PRIMARY` The facilitator still has to commit the completed record and merge PR 90 before release.
+  `PRIMARY` An independent participant must verify each channel after publication. [Owner relay](../../inbox/user-to-claude-1_excluded-known-signer_release-approval.md)
+- `PRIMARY` **Release channels.** GitHub release assets, the Homebrew formulas, and the skill WinGet package still need publication and independent checks.
+  `PRIMARY` The skill release guide requires WinGet manifest hashes from the published GitHub assets.
+- `PRIMARY` **Owner actions.** The owner controls npm publication with a one-time password and any attended `parley protocol publish`.
+  `PRIMARY` This change requires no core publication.
+  `PRIMARY` The CLI WinGet package stays on hold while Windows CI fails.
+- `PRIMARY` **Backfill on `addons-ste100` (FINAL.md item 7 and section 12).** After the CLI and skill ship, the facilitator merges released `main` and preserves `91e2f2d..7231049`.
+  `PRIMARY` The facilitator commits both owner relays together, then commits `membership-history.json` separately.
+- `PRIMARY` **AC-5 on PR 89.** Check design `partial` with only `claude-1` missing and review `ready` with both current signers.
+  `PRIMARY` Both results must list `hermes-1` and `claude-1`, with zero errors and zero open obligations.
+  `PRIMARY` Both corpus tests must pass with the 9 baseline malformed ideas and zero status errors.
+  `PRIMARY` Compare the prompt, design consensus, FINAL, and review consensus against `7231049`.
+  `PRIMARY` Each diff must be empty.
+- `PRIMARY` **PR 89 merge.** An independent reviewer must confirm that each relay JSON matches the owner's selected option.
+  `PRIMARY` The owner relay permits the facilitator to merge after release, AC-5, and successful macOS and Ubuntu CI on that PR.
+- `PRIMARY` **Design follow-up.** `FINAL.md` item 1 defers `closed-idea-quorum-integrity` to a separate idea under owner direction.
+  `PRIMARY` It covers tamper protection for closed ideas without a quota or manual membership record.
+- `PRIMARY` **Timing observation.** The cause of the facilitator's first `1.01s` status run stays open in `review/consensus.md`.
+  `PRIMARY` The reviewer's three runs met the limit.
+- `PRIMARY` **Deferred review follow-ups.** Each signed review consensus lists `None.` under `Deferred follow-ups`.
 
 ## Phase 5 commit handoff
 
@@ -1434,7 +1512,7 @@ The facilitator can record these commits in order. Each file occurs once.
 
 Codex-1 applied fix-up cycle 1 on 2026-12-13.
 
-Codex-1 used the signed cycle 1 review. Both participants signed ACCEPT. The worktree starts at `94940795041e6a66fc09927ceaa8985a39b445b0`. The facilitator records the commits after handoff.
+Codex-1 used the signed cycle 1 review. Both participants signed ACCEPT. The worktree starts at `94940795041e6a66fc09927ceaa8985a39b445b0`. `PRIMARY` The facilitator recorded the code in `0a12ae7`, `643d211` and the execution record in `dacfdbe`.
 
 The Phase 8 protocol packet used `context_mode: full`. Both hashes equal `92aa8448937fb73270ebbd313b3980e670be808b897408a2a05db34f92dabd15`. The fallback reason is empty.
 
@@ -1610,7 +1688,7 @@ go build ./...
 go vet ./internal/consensus/... ./internal/protocol/... ./internal/quota/... ./internal/membership/... ./internal/app/... ./internal/runstate/... ./internal/runplan/...
 ```
 
-**AC-2.** The protocol, consensus, and quota packages passed. Both corpus tests passed. The membership package needs the host process check. The package command exited 1.
+**AC-2.** The protocol, consensus, and quota packages passed. Both corpus tests passed. `PRIMARY` The host run at `dacfdbe` passed `internal/membership` (`checks-dacfdbe.txt`). The package command exited 1.
 
 ```sh
 go test -v ./internal/protocol ./internal/consensus ./internal/quota ./internal/membership -count=1 -p 2
@@ -2946,7 +3024,7 @@ FAIL
 
 </details>
 
-**Other changed packages.** The runstate and runplan tests passed. The app package needs a host run. The sandbox refused writes to the macOS budget-lock directory. The app suite also reported missing evidence after setup failures. The command exited 1.
+**Other changed packages.** The runstate and runplan tests passed. `PRIMARY` The host run reached its time limit. `PRIMARY` CI run `49052669472` at `de8a789` passed `internal/app` on macOS and Ubuntu. The sandbox refused writes to the macOS budget-lock directory. The app suite also reported missing evidence after setup failures. The command exited 1.
 
 ```sh
 go test ./internal/app ./internal/runstate ./internal/runplan -count=1 -p 2
@@ -2969,7 +3047,8 @@ ok  	parley-deck-cli/internal/app	0.663s
 
 ### Deviations from agreed fixes
 
-The implementation follows all 12 agreed fixes. The facilitator must confirm AC-2 and the app package outside the sandbox. The independent re-review remains open. AC-4 requires GitHub Actions. AC-5 requires the approved release and backfill.
+The implementation follows all 12 agreed fixes. `PRIMARY` The host run passed AC-2 at `dacfdbe`. `PRIMARY` Run `49052669472` passed AC-4 on macOS and Ubuntu.
+`PRIMARY` Hermes-1 confirmed all 12 fixes in `review/round-02/hermes-1.md`. AC-5 requires the approved release and backfill.
 
 ## Cycle 1 commit handoff
 
@@ -2996,7 +3075,7 @@ Each file appears in one commit.
 
 ## Fix-up cycle 2
 
-On 2026-12-13, codex-1 applied F-12. Both participants accepted the fix without reservations. The worktree started at the CLI commit in the frontmatter.
+On 2026-12-13, codex-1 applied F-12. Both participants accepted the fix without reservations. `PRIMARY` The worktree started at CLI commit `aa6c074741d8ea892779a7837b05edee99c12fd7`.
 The Phase 8 protocol packet used full context. Both hashes match the frontmatter. The packet reported no fallback.
 
 ### Fixes applied
@@ -3184,7 +3263,22 @@ go vet ./internal/app/...
 
 **AC-2.** Consensus, protocol, and quota passed. Both corpus tests passed.
 The only failure in the four-package command was the Darwin native crash writer test.
-The facilitator runs the membership package outside the sandbox.
+`PRIMARY` The facilitator recorded the host results at `79afb71` in `completion-evidence.txt`.
+
+```text
+== go build ./...
+exit=0
+== go vet
+exit=0
+== go test
+ok  	parley-deck-cli/internal/consensus	99.811s
+ok  	parley-deck-cli/internal/protocol	19.748s
+ok  	parley-deck-cli/internal/quota	1.637s
+ok  	parley-deck-cli/internal/membership	27.169s
+ok  	parley-deck-cli/internal/runstate	0.384s
+ok  	parley-deck-cli/internal/runplan	0.484s
+exit=0
+```
 
 ```sh
 go test -v ./internal/protocol ./internal/consensus ./internal/quota ./internal/membership -count=1 -p 2
@@ -4541,7 +4635,7 @@ done
 
 **Full app package.** The command ran all 455 top-level tests. It reported 369 passes, 85 failures, and one optional skip.
 The sandbox refused writes to the Darwin budget-lock cache. Tests that need the resulting evidence files also reported missing files.
-The facilitator must run this package outside the sandbox.
+`PRIMARY` Pull request run `49057325362` passed the full suite, including `internal/app`, on macOS and Ubuntu.
 
 ```sh
 go test -v ./internal/app -count=1 -p 2 -timeout 45m
@@ -4564,11 +4658,11 @@ FAIL	parley-deck-cli/internal/app	23.040s
 ### Deviations from agreed fixes
 
 Codex-1 applied F-12 as signed. The fix changes none of the six design decisions under Deviations from FINAL.md.
-AC-4 requires current-tree macOS and Ubuntu CI. AC-5 requires the release and the two backfill commits.
+`PRIMARY` Pull request run `49057325362` passed AC-4 on the reviewed tree. AC-5 requires the release and the two backfill commits.
 
 ## Commit handoff
 
-The facilitator records these CLI commits in order on `excluded-known-signer`.
+`PRIMARY` The facilitator recorded `85cb8df`, `373b147`, `79afb71` in the order below on `excluded-known-signer`.
 
 1. `[codex-1] excluded-known-signer: preserve child entries when Git paths change type`
    - `internal/protocol/manual_membership.go`
@@ -4584,6 +4678,12 @@ The facilitator records these CLI commits in order on `excluded-known-signer`.
 ### Commit handoff, skill repository
 
 The skill branch starts at `6cdc6ed99831ffd4fbc27509a4663aff73d5ba43`.
+`PRIMARY` The facilitator recorded `c9b6ebbe0031b34966fadcff8ac70e2565acfbab` on the skill branch `excluded-known-signer`.
+`PRIMARY` The skill push passed the Tests workflow.
+
+```text
+run 49057324290 event=push headSha=c9b6ebbe0031b34966fadcff8ac70e2565acfbab status=completed conclusion=success
+```
 
 1. `[codex-1] excluded-known-signer: prepare version 2.23.0 for CLI 1.58.0 and regenerate the manifests`
    - `package.json`
@@ -4592,3 +4692,63 @@ The skill branch starts at `6cdc6ed99831ffd4fbc27509a4663aff73d5ba43`.
    - `CHANGELOG.md`
    - `README.md`
    - `skills/parley-deck/parley-addon.json`
+
+## Completion record
+
+`PRIMARY` Hermes-1 completed 3 review rounds.
+`PRIMARY` Codex-1 completed 2 fix-up cycles.
+`PRIMARY` Cycle 3 reviewed `fdc653ea8c7c6607c6d749084a35d2877656e2b2`.
+`PRIMARY` The last CLI code commit it covers is `373b147926473f2f1c315217c72a29d8a2b67c55`.
+`PRIMARY` The closing signoffs in `review/consensus.md` are codex-1 (`✅ ACCEPT`) and hermes-1 (`✅ ACCEPT`).
+`PRIMARY` The review consensus is `ready` with 0 agreed fixes.
+
+| Round | Reviewed commit | New findings | Verdict | Agreed fixes |
+| --- | --- | --- | --- | --- |
+| `PRIMARY` 1 | `e40bb0b75941723ae58a746d14e6a4749a85b3d9` | 11 (2 CRITICAL, 5 MAJOR, 3 MINOR, 1 NIT) | Request changes | 12, including the permanent-departure rule from the size review |
+| `PRIMARY` 2 | `de8a789e45bd5fe3369138a1ffa72f2679a461d3` | 1 CRITICAL (F-12) | Request changes | 1 |
+| `PRIMARY` 3 | `fdc653ea8c7c6607c6d749084a35d2877656e2b2` | 0 | Approve | 0 |
+
+### Recorded commits
+
+`PRIMARY` The facilitator's `completion-evidence.txt` lists the following CLI and skill commits.
+
+**Initial implementation**
+
+`PRIMARY` The CLI code commits follow in order.
+`PRIMARY` The initial execution record is `3962b43`.
+`PRIMARY` The skill log lists no commit for this phase.
+
+```text
+741e8d3 [codex-1] excluded-known-signer: share the signoff parser and check archive boundaries
+e60f3d3 [codex-1] excluded-known-signer: start the strict manual record decoder
+f7a60e5 [codex-1] excluded-known-signer: verify manual membership and filed votes against Git history
+124a1ca [codex-1] excluded-known-signer: enforce recorded membership before consensus and quota writes
+8a6824a [codex-1] excluded-known-signer: check full Git history on macOS and Ubuntu
+```
+
+**Fix-up cycle 1**
+
+`PRIMARY` The CLI code commits follow in order.
+`PRIMARY` The execution record is `dacfdbe`.
+`PRIMARY` The skill log lists no commit for this cycle.
+
+```text
+0a12ae7 [codex-1] excluded-known-signer: validate recorded membership and preserve filed decisions
+643d211 [codex-1] excluded-known-signer: reuse workspace membership in status and run planning
+```
+
+**Fix-up cycle 2**
+
+`PRIMARY` The CLI commits cover F-12 and release preparation.
+`PRIMARY` The execution record is `79afb71`.
+
+```text
+85cb8df [codex-1] excluded-known-signer: preserve child entries when Git paths change type
+373b147 [codex-1] excluded-known-signer: prepare release 1.58.0 (version, changelog, documentation)
+```
+
+`PRIMARY` The skill repository records one companion package commit.
+
+```text
+c9b6ebbe0031b34966fadcff8ac70e2565acfbab [codex-1] excluded-known-signer: prepare version 2.23.0 for CLI 1.58.0 and regenerate the manifests
+```
