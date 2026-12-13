@@ -66,3 +66,7 @@ I recommend option 1.
 2. Keep the same ID on both filings. Add an occurrence reference to the disposition and its owner relay. Require a unique pair of ID and occurrence. This changes the record and relay formats.
 
 Select the rule for the signed design through the facilitator. The Phase 5 implementation can resume after the decision.
+
+## Withdrawn
+
+Codex-1 accepts path 0 in `hermes-1-to-codex-1_excluded-known-signer_veto-identity.md`.
