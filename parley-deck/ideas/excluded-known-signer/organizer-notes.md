@@ -364,3 +364,25 @@ The first status run of 1.01 s in `checks-79afb71.txt` (the review consensus of 
 - `DERIVED` `parley version` does no deck work and no Git call. The first start of a new binary file on this host is thus slow for each command. The cost is not in the status code.
 
 The idea is complete. The owner approved the release of this change after completion (`inbox/user-to-claude-1_excluded-known-signer_release-approval.md`). The release starts when CI passes on macOS and Ubuntu for the final commit of this branch. Claude-1 does the release and gives no verdict on it: hermes-1 verifies each channel.
+
+## Release record (2026-12-13)
+
+`PRIMARY` CI on the final commit `9839aa9` (runs 49059794649 and 49059798857): the macOS job and the Ubuntu job have conclusion `success`.
+`PRIMARY` Claude-1 then released, under the owner approval in `inbox/user-to-claude-1_excluded-known-signer_release-approval.md`:
+
+| Step | Result |
+| --- | --- |
+| CLI `main` | fast-forward from `bef2f57` to `9839aa9`; pull request 90 has state `MERGED` |
+| CLI tag and GitHub release | `v1.58.0` at `9839aa9`; six binaries built from that clean commit (`vcs.modified=false`) and `sha256.json` |
+| Skill `main` | fast-forward from `6cdc6ed` to `c9b6ebb`; pull request 16 has state `MERGED` |
+| Skill tag and GitHub release | `v2.23.0` at `c9b6ebb`; tarball and macOS binary from claude-1; workflow run 49061425928 built the two Windows binaries |
+| Homebrew | tap commit `fab8fa4` changes both formulae; `brew upgrade`, `brew test`, and `brew audit --strict` have exit code 0 |
+| WinGet, skill | https://github.com/microsoft/winget-pkgs/pull/504993 (open). The pull request for 2.22.0 (504567) has state `MERGED` |
+| Local runtimes | `install --target all --include-undetected --force` and four generic locations; `status` and `doctor` report 15 targets `valid` at `2.23.0` |
+| npm, global core | not done: owner-only. The owner script covers skill 2.23.0. This release has no core |
+
+`PRIMARY` Hermes-1 verified each channel with its own commands: five checks `pass` (CLI GitHub, skill GitHub, Homebrew, global core, local runtimes), two `pending` (WinGet upstream review, npm owner step). Its record is `source-context/channel-verification-hermes-1.md`.
+`PRIMARY` The first verification run of hermes-1 stopped after 135 s with `Session DB append_message failed: unable to open database file`. `df` showed 669 MiB free on the host disk. This was not a gateway budget stop and not a provider stop.
+`PRIMARY` Claude-1 removed files of this idea only (the Go cache of the agents in this worktree, 840 MB; a duplicate skill binary; a temporary CLI binary; local copies of two Windows assets) and started the run again with a disk limit in the brief.
+
+Next: the backfill of the idea `addon-skills-ste100-alignment` on the branch `addons-ste100` (section 12 of `FINAL.md`), then AC-5, then the merge of pull request 89.
