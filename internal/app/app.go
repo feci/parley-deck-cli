@@ -749,7 +749,7 @@ func runStatus(args []string, stdout, stderr io.Writer) int {
 
 	if *runID != "" {
 		target := *runID
-		run, err := runstate.ResolveRun(*root, target)
+		run, err := runstate.ResolveWorkspaceRun(status, target)
 		if err != nil {
 			fmt.Fprintf(stderr, "status failed: %v\n", err)
 			return 1
@@ -761,16 +761,16 @@ func runStatus(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if *ideaSlug != "" {
-		run, err := runstate.ResolveRun(*root, *ideaSlug)
+		idea, ok := status.FindIdea(*ideaSlug)
+		run, err := runstate.ResolveWorkspaceRun(status, *ideaSlug)
 		if err == nil {
 			if *jsonOut {
 				return printJSON(stdout, run, stderr)
 			}
 			printRunDetail(stdout, run)
-			printConsensusIfPresent(stdout, *root, *ideaSlug)
+			printConsensusIfPresent(stdout, status, *ideaSlug)
 			return 0
 		}
-		idea, ok := findIdeaStatus(status, *ideaSlug)
 		if !ok {
 			fmt.Fprintf(stderr, "status failed: %v\n", err)
 			return 1
@@ -781,20 +781,20 @@ func runStatus(args []string, stdout, stderr io.Writer) int {
 				Consensus *consensus.Summary  `json:"consensus,omitempty"`
 				Review    *consensus.Summary  `json:"review_consensus,omitempty"`
 			}{Idea: idea}
-			if summary, err := consensus.Status(*root, *ideaSlug, false); err == nil {
+			if summary, err := consensus.StatusForIdea(idea, false); err == nil {
 				payload.Consensus = &summary
 			}
-			if summary, err := consensus.Status(*root, *ideaSlug, true); err == nil {
+			if summary, err := consensus.StatusForIdea(idea, true); err == nil {
 				payload.Review = &summary
 			}
 			return printJSON(stdout, payload, stderr)
 		}
 		printIdeaDetail(stdout, idea)
-		printConsensusIfPresent(stdout, *root, *ideaSlug)
+		printConsensusIfPresent(stdout, status, *ideaSlug)
 		return 0
 	}
 
-	runs, err := runstate.ListRuns(*root)
+	runs, err := runstate.ListWorkspaceRuns(status)
 	if err != nil {
 		fmt.Fprintf(stderr, "status failed: %v\n", err)
 		return 1
@@ -813,7 +813,7 @@ func runStatus(args []string, stdout, stderr io.Writer) int {
 	} else {
 		fmt.Fprintln(stdout, "Ideas:")
 		for _, idea := range status.Ideas {
-			fmt.Fprintf(stdout, "  %s  status=%s  participants=%s%s\n", idea.Slug, idea.Status, strings.Join(idea.Participants, ","), consensusTriageLabel(*root, idea.Slug))
+			fmt.Fprintf(stdout, "  %s  status=%s  participants=%s%s\n", idea.Slug, idea.Status, strings.Join(idea.Participants, ","), consensusTriageLabel(status, idea.Slug))
 			for _, line := range quotaSurface(idea.Path) {
 				fmt.Fprintf(stdout, "    %s\n", line)
 			}
@@ -1627,13 +1627,13 @@ func printIdeaDetail(stdout io.Writer, idea protocol.IdeaStatus) {
 	fmt.Fprintf(stdout, "Participants: %s\n", strings.Join(idea.Participants, ","))
 }
 
-func printConsensusIfPresent(stdout io.Writer, root, ideaSlug string) {
-	if summary, err := consensus.Status(root, ideaSlug, false); err == nil {
+func printConsensusIfPresent(stdout io.Writer, workspace protocol.WorkspaceStatus, slug string) {
+	if summary, err := consensus.StatusInWorkspace(workspace, slug, false); err == nil {
 		printConsensusSummary(stdout, summary)
 	} else if !errors.Is(err, os.ErrNotExist) {
 		fmt.Fprintf(stdout, "Consensus: error: %v\n", err)
 	}
-	if summary, err := consensus.Status(root, ideaSlug, true); err == nil {
+	if summary, err := consensus.StatusInWorkspace(workspace, slug, true); err == nil {
 		printConsensusSummary(stdout, summary)
 	} else if !errors.Is(err, os.ErrNotExist) {
 		fmt.Fprintf(stdout, "Review consensus: error: %v\n", err)
@@ -1670,8 +1670,8 @@ func printConsensusSummary(stdout io.Writer, summary consensus.Summary) {
 	}
 }
 
-func consensusTriageLabel(root, ideaSlug string) string {
-	summary, err := consensus.Status(root, ideaSlug, false)
+func consensusTriageLabel(workspace protocol.WorkspaceStatus, slug string) string {
+	summary, err := consensus.StatusInWorkspace(workspace, slug, false)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return ""
@@ -1783,15 +1783,6 @@ func printNextActions(stdout io.Writer, run runstate.RunSummary) {
 
 func actionSummary(action runplan.NextAction) string {
 	return valueOr(action.Summary, action.Kind)
-}
-
-func findIdeaStatus(status protocol.WorkspaceStatus, slug string) (protocol.IdeaStatus, bool) {
-	for _, idea := range status.Ideas {
-		if idea.Slug == slug {
-			return idea, true
-		}
-	}
-	return protocol.IdeaStatus{}, false
 }
 
 func ideaForRun(status protocol.WorkspaceStatus, run runstate.RunSummary) protocol.IdeaStatus {

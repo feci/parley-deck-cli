@@ -32,6 +32,7 @@ const (
 type NextAction = runaction.NextAction
 
 type Input struct {
+	Workspace    *protocol.WorkspaceStatus `json:"-"`
 	RunID        string
 	IdeaSlug     string
 	Participants []string
@@ -125,24 +126,28 @@ func Plan(root string, input Input) []NextAction {
 	// step is to open that round — executed automatically by internal/driver under
 	// `parley run --auto` (local-dir), surfaced here so `parley continue` no longer
 	// jumps a completed independent round straight to consensus.
-	if next := nextCrossReviewRound(ideaDir, round); next != "" {
-		if _, statusErr := consensus.Status(root, input.IdeaSlug, false); errors.Is(statusErr, os.ErrNotExist) {
-			actions = append(actions, NextAction{
-				ID:          "open-next-round." + input.IdeaSlug,
-				Kind:        KindOpenNextRound,
-				RunID:       input.RunID,
-				IdeaSlug:    input.IdeaSlug,
-				Phase:       "round",
-				Round:       next,
-				Risk:        RiskNormal,
-				RequiresYes: true,
-				Summary:     "Open " + next + " (cross-review) before drafting consensus",
-			})
-			return actions
-		}
+	var summary consensus.Summary
+	var err error
+	if input.Workspace != nil {
+		summary, err = consensus.StatusInWorkspace(*input.Workspace, input.IdeaSlug, false)
+	} else {
+		summary, err = consensus.Status(root, input.IdeaSlug, false)
+	}
+	if next := nextCrossReviewRound(ideaDir, round); next != "" && errors.Is(err, os.ErrNotExist) {
+		actions = append(actions, NextAction{
+			ID:          "open-next-round." + input.IdeaSlug,
+			Kind:        KindOpenNextRound,
+			RunID:       input.RunID,
+			IdeaSlug:    input.IdeaSlug,
+			Phase:       "round",
+			Round:       next,
+			Risk:        RiskNormal,
+			RequiresYes: true,
+			Summary:     "Open " + next + " (cross-review) before drafting consensus",
+		})
+		return actions
 	}
 
-	summary, err := consensus.Status(root, input.IdeaSlug, false)
 	if errors.Is(err, os.ErrNotExist) {
 		actions = append(actions, NextAction{
 			ID:          "draft-consensus." + input.IdeaSlug,

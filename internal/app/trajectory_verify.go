@@ -83,7 +83,7 @@ func trajectoryMaterialScope(root, idea, implementer, verifier string) ([]string
 	if err != nil {
 		return nil, nil, err
 	}
-	current, found := findIdeaStatus(status, idea)
+	current, found := status.FindIdea(idea)
 	if !found || !slices.Contains(current.Participants, implementer) || !slices.Contains(current.Participants, verifier) {
 		return nil, nil, errors.New("trajectory author or selected verifier is outside the idea's existing quorum")
 	}
