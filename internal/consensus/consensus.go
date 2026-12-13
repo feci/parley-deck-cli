@@ -87,6 +87,9 @@ func Status(root, ideaSlug string, review bool) (Summary, error) {
 	if err != nil {
 		return Summary{}, err
 	}
+	if idea.Manual != nil {
+		return recordedStatus(idea, review)
+	}
 	path := consensusPath(idea.Path, schemaFor(review))
 	doc, err := parseDocument(path)
 	if err != nil {
@@ -130,6 +133,48 @@ func Status(root, ideaSlug string, review bool) (Summary, error) {
 		if result.Triage != TriageMalformed {
 			result.Triage = TriageBlocked
 		}
+	}
+	return result, nil
+}
+
+func recordedStatus(idea protocol.IdeaStatus, review bool) (Summary, error) {
+	m := idea.Manual
+	rel := filepath.ToSlash(schemaFor(review).rel)
+	required := m.Current
+	if review {
+		if m.ReviewError != nil {
+			return Summary{}, m.ReviewError
+		}
+		required = m.Reviewers
+	} else if m.Collapsed {
+		rel = "FINAL.md"
+	}
+	path := filepath.Join(idea.Path, rel)
+	raw, exists := m.Decision(rel)
+	if !exists && len(m.Errors) == 0 {
+		return Summary{}, &os.PathError{Op: "open", Path: path, Err: os.ErrNotExist}
+	}
+	doc := protocol.ParseSignoffDocument(path, raw)
+	original := doc.Signoffs
+	var historicalStatus string
+	doc.Signoffs, historicalStatus = m.Effective(rel)
+	result := validateDocumentWithDecliners(idea.Slug, m.Known, required, nil, review, doc)
+	result.Signoffs = original
+	if historicalStatus == StatusBlock && result.Triage != TriageMalformed {
+		result.Triage = TriageBlocked
+	}
+	if historicalStatus == StatusReservations && result.Triage == TriageReady {
+		result.Triage = TriageReserved
+	}
+	for _, ob := range m.Retained {
+		result.Retained = append(result.Retained, ob.ID+": "+ob.Kind+" from "+ob.Path)
+		if result.Triage != TriageMalformed {
+			result.Triage = TriageBlocked
+		}
+	}
+	if len(m.Errors) > 0 {
+		result.Errors = append(result.Errors, m.Errors...)
+		result.Triage = TriageMalformed
 	}
 	return result, nil
 }
@@ -280,36 +325,68 @@ func AppendSignoff(root, ideaSlug string, opts SignoffOptions) (Summary, error) 
 	defer appendMu.Unlock()
 
 	path := consensusPath(idea.Path, schemaFor(opts.Review))
-	doc, err := parseDocument(path)
-	if err != nil {
-		return Summary{}, err
+	var doc document
+	m, e := protocol.ReadManualMembership(idea.Path)
+	if e != nil {
+		return Summary{}, e
 	}
-	currentIDs, known, kerr := protocol.QuotaMembers(idea.Path, idea.Participants)
-	if kerr != nil {
-		return Summary{}, kerr
-	}
-	if !contains(currentIDs, opts.Agent) {
-		return Summary{}, fmt.Errorf("unknown current participant %q", opts.Agent)
-	}
-	decliners, pending, err := quotaCatchupDecliners(idea.Path, opts.Review)
-	if err != nil {
-		return Summary{}, err
-	}
-	if !contains(known, opts.Agent) && !(contains(decliners, opts.Agent) && catchupDecline(Signoff{Status: status, Notes: opts.Notes, CounterProposal: opts.CounterProposal})) {
-		if pending != "" {
-			return Summary{}, errors.New(pending)
+	if idea.Recorded || m != nil {
+		if m == nil {
+			return Summary{}, errors.New("manual membership: history changed")
 		}
-		return Summary{}, fmt.Errorf("unknown participant %q", opts.Agent)
-	}
-	doc.Signoffs = quotaEffectiveSignoffs(idea.Path, path, currentIDs, doc)
-	current := validateDocumentWithDecliners(idea.Slug, known, currentIDs, decliners, opts.Review, doc)
-	if len(current.Errors) > 0 {
-		return Summary{}, fmt.Errorf("cannot append to malformed consensus: %s", strings.Join(current.Errors, "; "))
-	}
-	for _, signoff := range current.Signoffs {
-		if signoff.Agent == opts.Agent {
-			return Summary{}, fmt.Errorf("participant %s already signed", opts.Agent)
+		if !contains(m.Current, opts.Agent) {
+			return Summary{}, fmt.Errorf("unknown current participant %q", opts.Agent)
 		}
+		idea.Manual = m
+		summary, e := recordedStatus(idea, opts.Review)
+		if e != nil {
+			return Summary{}, e
+		}
+		if len(summary.Errors) > 0 {
+			return Summary{}, fmt.Errorf("cannot append to malformed consensus: %s", strings.Join(summary.Errors, "; "))
+		}
+		path = summary.Path
+		rel, _ := filepath.Rel(idea.Path, path)
+		effective, _ := m.Effective(filepath.ToSlash(rel))
+		for _, v := range effective {
+			if v.Agent == opts.Agent {
+				return Summary{}, fmt.Errorf("participant %s already signed", opts.Agent)
+			}
+		}
+		doc.Raw, _ = m.Decision(filepath.ToSlash(rel))
+	} else {
+		doc, err = parseDocument(path)
+		if err != nil {
+			return Summary{}, err
+		}
+		currentIDs, known, kerr := protocol.QuotaMembers(idea.Path, idea.Participants)
+		if kerr != nil {
+			return Summary{}, kerr
+		}
+		if !contains(currentIDs, opts.Agent) {
+			return Summary{}, fmt.Errorf("unknown current participant %q", opts.Agent)
+		}
+		decliners, pending, err := quotaCatchupDecliners(idea.Path, opts.Review)
+		if err != nil {
+			return Summary{}, err
+		}
+		if !contains(known, opts.Agent) && !(contains(decliners, opts.Agent) && catchupDecline(Signoff{Status: status, Notes: opts.Notes, CounterProposal: opts.CounterProposal})) {
+			if pending != "" {
+				return Summary{}, errors.New(pending)
+			}
+			return Summary{}, fmt.Errorf("unknown participant %q", opts.Agent)
+		}
+		doc.Signoffs = quotaEffectiveSignoffs(idea.Path, path, currentIDs, doc)
+		current := validateDocumentWithDecliners(idea.Slug, known, currentIDs, decliners, opts.Review, doc)
+		if len(current.Errors) > 0 {
+			return Summary{}, fmt.Errorf("cannot append to malformed consensus: %s", strings.Join(current.Errors, "; "))
+		}
+		for _, signoff := range current.Signoffs {
+			if signoff.Agent == opts.Agent {
+				return Summary{}, fmt.Errorf("participant %s already signed", opts.Agent)
+			}
+		}
+
 	}
 
 	now := opts.Now
@@ -375,7 +452,7 @@ func FinalizeContext(ctx context.Context, root, ideaSlug string, opts FinalizeOp
 	if err != nil {
 		return "", Summary{}, err
 	}
-	if idea.Status == "final" {
+	if idea.Status == "final" && (idea.Manual == nil || !idea.Manual.Collapsed) {
 		return "", Summary{}, fmt.Errorf("idea %s is already final", idea.Slug)
 	}
 	// FINAL.md records who drafted it, and Phase 4 says the drafter is the initiator or an agreed
@@ -528,6 +605,12 @@ func findIdea(root, slug string) (protocol.IdeaStatus, error) {
 	}
 	for _, idea := range status.Ideas {
 		if idea.Slug == slug {
+			if idea.Recorded {
+				if idea.QuotaPending != "" {
+					return protocol.IdeaStatus{}, errors.New(idea.QuotaPending)
+				}
+				return idea, nil
+			}
 			current, _, err := protocol.QuotaMembers(idea.Path, idea.Participants)
 			if err != nil {
 				return protocol.IdeaStatus{}, err
